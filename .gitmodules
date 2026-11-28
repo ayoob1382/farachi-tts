@@ -1,0 +1,3 @@
+[submodule "skills/external-motion-graphics"]
+	path = skills/external-motion-graphics
+	url = https://github.com/Mort1d/motion-graphics-skills.git
