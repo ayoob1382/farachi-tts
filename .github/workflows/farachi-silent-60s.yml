@@ -33,7 +33,7 @@ jobs:
       - name: Render silent 60-second animation
         run: |
           mkdir -p build
-          node render.js tests/farachi-silent-60s/scene.html build/farachi-silent-60s.mp4 --fps 30 --workers "\${{ inputs.workers || '4' }}" --duration 60
+          node render.js tests/farachi-silent-60s/scene.html build/farachi-silent-60s.mp4 --fps 30 --workers 4 --duration 60
       - name: Validate video and create contact sheet
         run: |
           ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of default=nw=1 build/farachi-silent-60s.mp4
