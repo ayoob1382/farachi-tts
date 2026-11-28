@@ -9,6 +9,7 @@ on:
     inputs:
       workers:
         description: "Render workers"
+        required: false
         default: "4"
 permissions:
   contents: read
@@ -32,25 +33,52 @@ jobs:
           npm install
           npx playwright install --with-deps chromium
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-vazirmatn
-      - name: Generate narration and timings
+          sudo apt-get install -y ffmpeg fonts-vazirmatn || echo "Vazirmatn font package unavailable; continuing with fallback fonts"
+      - name: Generate Persian narration and timings
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_TTS_MODEL: gemini-3.8-flash-tts
         run: |
           mkdir -p build
           python build_audio.py tests/farachi-director-60s/script.json --out build
+      - name: Pad narration to exactly 60 seconds
+        run: |
+          python - <<'PY'
+          import json, wave
+          p = "build/voice.wav"
+          with wave.open(p, "rb") as src:
+              params = src.getparams()
+              frames = src.readframes(src.getnframes())
+          target = params.framerate * 60
+          if len(frames) // params.sampwidth // params.nchannels > target:
+              raise SystemExit("Narration exceeds 60 seconds; refusing to cut spoken words.")
+          silence_frames = target - len(frames) // params.sampwidth // params.nchannels
+          with wave.open(p, "wb") as dst:
+              dst.setparams(params)
+              dst.writeframes(frames)
+              dst.writeframes(b"\\x00" * silence_frames * params.nchannels * params.sampwidth)
+          timing_path = "build/timings.json"
+          with open(timing_path, encoding="utf-8") as f:
+              timings = json.load(f)
+          timings["duration"] = 60.0
+          with open(timing_path, "w", encoding="utf-8") as f:
+              json.dump(timings, f, ensure_ascii=False, indent=2)
+          PY
       - name: Generate background music
         run: |
           MUSIC=$(ls music/* 2>/dev/null | head -1 || true)
-          if [ -z "$MUSIC" ]; then python make_music.py build/music.wav; MUSIC=build/music.wav; fi
+          if [ -z "$MUSIC" ]; then
+            python make_music.py build/music.wav
+            MUSIC=build/music.wav
+          fi
           echo "$MUSIC" > build/music_path.txt
       - name: Render Director scene
-        run: node render.js tests/farachi-director-60s/scene.html build/silent.mp4 --dir build --workers "${{ inputs.workers || '4' }}" --duration 60
+        run: |
+          node render.js tests/farachi-director-60s/scene.html build/silent.mp4 --dir build --fps 30 --workers "${{ inputs.workers || '4' }}" --duration 60
       - name: Mix voice, music, and animation
         run: |
           python mix.py build/timings.json build/voice.wav "$(cat build/music_path.txt)" build/silent.mp4 build/final.mp4
-          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of default=nw=1 build/final.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of default=nw=1 build/final.mp4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
