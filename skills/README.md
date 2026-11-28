@@ -26,3 +26,13 @@ Read the relevant `SKILL.md` before planning or implementing that part of a vide
 ## FARACHI Core
 
 The first executable Core implementation lives in [`farachi_core/`](../farachi_core/README.md). It validates project briefs and timing files, reads this skill registry, and produces a deterministic skill execution plan. It does not execute AI skills or replace the existing renderer.
+
+## Installed external skill (experimental)
+
+- [Motion Graphics — Mort1d](./external-motion-graphics/SKILL.md) is installed as a pinned Git submodule, not rewritten as a FARACHI-authored skill.
+- Upstream: https://github.com/Mort1d/motion-graphics-skills
+- Pinned upstream commit: `7f0c3714dc81bea52644a5287c6350345009e579` (version 1.4.1)
+- License: MIT (the bundled fonts retain their separate OFL license).
+- This skill uses its own deterministic HTML/Chrome/FFmpeg renderer and its own quality checks. It is deliberately tested separately from FARACHI's existing renderer so results can be compared fairly.
+- Test workflow: [farachi-external-motion-skill.yml](../.github/workflows/farachi-external-motion-skill.yml). It checks out the submodule, installs the required runtime tools, runs the skill's demo, and uploads the MP4/contact sheets as an artifact.
+- Runtime prerequisites: Node.js 22.4+, FFmpeg/FFprobe, and Chrome/Chromium. The skill is available in the repository at `skills/external-motion-graphics/`; it is not installed globally into ChatGPT.
