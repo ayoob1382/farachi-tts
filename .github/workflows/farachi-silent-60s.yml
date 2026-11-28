@@ -1,0 +1,49 @@
+name: FARACHI Silent Motion Test — 60s
+on:
+  push:
+    branches: [feat/farachi-motion-skills]
+    paths:
+      - "tests/farachi-silent-60s/**"
+      - ".github/workflows/farachi-silent-60s.yml"
+  workflow_dispatch:
+    inputs:
+      workers:
+        description: "Render workers"
+        required: false
+        default: "4"
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/farachi-motion-skills
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install renderer dependencies
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Render silent 60-second animation
+        run: |
+          mkdir -p build
+          node render.js tests/farachi-silent-60s/scene.html build/farachi-silent-60s.mp4 --fps 30 --workers "\${{ inputs.workers || '4' }}" --duration 60
+      - name: Validate video and create contact sheet
+        run: |
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of default=nw=1 build/farachi-silent-60s.mp4
+          ffmpeg -y -i build/farachi-silent-60s.mp4 -vf "fps=1/5,scale=480:-1,tile=3x4" -frames:v 1 build/contact-sheet.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: farachi-silent-motion-test-60s
+          path: |
+            build/farachi-silent-60s.mp4
+            build/contact-sheet.jpg
+            tests/farachi-silent-60s/scene.html
+            tests/farachi-silent-60s/timings.json
+          retention-days: 7
