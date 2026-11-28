@@ -1,0 +1,86 @@
+name: FARACHI external motion-graphics skill test
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/farachi-motion-skills
+    paths:
+      - .gitmodules
+      - skills/external-motion-graphics
+      - .github/workflows/farachi-external-motion-skill.yml
+
+permissions:
+  contents: read
+
+jobs:
+  run-skill-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout FARACHI with the pinned external skill
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.15.0'
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version
+          ffprobe -version
+
+      - name: Set up Chrome
+        id: chrome
+        uses: browser-actions/setup-chrome@v2
+        with:
+          install-dependencies: true
+
+      - name: Scaffold the skill's own demo project
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          node skills/external-motion-graphics/scripts/new-project.mjs tests/external-skill-demo --name "FARACHI Motion Skill" --format 16:9 --fps 30 --bpm 120 --lang en
+
+      - name: Verify browser, renderer and deterministic frames
+        working-directory: tests/external-skill-demo
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          node tools/capture.mjs doctor
+          node tools/capture.mjs sheet 0 13 24 --cols 6 --scale 0.15 --out out/skill-contact-sheet.png
+          node tools/capture.mjs verify --n 12
+
+      - name: Generate the demo score
+        working-directory: tests/external-skill-demo
+        run: |
+          node audio/score.mjs --report
+          node tools/audio-check.mjs
+
+      - name: Render the skill demo
+        working-directory: tests/external-skill-demo
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          node tools/render.mjs --draft --jobs 2 --no-qa
+
+      - name: Run QA report (template demo is expected to flag demo copy)
+        working-directory: tests/external-skill-demo
+        continue-on-error: true
+        run: |
+          node tools/qa.mjs out/farachi-motion-skill-draft.mp4 --draft
+
+      - name: Upload render and review materials
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: farachi-external-motion-skill-test
+          path: |
+            tests/external-skill-demo/out/
+            tests/external-skill-demo/REVIEW.md
+          if-no-files-found: warn
