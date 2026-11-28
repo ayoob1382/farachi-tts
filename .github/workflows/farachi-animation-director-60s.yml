@@ -1,4 +1,4 @@
-name: FARACHI Animation Director — 60s Test
+name: FARACHI Animation Director — 60s Renderer Diagnostic
 on:
   push:
     branches: [feat/farachi-motion-skills]
@@ -34,13 +34,12 @@ jobs:
           npx playwright install --with-deps chromium
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-vazirmatn || echo "Vazirmatn font package unavailable; continuing with fallback fonts"
-      - name: Generate Persian narration and timings
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+      - name: Generate isolated renderer-test audio and timings
+        # Diagnostic mode only: Gemini Free Tier has exhausted its daily TTS quota.
+        # This synthetic signal verifies audio/video muxing; it is NOT publishable narration.
         run: |
           mkdir -p build
-          python build_audio.py tests/farachi-director-60s/script.json --out build
+          python build_audio.py tests/farachi-director-60s/script.json --out build --fake
       - name: Pad narration to exactly 60 seconds
         run: |
           python - <<'PY'
@@ -82,7 +81,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: farachi-animation-director-60s
+          name: farachi-animation-director-60s-render-diagnostic
           path: |
             build/final.mp4
             build/voice.wav
