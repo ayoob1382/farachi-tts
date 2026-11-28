@@ -1,5 +1,10 @@
 name: FARACHI Animation Director — 60s Test
 on:
+  push:
+    branches: [feat/farachi-motion-skills]
+    paths:
+      - "tests/farachi-director-60s/**"
+      - ".github/workflows/farachi-animation-director-60s.yml"
   workflow_dispatch:
     inputs:
       workers:
