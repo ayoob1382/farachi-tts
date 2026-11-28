@@ -28,8 +28,10 @@ jobs:
         with:
           node-version: '22.15.0'
 
-      - name: Verify FFmpeg tools preinstalled on the runner
+      - name: Install FFmpeg
         run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
           ffmpeg -version
           ffprobe -version
 
@@ -37,7 +39,7 @@ jobs:
         id: chrome
         uses: browser-actions/setup-chrome@v2
         with:
-          install-dependencies: false
+          install-dependencies: true
 
       - name: Scaffold the skill's own demo project
         env:
