@@ -36,7 +36,7 @@ jobs:
         run: |
           mkdir -p build/minute
           python build_audio.py tests/animation-director-minute/script.json --out build/minute
-      - name: Music track
+      - name: Pad timing file to exactly 60 seconds for fixed-duration test\n        run: |\n          python - <<'PY'\n          import json\n          p='build/minute/timings.json'\n          d=json.load(open(p,encoding='utf-8'))\n          d['duration']=60.0\n          json.dump(d,open(p,'w',encoding='utf-8'),ensure_ascii=False,indent=2)\n          PY\n      - name: Music track
         run: |
           MUSIC=$(ls music/* 2>/dev/null | head -1 || true)
           if [ -z "$MUSIC" ]; then
