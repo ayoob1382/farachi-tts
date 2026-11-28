@@ -29,7 +29,7 @@ The first executable Core implementation lives in [`farachi_core/`](../farachi_c
 
 ## Installed external skill (experimental)
 
-- [Motion Graphics — Mort1d](./external-motion-graphics/SKILL.md) is installed as a pinned Git submodule, not rewritten as a FARACHI-authored skill.
+- [Motion Graphics — Mort1d](./external-motion-graphics/skills/motion-graphics/SKILL.md) is installed as a pinned Git submodule, not rewritten as a FARACHI-authored skill.
 - Upstream: https://github.com/Mort1d/motion-graphics-skills
 - Pinned upstream commit: `7f0c3714dc81bea52644a5287c6350345009e579` (version 1.4.1)
 - License: MIT (the bundled fonts retain their separate OFL license).
