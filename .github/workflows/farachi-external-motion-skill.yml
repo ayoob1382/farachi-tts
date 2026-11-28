@@ -28,10 +28,8 @@ jobs:
         with:
           node-version: '22.15.0'
 
-      - name: Install FFmpeg
+      - name: Verify FFmpeg tools preinstalled on the runner
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
           ffmpeg -version
           ffprobe -version
 
@@ -39,7 +37,7 @@ jobs:
         id: chrome
         uses: browser-actions/setup-chrome@v2
         with:
-          install-dependencies: true
+          install-dependencies: false
 
       - name: Scaffold the skill's own demo project
         env:
@@ -73,7 +71,7 @@ jobs:
         working-directory: tests/external-skill-demo
         continue-on-error: true
         run: |
-          node tools/qa.mjs out/farachi-motion-skill-draft.mp4 --draft
+          node tools/qa.mjs out/farachi-motion-skill-promo-draft.mp4 --draft
 
       - name: Upload render and review materials
         if: always()
