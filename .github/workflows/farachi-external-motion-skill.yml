@@ -43,7 +43,7 @@ jobs:
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
         run: |
-          node skills/external-motion-graphics/scripts/new-project.mjs tests/external-skill-demo --name "FARACHI Motion Skill" --format 16:9 --fps 30 --bpm 120 --lang en
+          node skills/external-motion-graphics/skills/motion-graphics/scripts/new-project.mjs tests/external-skill-demo --name "FARACHI Motion Skill" --format 16:9 --fps 30 --bpm 120 --lang en
 
       - name: Verify browser, renderer and deterministic frames
         working-directory: tests/external-skill-demo
