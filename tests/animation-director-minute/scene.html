@@ -13,7 +13,7 @@
 <g id="endcard" opacity="0"><circle id="halo" cx="960" cy="490" r="200" fill="none" stroke="#8fd6bf" stroke-width="10" stroke-dasharray="22 14"/><path d="M880 500 Q960 575 1040 500" stroke="#8fd6bf" stroke-width="12" stroke-linecap="round" fill="none"/></g>
 </svg><div id="cap"></div></div>
 <script>
-const E=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}, L=(a,b,x)=>a+(b-a)*x, phase=(t,a,b)=>E((t-a)/(b-a); 
+const E=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}, L=(a,b,x)=>a+(b-a)*x, phase=(t,a,b)=>E((t-a)/(b-a)); 
 let T;fetch('timings.json').then(r=>r.json()).then(j=>{T=j;document.fonts.ready.then(()=>window.ready=true)});
 const set=(id,attr,val)=>document.getElementById(id).setAttribute(attr,val);
 window.setTime=t=>{if(!T)return;let cur=null;T.sentences.forEach(s=>{if(t>=s.start&&t<s.end+.2)cur=s});let c=document.getElementById('cap');c.textContent=cur?cur.text:'';c.style.opacity=cur?E((t-cur.start)/.18):0;let D=T.duration;
