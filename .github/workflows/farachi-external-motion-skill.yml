@@ -45,19 +45,28 @@ jobs:
         with:
           install-dependencies: true
 
-      - name: Scaffold the skill's own demo project
+      - name: Add Chrome stability wrapper and smoke-test browser
         env:
-          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          REAL_CHROME: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          cat > chrome-wrapper.sh <<'WRAPPER'
+          #!/usr/bin/env bash
+          exec "$REAL_CHROME" --disable-dev-shm-usage "$@"
+          WRAPPER
+          chmod +x chrome-wrapper.sh
+          echo "CHROME_PATH=$GITHUB_WORKSPACE/chrome-wrapper.sh" >> "$GITHUB_ENV"
+          timeout 90 "$REAL_CHROME" --headless=new --no-sandbox --disable-dev-shm-usage --remote-debugging-port=0 --user-data-dir=/tmp/chrome-smoke-test --dump-dom about:blank
+          rm -rf /tmp/chrome-smoke-test
+
+      - name: Scaffold the skill's own demo project
         run: |
           node skills/external-motion-graphics/skills/motion-graphics/scripts/new-project.mjs tests/external-skill-demo --name "FARACHI Motion Skill" --format 16:9 --fps 30 --bpm 120 --lang en
 
       - name: Verify browser, renderer and deterministic frames
         working-directory: tests/external-skill-demo
-        env:
-          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
         run: |
           node tools/capture.mjs doctor
-          node tools/capture.mjs sheet 0 6 12 --cols 3 --scale 0.12 --out out/skill-contact-sheet.png
+          timeout 120 node tools/capture.mjs sheet 0 6 12 --cols 3 --scale 0.12 --out out/skill-contact-sheet.png
 
       - name: Generate the demo score
         working-directory: tests/external-skill-demo
@@ -67,8 +76,6 @@ jobs:
 
       - name: Render the skill demo
         working-directory: tests/external-skill-demo
-        env:
-          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
         run: |
           node tools/render.mjs --draft --jobs 2 --no-qa
 
@@ -86,4 +93,5 @@ jobs:
           path: |
             tests/external-skill-demo/out/
             tests/external-skill-demo/REVIEW.md
+            chrome-wrapper.sh
           if-no-files-found: warn
