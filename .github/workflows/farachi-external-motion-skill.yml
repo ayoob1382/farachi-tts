@@ -55,6 +55,7 @@ jobs:
           WRAPPER
           chmod +x chrome-wrapper.sh
           echo "CHROME_PATH=$GITHUB_WORKSPACE/chrome-wrapper.sh" >> "$GITHUB_ENV"
+          echo "REAL_CHROME=$REAL_CHROME" >> "$GITHUB_ENV"
           timeout 90 "$REAL_CHROME" --headless=new --no-sandbox --disable-dev-shm-usage --remote-debugging-port=0 --user-data-dir=/tmp/chrome-smoke-test --dump-dom about:blank
           rm -rf /tmp/chrome-smoke-test
 
