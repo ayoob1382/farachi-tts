@@ -13,6 +13,11 @@ on:
 permissions:
   contents: read
 
+# Do not cancel a diagnostic run when a follow-up commit is pushed.
+concurrency:
+  group: farachi-external-motion-skill-test
+  cancel-in-progress: false
+
 jobs:
   run-skill-demo:
     runs-on: ubuntu-latest
