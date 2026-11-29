@@ -13,7 +13,6 @@ on:
 permissions:
   contents: read
 
-# Do not cancel a diagnostic run when a follow-up commit is pushed.
 concurrency:
   group: farachi-external-motion-skill-test
   cancel-in-progress: false
@@ -28,10 +27,10 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Set up Node.js
+      - name: Set up Node.js (required global WebSocket support)
         uses: actions/setup-node@v4
         with:
-          node-version: '22.15.0'
+          node-version: '24'
 
       - name: Install FFmpeg
         run: |
@@ -58,7 +57,7 @@ jobs:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
         run: |
           node tools/capture.mjs doctor
-          node tools/capture.mjs sheet 0 13 12 --cols 4 --scale 0.12 --out out/skill-contact-sheet.png
+          node tools/capture.mjs sheet 0 6 12 --cols 3 --scale 0.12 --out out/skill-contact-sheet.png
 
       - name: Generate the demo score
         working-directory: tests/external-skill-demo
