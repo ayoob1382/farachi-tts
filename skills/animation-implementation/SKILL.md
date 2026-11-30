@@ -74,3 +74,15 @@ A small 2D Pillow prototype was tested for a pickup sequence at 30 fps (78 frame
 - Limitations: no grip/finger pose, no collision physics, no realistic gravity curve, no FARACHI renderer integration. The release is an intentionally simplified quadratic drop.
 
 Use the principle in real scenes: once the grasp state is active, compute the object's transform from the hand transform (local offset); on release, freeze the world transform and then animate the release independently. Sample state boundaries for positional jumps.
+
+
+## FARACHI renderer integration — PASS (artifact review, limited scope)
+
+GitHub Actions commit `ecd608000f579285abfa4cc584c740ceec22df6d` produced and uploaded the following real renderer outputs; all three workflows completed successfully and browser frame probe passed:
+- Director final: 60.000 s, 1920×1080, 30 fps, H.264 + AAC.
+- Spotlight test: 16.824 s, 1920×1080, 30 fps, H.264 + AAC; silent variant 16.833 s.
+- Contact sheets from sampled frames were visually inspected. Multiple scene compositions/graphic elements appear, so sampled output is not one frame repeated. Style is still simplified flat 2D and some poses/scene beats hold.
+- Quality Controller report: 95/100 heuristic, status `review_required`, 0 errors, 1 warning (`SCENE_FILE_MISSING`: audit could not find `phone-memory-explainer.html`). The 95 is not a visual quality score. Renderer completed despite that static-audit warning.
+- Limitations: no full frame-by-frame review, no independent scientific or semantic validation, and no broad renderer reliability proof.
+
+See `tests/animation-implementation/results-renderer-integration-review.json` for details.
