@@ -3,22 +3,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 const BLOCKING = [
- ['RANDOM_UNSEEDED', /\\bMath\\.random\\s*\\(/g, 'Use seeded randomness or fixed values.'],
- ['CLOCK_DEPENDENCY', /\\b(?:Date\\.now\\s*\\(|new\\s+Date\\s*\\()/g, 'Use the absolute timeline time passed to setTime(t).'],
- ['TIMER_LOOP', /\\b(?:setInterval|setTimeout|requestAnimationFrame)\\s*\\(/g, 'Avoid autonomous timers; derive animation from setTime(t).'],
- ['CSS_MOTION', /(?:\\btransition\\s*:\\s*[^;{}]+|@keyframes\\s+[\\w-]+)/g, 'Avoid CSS-driven motion; use a seekable timeline.']
+ ['RANDOM_UNSEEDED', /\bMath\.random\s*\(/g, 'Use seeded randomness or fixed values.'],
+ ['CLOCK_DEPENDENCY', /\b(?:Date\.now\s*\(|new\s+Date\s*\()/g, 'Use the absolute timeline time passed to setTime(t).'],
+ ['TIMER_LOOP', /\b(?:setInterval|setTimeout|requestAnimationFrame)\s*\(/g, 'Avoid autonomous timers; derive animation from setTime(t).'],
+ ['CSS_MOTION', /(?:\btransition\s*:\s*[^;{}]+|@keyframes\s+[\w-]+)/g, 'Avoid CSS-driven motion; use a seekable timeline.']
 ];
-const ASSETS = /(?:src|href)\\s*=\\s*["']([^"']+)["']|url\\(\\s*["']?([^"')]+)["']?\\s*\\)/gi;
+const ASSETS = /(?:src|href)\s*=\s*["']([^"']+)["']|url\(\s*["']?([^"')]+)["']?\s*\)/gi;
 export function auditScene(scenePath,projectRoot=path.dirname(path.resolve(scenePath))){
  const absolute=path.resolve(scenePath),root=path.resolve(projectRoot),r={scene:absolute,checks:[],errors:[],warnings:[]};
  if(!fs.existsSync(absolute)||!fs.statSync(absolute).isFile()){r.errors.push({code:'SCENE_MISSING',message:'Scene file missing.'});return r;}
  const s=fs.readFileSync(absolute,'utf8');
- if(!/<html\\b|<!doctype\\s+html/i.test(s))r.errors.push({code:'HTML_INVALID',message:'File is not recognizable HTML.'});
- if(!/\\bwindow\\.ready\\s*=/.test(s))r.errors.push({code:'READY_CONTRACT',message:'Scene must expose window.ready.'});
- if(!/\\bwindow\\.setTime\\s*=|\\bfunction\\s+setTime\\s*\\(/.test(s))r.errors.push({code:'TIME_CONTRACT',message:'Scene must expose setTime(t).'});
+ if(!/<html\b|<!doctype\s+html/i.test(s))r.errors.push({code:'HTML_INVALID',message:'File is not recognizable HTML.'});
+ if(!/\bwindow\.ready\s*=/.test(s))r.errors.push({code:'READY_CONTRACT',message:'Scene must expose window.ready.'});
+ if(!/\bwindow\.setTime\s*=|\bfunction\s+setTime\s*\(/.test(s))r.errors.push({code:'TIME_CONTRACT',message:'Scene must expose setTime(t).'});
  for(const [code,re,message] of BLOCKING){re.lastIndex=0;if(re.test(s))r.errors.push({code,message});}
  const refs=new Set();let m;ASSETS.lastIndex=0;
- while((m=ASSETS.exec(s))){const raw=(m[1]||m[2]||'').trim();if(!raw||raw.startsWith('#')||/^(?:data:|blob:)/i.test(raw))continue;if(/^(?:\\/\\/|https?:\\/\\/)/i.test(raw)){r.warnings.push({code:'EXTERNAL_ASSET',message:'External asset may not be available during render: '+raw});continue;}refs.add(raw);}
+ while((m=ASSETS.exec(s))){const raw=(m[1]||m[2]||'').trim();if(!raw||raw.startsWith('#')||/^(?:data:|blob:)/i.test(raw))continue;if(/^(?:\/\/|https?:\/\/)/i.test(raw)){r.warnings.push({code:'EXTERNAL_ASSET',message:'External asset may not be available during render: '+raw});continue;}refs.add(raw);}
  for(const raw of refs){const clean=raw.split(/[?#]/,1)[0],candidate=clean.startsWith('/')?path.resolve(root,'.'+clean):path.resolve(path.dirname(absolute),clean);if(candidate!==root&&!candidate.startsWith(root+path.sep))r.errors.push({code:'ASSET_PATH_ESCAPE',message:'Asset path escapes project: '+raw});else if(!fs.existsSync(candidate))r.errors.push({code:'ASSET_MISSING',message:'Missing local asset: '+raw});else if(!fs.statSync(candidate).isFile()||fs.statSync(candidate).size===0)r.errors.push({code:'ASSET_INVALID',message:'Empty or invalid asset: '+raw});}
  r.checks=[{name:'scene contract',passed:!r.errors.some(e=>['HTML_INVALID','READY_CONTRACT','TIME_CONTRACT'].includes(e.code))},{name:'determinism static scan',passed:!r.errors.some(e=>BLOCKING.some(p=>p[0]===e.code))},{name:'local assets',passed:!r.errors.some(e=>e.code.startsWith('ASSET_'))}];return r;
 }
@@ -32,4 +32,4 @@ export function inspectVideo(file,expected={}){
  r.streams={duration:dur,video:v&&{codec:v.codec_name,width:v.width,height:v.height,fps:v.avg_frame_rate},audio:a&&{codec:a.codec_name,channels:a.channels,sample_rate:a.sample_rate}};return r;
 }
 function cli(args){const o={};for(let i=0;i<args.length;i++){const k=args[i];if(['--scene','--root','--output','--duration','--fps','--width','--height'].includes(k))o[k.slice(2)]=args[++i];else if(k==='--require-audio')o.requireAudio=true;}return o;}
-if(process.argv[1]&&path.resolve(process.argv[1])===path.resolve(new URL(import.meta.url).pathname)){const o=cli(process.argv.slice(2));if(!o.scene&&!o.output){console.error('Usage: node scripts/farachi-qa.mjs --scene scene.html [--root DIR] [--output video.mp4] [--duration S --fps N --width PX --height PX --require-audio]');process.exit(2);}const reports=[];if(o.scene)reports.push(auditScene(o.scene,o.root||path.dirname(path.resolve(o.scene)));if(o.output)reports.push(inspectVideo(o.output,{duration:o.duration?Number(o.duration):undefined,fps:o.fps?Number(o.fps):undefined,width:o.width?Number(o.width):undefined,height:o.height?Number(o.height):undefined,requireAudio:o.requireAudio}));console.log(JSON.stringify({passed:reports.every(x=>!x.errors.length),reports},null,2));if(reports.some(x=>x.errors.length))process.exit(1);}
+if(process.argv[1]&&path.resolve(process.argv[1])===path.resolve(new URL(import.meta.url).pathname)){const o=cli(process.argv.slice(2));if(!o.scene&&!o.output){console.error('Usage: node scripts/farachi-qa.mjs --scene scene.html [--root DIR] [--output video.mp4] [--duration S --fps N --width PX --height PX --require-audio]');process.exit(2);}const reports=[];if(o.scene)reports.push(auditScene(o.scene,o.root||path.dirname(path.resolve(o.scene))));if(o.output)reports.push(inspectVideo(o.output,{duration:o.duration?Number(o.duration):undefined,fps:o.fps?Number(o.fps):undefined,width:o.width?Number(o.width):undefined,height:o.height?Number(o.height):undefined,requireAudio:o.requireAudio}));console.log(JSON.stringify({passed:reports.every(x=>!x.errors.length),reports},null,2));if(reports.some(x=>x.errors.length))process.exit(1);}
