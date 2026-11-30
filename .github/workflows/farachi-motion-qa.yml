@@ -29,3 +29,10 @@ jobs:
         run: npm run test:qa
       - name: Run browser-based deterministic frame probe
         run: npm run test:browser
+      - name: Upload browser frame evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: farachi-browser-probe-frames
+          path: qa-artifacts/*.png
+          if-no-files-found: ignore
