@@ -1,0 +1,28 @@
+{
+  "test": "Experimental repaired gait numerical continuity",
+  "standalone": true,
+  "visualReview": "pending",
+  "positionGapStart": 1.470887593692599e-7,
+  "positionGapEnd": 1.470968129524415e-7,
+  "velocityGapStart": 0.0017661280614340439,
+  "velocityGapEnd": 0.0017661512467709408,
+  "minimumSampledY": 114.45567829739768,
+  "sampledXRange": [
+    27.32831774814222,
+    53.22900517536603
+  ],
+  "checks": {
+    "positionStart": true,
+    "positionEnd": true,
+    "velocityStart": true,
+    "velocityEnd": true,
+    "finite": true,
+    "horizontalGuardrail": true
+  },
+  "pass": true,
+  "limitations": [
+    "No renderer integration test",
+    "No visual inspection of gait frames",
+    "Knee IK and body-weight/hip choreography not independently tested"
+  ]
+}
