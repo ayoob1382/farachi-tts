@@ -87,6 +87,13 @@
       "path": "skills/video-rendering/SKILL.md",
       "manifest": "skills/video-rendering/manifest.json",
       "status": "draft"
+    },
+    {
+      "id": "animation-implementation",
+      "name": "Animation Implementation",
+      "path": "skills/animation-implementation/SKILL.md",
+      "manifest": "skills/animation-implementation/manifest.json",
+      "status": "experimental"
     }
   ]
 }
