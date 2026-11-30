@@ -8,6 +8,9 @@ on:
       - scripts/farachi-qa.mjs
       - tests/farachi-qa.test.mjs
       - tests/farachi-browser-probe.test.mjs
+      - tests/animation-director-60s/**
+      - tests/animation-director-minute/**
+      - tests/farachi-director-60s/**
       - package.json
       - .github/workflows/farachi-motion-qa.yml
 jobs:
