@@ -38,7 +38,7 @@ The upstream gait solver was numerically inspected and its stance/swing phase eq
 - FAIL/FLAG: transition at stance-to-swing (duty=0.62, heelOff=15°, toe=4.2, ankle offset=1.6) had ankle position discontinuity ~1.17 figure units. This must be fixed or visually judged against figure scale before use; don't blindly copy gait preset.
 - Knee inverse-kinematics function was inspected but not independently validated across unreachable targets or edge cases.
 
-The stance travel and stance-to-swing boundary checks are flagged. Until both are repaired and tested, gait is a research reference—not an approved FARACHI motion primitive. Prefer a simpler foot path with a continuous phase blend and explicitly test position and velocity at phase boundaries.
+The original upstream gait remains a flagged reference. The repaired prototype passed the numerical continuity tests above but remains visually unapproved. Do not treat it as production-ready.
 
 ## Motion integration rules
 
