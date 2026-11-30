@@ -16,6 +16,7 @@ export function auditScene(scenePath,projectRoot=path.dirname(path.resolve(scene
  if(!/<html\b|<!doctype\s+html/i.test(s))r.errors.push({code:'HTML_INVALID',message:'File is not recognizable HTML.'});
  if(!/\bwindow\.ready\s*=/.test(s))r.errors.push({code:'READY_CONTRACT',message:'Scene must expose window.ready.'});
  if(!/\bwindow\.setTime\s*=|\bfunction\s+setTime\s*\(/.test(s))r.errors.push({code:'TIME_CONTRACT',message:'Scene must expose setTime(t).'});
+ if(/[\u0600-\u06FF]/.test(s)){if(!/(?:dir=['"]rtl['"]|direction\s*:\s*rtl)/i.test(s))r.warnings.push({code:'PERSIAN_RTL_MISSING',message:'Persian text detected but RTL direction is not explicit.'});if(!/font-family\s*:/i.test(s))r.warnings.push({code:'PERSIAN_FONT_UNSPECIFIED',message:'Persian text detected but CSS font-family is not specified.'});}
  for(const [code,re,message] of BLOCKING){re.lastIndex=0;if(re.test(s))r.errors.push({code,message});}
  const refs=new Set();let m;ASSETS.lastIndex=0;
  while((m=ASSETS.exec(s))){const raw=(m[1]||m[2]||'').trim();if(!raw||raw.startsWith('#')||/^(?:data:|blob:)/i.test(raw))continue;if(/^(?:\/\/|https?:\/\/)/i.test(raw)){r.warnings.push({code:'EXTERNAL_ASSET',message:'External asset may not be available during render: '+raw});continue;}refs.add(raw);}
