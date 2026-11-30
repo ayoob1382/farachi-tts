@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { auditScene, inspectVideo, makeContactSheet } from '../scripts/farachi-qa.mjs';
+import { auditScene, inspectVideo, makeContactSheet, analyzeVisualSignals } from '../scripts/farachi-qa.mjs';
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'farachi-qa-test-'));
 const root=path.join(tmp,'project');fs.mkdirSync(root);
 const good='<!doctype html><html><head></head><body><script>window.ready=true;window.setTime=(t)=>{document.querySelector("#x").style.transform="translateX("+t*10+"px)";};</script><div id="x"></div></body></html>';
@@ -24,3 +24,6 @@ test('CLI returns structured JSON and non-zero status on a failing scene',()=>{c
 test('contact sheet is generated from a real test video fixture',()=>{const video=path.join(root,'fixture.mp4'),image=path.join(root,'sheet.jpg');const r=makeContactSheet(video,image,{samples:8,cols:4,width:320});assert.equal(r.errors.length,0,JSON.stringify(r.errors));assert.ok(fs.existsSync(image));assert.ok(fs.statSync(image).size>500);assert.equal(r.grid,'4x2');});
 
 test('CLI contact-sheet option produces a usable image',()=>{const video=path.join(root,'fixture.mp4'),image=path.join(root,'cli-sheet.jpg');const cli=spawnSync(process.execPath,['../scripts/farachi-qa.mjs','--output',video,'--contact-sheet',image,'--samples','8','--cols','4'],{encoding:'utf8',cwd:path.dirname(new URL(import.meta.url).pathname)});assert.equal(cli.status,0,cli.stderr||cli.stdout);const result=JSON.parse(cli.stdout);assert.equal(result.passed,true);assert.ok(fs.existsSync(image));assert.ok(fs.statSync(image).size>500);});
+
+test('visual signal scan flags prolonged black/frozen test footage as review warnings',()=>{const f=path.join(root,'black.mp4');const gen=spawnSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','lavfi','-i','color=black:s=320x240:r=24:d=2','-c:v','libx264','-pix_fmt','yuv420p',f],{encoding:'utf8'});assert.equal(gen.status,0,gen.stderr||'black fixture generation failed');const r=analyzeVisualSignals(f);assert.equal(r.errors.length,0,JSON.stringify(r.errors));assert.ok(r.signals.some(s=>s.type==='black'));assert.ok(r.warnings.some(w=>w.code==='PROLONGED_BLACK'));});
+test('CLI visual-scan switch works on a black video',()=>{const f=path.join(root,'black.mp4');const cli=spawnSync(process.execPath,['../scripts/farachi-qa.mjs','--output',f,'--visual-scan'],{encoding:'utf8',cwd:path.dirname(new URL(import.meta.url).pathname)});assert.equal(cli.status,0,cli.stderr||cli.stdout);const result=JSON.parse(cli.stdout);assert.ok(result.reports.some(r=>r.signals?.some(s=>s.type==='black')));});
