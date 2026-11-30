@@ -27,7 +27,10 @@
       "visual": "A hand reaches for a phone; the screen lights up and the original intention appears as a fading thought bubble.",
       "transition_in": "opening",
       "assets": [],
-      "skill_ids": ["2d-animation", "kinetic-typography"]
+      "skill_ids": [
+        "2d-animation",
+        "kinetic-typography"
+      ]
     },
     {
       "id": "explanation",
@@ -37,7 +40,10 @@
       "visual": "A simple animated attention diagram shows an intention being displaced by a notification.",
       "transition_in": "match-cut",
       "assets": [],
-      "skill_ids": ["infographics", "animated-charts"]
+      "skill_ids": [
+        "infographics",
+        "animated-charts"
+      ]
     },
     {
       "id": "takeaway",
@@ -47,12 +53,15 @@
       "visual": "The phone moves aside while three concise visual takeaways assemble on screen.",
       "transition_in": "shape-morph",
       "assets": [],
-      "skill_ids": ["kinetic-typography", "visual-effects"]
+      "skill_ids": [
+        "kinetic-typography",
+        "visual-effects"
+      ]
     }
   ],
   "render": {
     "engine": "render.js",
-    "scene_file": "phone-memory-explainer.html",
+    "scene_file": "tests/farachi-director-60s/scene.html",
     "output_file": "build/final.mp4",
     "fps": 30,
     "workers": 4,
