@@ -51,18 +51,28 @@ jobs:
         run: |
           cat > chrome-wrapper.sh <<'WRAPPER'
           #!/usr/bin/env bash
-          # Use a short-lived headless command; a DevTools port makes Chrome stay alive
-          # after the requested output is produced, which would cause a false timeout.
+          # Chrome stays alive after writing a screenshot; terminate it only after
+          # verifying the output file, rather than treating that normal behavior as timeout.
           unset DBUS_SESSION_BUS_ADDRESS DBUS_SYSTEM_BUS_ADDRESS
           exec "$REAL_CHROME" --no-sandbox --disable-dev-shm-usage "$@"
           WRAPPER
           chmod +x chrome-wrapper.sh
           echo "CHROME_PATH=$GITHUB_WORKSPACE/chrome-wrapper.sh" >> "$GITHUB_ENV"
           echo "REAL_CHROME=$REAL_CHROME" >> "$GITHUB_ENV"
-          rm -rf /tmp/chrome-smoke-test /tmp/chrome-smoke-dom.html
-          timeout 15 env -u DBUS_SESSION_BUS_ADDRESS -u DBUS_SYSTEM_BUS_ADDRESS "$REAL_CHROME" --headless=new --no-sandbox --disable-dev-shm-usage --user-data-dir=/tmp/chrome-smoke-test --dump-dom about:blank > /tmp/chrome-smoke-dom.html
-          grep -q '<html' /tmp/chrome-smoke-dom.html
-          head -c 200 /tmp/chrome-smoke-dom.html
+          rm -rf /tmp/chrome-smoke-test /tmp/chrome-smoke.png
+          env -u DBUS_SESSION_BUS_ADDRESS -u DBUS_SYSTEM_BUS_ADDRESS "$REAL_CHROME" --headless=new --no-sandbox --disable-dev-shm-usage --user-data-dir=/tmp/chrome-smoke-test --window-size=320,240 --screenshot=/tmp/chrome-smoke.png about:blank &
+          CHROME_PID=$!
+          trap 'kill "$CHROME_PID" 2>/dev/null || true; wait "$CHROME_PID" 2>/dev/null || true; rm -rf /tmp/chrome-smoke-test' EXIT
+          for i in $(seq 1 60); do
+            if test -s /tmp/chrome-smoke.png; then break; fi
+            if ! kill -0 "$CHROME_PID" 2>/dev/null; then echo "Chrome exited before screenshot"; exit 1; fi
+            sleep 0.5
+          done
+          test -s /tmp/chrome-smoke.png
+          test "$(od -An -tx1 -N8 /tmp/chrome-smoke.png | tr -d ' \n')" = "89504e470d0a1a0a"
+          file /tmp/chrome-smoke.png
+          kill "$CHROME_PID" 2>/dev/null || true
+          wait "$CHROME_PID" 2>/dev/null || true
           rm -rf /tmp/chrome-smoke-test
 
       - name: Scaffold the skill's own demo project
