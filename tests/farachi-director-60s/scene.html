@@ -52,4 +52,39 @@ window.setTime=t=>{
  transform('person',`translate(${-260*leave+20*Math.sin(t*1.8)*finalIn} ${-15*pulse(t,54,2)}) rotate(${-2+3*Math.sin(t*2.4)*clamp(t/2)} 960 480)`);
  transform('arm',`rotate(${-24*finalIn+8*Math.sin(t*2)*finalIn} 1030 620)`);
 };
+
+// Director pass 2: add purposeful secondary acting, reveal motion, and handoffs.
+const baseDirectorSetTime=window.setTime;
+const mix=(a,b,x)=>a+(b-a)*x;
+window.setTime=t=>{
+ baseDirectorSetTime(t);
+ const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ const wave=(period,phase=0)=>Math.sin((t+phase)*Math.PI*2/period);
+ // Human performance: breathing, head attention, arm gestures (not an idle loop filler).
+ const breathe=wave(4.8), focus=ease((t-4)/2)* (1-ease((t-17)/2));
+ tr('head',`translate(0 ${-5*breathe-10*focus}) rotate(${-4*focus+2*wave(6,1)} 960 480)`);
+ tr('torso',`rotate(${1.4*breathe+3*focus} 960 700)`);
+ tr('arm',`rotate(${-14*focus+5*wave(5,2)} 1030 620)`);
+ // Phone: notification arrival is a distinct, short event; the phone settles afterward.
+ const alert=ease((t-17)/.25)*(1-ease((t-20)/.7));
+ tr('phone',`translate(${1070+120*ease((t-17)/1.2)+10*alert*wave(.32)} ${610+70*ease((t-17)/1.2)+8*alert*wave(.32)}) rotate(${14+45*ease((t-17)/1.2)+8*alert*wave(.32)} 40 70)`);
+ tr('thoughts',`translate(${12*wave(7)} ${-35*ease((t-8)/3)+12*wave(5,1)})`);
+ // Thought bubbles separate subtly as the doorway metaphor is introduced.
+ const thought=ease((t-10)/.8)*(1-ease((t-19)/.8));
+ st('thoughts','opacity',thought);
+ // Notification pop: scale/settle, then disappear as the person loses the original goal.
+ st('notif','transform',`translate(0 ${-60*ease((t-17)/.7)}px) scale(${.75+.25*ease((t-17)/.45)} )`);
+ // Memory cards spread apart and become a visual chain; arrows draw in, checkmark resolves.
+ const cardEase=ease((t-28)/1.2)*(1-ease((t-42)/1));
+ tr('cards',`translate(960 ${370-80*cardEase+8*wave(6)}) scale(${.9+.1*cardEase}) translate(-960 -370)`);
+ st('arrows','stroke-dasharray','26 20');st('arrows','stroke-dashoffset',String(mix(170,0,ease((t-31)/2))));
+ tr('restore',`translate(960 680) scale(${.7+.3*ease((t-37)/1.3)}) translate(-960 -680)`);
+ // Kitchen action: handoff to glass; water level is eased instead of abruptly stepping.
+ tr('glass',`translate(0 ${-100*ease((t-41)/1.2)+7*wave(4)}) rotate(${-3*ease((t-44)/1.2)+2*wave(5)} 75 110)`);
+ st('water','height',`${100+90*ease((t-44)/2)+6*wave(3)*ease((t-44)/2)}px`);
+ // Final visual resolution: ring/checkmark settle with a small, finite emphasis.
+ const end=ease((t-51)/1.2);
+ tr('ring',`rotate(${180*end+12*wave(6)*end} 1380 390)`);
+ tr('final',`translate(1380 390) scale(${.8+.2*end+0.015*wave(2.4)*end}) translate(-1380 -390)`);
+};
 </script></body></html>
