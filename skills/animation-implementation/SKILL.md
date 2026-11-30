@@ -61,3 +61,16 @@ Reviewed source code is inspiration/reference, not tested as a direct package de
 
 ## Test record
 Initial diagnostic harness: min-jerk easing, damped spring at three timesteps/four parameter pairs, and selected gait properties. The harness returns a diagnostic report; gait boundary and stride deviation are known flags, not approved results. See `tests/animation-implementation/test_motion.js`.
+
+
+## Hand–object contact coupling — PASS (standalone prototype, numerical + visual inspection)
+
+A small 2D Pillow prototype was tested for a pickup sequence at 30 fps (78 frames / 2.6 s): approach → contact → grasp coupling → lift → hold → release.
+- While grasp is active, object position is derived from the hand anchor with a fixed offset; maximum sampled offset error = 0.
+- Hold phase remains stationary.
+- Coupling and release boundaries were sampled immediately before/after: coupling gap = 0; release gap ≈ 5e-10 pixels.
+- Release vertical displacement is monotonic in the tested interval.
+- Representative frames were visually inspected in a contact sheet. This is a simple schematic prototype, not a full character animation or renderer integration.
+- Limitations: no grip/finger pose, no collision physics, no realistic gravity curve, no FARACHI renderer integration. The release is an intentionally simplified quadratic drop.
+
+Use the principle in real scenes: once the grasp state is active, compute the object's transform from the hand transform (local offset); on release, freeze the world transform and then animate the release independently. Sample state boundaries for positional jumps.
