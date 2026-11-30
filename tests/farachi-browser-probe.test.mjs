@@ -1,0 +1,30 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+let chromium=null;
+try{chromium=(await import('playwright')).chromium;}catch{}
+const repoRoot=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
+const scenes=['tests/animation-director-60s/scene.html','tests/animation-director-minute/scene.html','tests/farachi-director-60s/scene.html'];
+for(const scene of scenes){
+ const file=path.join(repoRoot,scene);
+ test('browser probe: deterministic frames and visible motion in '+scene,{skip:!chromium||!fs.existsSync(file)},async()=>{
+  const browser=await chromium.launch({headless:true,args:['--disable-gpu']});
+  try{
+   const page=await browser.newPage({viewport:{width:1920,height:1080}});
+   const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+   await page.goto('file://'+file,{waitUntil:'load'});
+   await page.waitForFunction(()=>window.ready===true,{timeout:15000});
+   assert.equal(await page.evaluate(()=>typeof window.setTime),'function','setTime(t) is required');
+   const captures=new Map();
+   for(const t of [0,8,24,40,58]){await page.evaluate(t=>window.setTime(t),t);captures.set(t,await page.screenshot({type:'png'}));}
+   assert.ok(captures.get(8).length>10000,'8-second capture appears blank or too small');
+   assert.notDeepEqual(captures.get(8),captures.get(40),'scene should change over time, not be a static slide');
+   await page.evaluate(t=>window.setTime(t),58);
+   await page.evaluate(t=>window.setTime(t),8);
+   const reverseCapture=await page.screenshot({type:'png'});
+   assert.deepEqual(reverseCapture,captures.get(8),'frame differs when seeking out of order; animation is not deterministic');
+   assert.deepEqual(errors,[],'browser errors: '+errors.join(' | '));
+  }finally{await browser.close();}
+ });
+}
