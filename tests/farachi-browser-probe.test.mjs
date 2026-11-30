@@ -18,8 +18,8 @@ for(const scene of scenes){
    await page.goto('http://127.0.0.1:'+port+'/'+scene,{waitUntil:'load'});
    await page.waitForFunction(()=>window.ready===true,null,{timeout:15000});await page.evaluate(()=>document.fonts.ready);
    assert.equal(await page.evaluate(()=>typeof window.setTime),'function','setTime(t) is required');
-   const captures=new Map();
-   for(const t of [0,8,24,40,58]){await page.evaluate(t=>window.setTime(t),t);captures.set(t,await page.screenshot({type:'png'}));}
+   const captures=new Map(),artifactDir=path.join(repoRoot,'qa-artifacts');fs.mkdirSync(artifactDir,{recursive:true});const sceneSlug=path.basename(scene,'.html');
+   for(const t of [0,8,24,40,58]){await page.evaluate(t=>window.setTime(t),t);const shot=await page.screenshot({type:'png'});captures.set(t,shot);fs.writeFileSync(path.join(artifactDir,sceneSlug+'-t'+String(t).padStart(2,'0')+'.png'),shot);}
    assert.ok(captures.get(8).length>10000,'8-second capture appears blank or too small');
    assert.notDeepEqual(captures.get(8),captures.get(40),'scene should change over time, not be a static slide');
    await page.evaluate(t=>window.setTime(t),58);
