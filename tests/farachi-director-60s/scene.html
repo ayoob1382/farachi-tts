@@ -18,7 +18,7 @@ window.setTime=t=>{
  transform('phone',`translate(${1070+70*smooth((t-6)/2)} ${690+35*smooth((t-6)/2)}) rotate(${14+22*pulse(t,7.2,1.1)} 40 70)`);
  // Legs: alternating gait while walking; settle on stopping
  transform('legs',`translate(0 ${Math.sin(t*5.6)*20*(1-walk+walk*(1-smooth((t-3.8)/1.4)))} )`);
- transform('door',`rotate(${-58*smooth(t/2.5)+18*smooth((t-8.5)/2)} 1370 475)`);
+ transform('door',`rotate(${-32*smooth(t/2.5)+10*smooth((t-8.5)/2)} 1370 475)`);
  set('room','opacity',1-smooth((t-13)/2.5));
  // Act II — thoughts appear, collide with doorway, and scatter as context changes
  const thoughtIn=smooth((t-8)/1.5), thoughtOut=smooth((t-16.5)/2.2);
