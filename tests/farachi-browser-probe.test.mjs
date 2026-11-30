@@ -10,7 +10,7 @@ const scenes=['tests/animation-director-60s/scene.html','tests/animation-directo
 for(const scene of scenes){
  const file=path.join(repoRoot,scene);
  test('browser probe: deterministic frames and visible motion in '+scene,{skip:!chromium||!fs.existsSync(file)||!fs.existsSync(path.join(path.dirname(file),'timings.json'))},async()=>{
-  const server=createServer((req,res)=>{const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);const target=path.resolve(repoRoot,'.'+pathname);if(target!==repoRoot&&!target.startsWith(repoRoot+path.sep)){res.writeHead(403);return res.end();}fs.readFile(target,(err,data)=>{if(err){res.writeHead(404);return res.end();}res.setHeader('Content-Type',target.endsWith('.html')?'text/html':target.endsWith('.json')?'application/json':'application/octet-stream');res.end(data);});});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const port=server.address().port;
+  const server=createServer((req,res)=>{const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);if(pathname==='/favicon.ico'){res.writeHead(204);return res.end();}const target=path.resolve(repoRoot,'.'+pathname);if(target!==repoRoot&&!target.startsWith(repoRoot+path.sep)){res.writeHead(403);return res.end();}fs.readFile(target,(err,data)=>{if(err){res.writeHead(404);return res.end();}res.setHeader('Content-Type',target.endsWith('.html')?'text/html':target.endsWith('.json')?'application/json':'application/octet-stream');res.end(data);});});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const port=server.address().port;
   const browser=await chromium.launch({headless:true,args:['--disable-gpu']});
   try{
    const page=await browser.newPage({viewport:{width:1920,height:1080}});
