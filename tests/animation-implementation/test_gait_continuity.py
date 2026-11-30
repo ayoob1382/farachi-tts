@@ -25,7 +25,7 @@ def velocity(f,x,h=1e-5):
  return tuple((b[i]-a[i])/den for i in (0,1))
 def dist(a,b): return math.hypot(a[0]-b[0],a[1]-b[1])
 # Compare swing normalized phase velocities with stance cycle-fraction velocity.
-vs0=tuple(a*(1-D) for a in deriv(stance,D-1e-5)); vs1=tuple(a*(1-D) for a in deriv(stance,1e-5))
+vs0=deriv(stance,D-1e-5); vs1=deriv(stance,1e-5)
 vw0=tuple(a/(1-D) for a in velocity(swing,1e-5)); vw1=tuple(a/(1-D) for a in velocity(swing,1-1e-5))
 start_gap=dist(stance(D-1e-8),swing(1e-8)); end_gap=dist(swing(1-1e-8),stance(1e-8))
 v_start_gap=dist(vs0,vw0); v_end_gap=dist(vw1,vs1)
