@@ -1,7 +1,7 @@
 {
   "test": "Weight shift and articulated leg IK prototype",
   "status": "numerical_pass_visual_fail",
-  "durationSeconds": 3,
+  "duration_seconds": 3,
   "fps": 30,
   "samples": 91,
   "numerical": {
@@ -9,24 +9,18 @@
     "fixedLowerLegLength": true,
     "maxUpperLegLengthError": 7.105427357601002e-14,
     "maxLowerLegLengthError": 8.526512829121202e-14,
-    "allValuesFinite": true
+    "unreachableSamples": 0
   },
   "visualReview": {
     "inspectedContactSheet": true,
-    "result": "FAIL_FOR_PRODUCTION",
+    "productionApproved": false,
     "issues": [
-      "Feet/legs cross awkwardly at some sampled poses",
-      "Support and body-weight shift are too subtle to read clearly",
-      "Character remains stick-figure schematic; no credible body mechanics/overlap",
-      "Foot phases repeat and lack convincing step rhythm"
-    ],
-    "nextIteration": [
-      "Rework stance/swing timing and foot placement",
-      "Clarify center-of-mass travel over support foot",
-      "Improve knee bend direction and torso counterbalance",
-      "Render at target frame size and review more samples"
+      "Feet/legs cross awkwardly in some poses",
+      "Support and weight shift are not clearly readable",
+      "Character remains schematic with weak body mechanics",
+      "Foot rhythm lacks convincing alternating step timing"
     ]
   },
-  "passNumeric": true,
-  "productionApproved": false
+  "overallPass": false,
+  "notes": "An initial local script typo prevented first execution; corrected and rerun successfully. This numeric pass does not override visual failure."
 }
