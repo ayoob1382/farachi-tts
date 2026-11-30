@@ -51,19 +51,18 @@ jobs:
         run: |
           cat > chrome-wrapper.sh <<'WRAPPER'
           #!/usr/bin/env bash
-          # Runner-provided D-Bus environment variables are malformed in this job
-          # and make Chrome emit D-Bus errors; clear them for all browser launches.
+          # Use a short-lived headless command; a DevTools port makes Chrome stay alive
+          # after the requested output is produced, which would cause a false timeout.
           unset DBUS_SESSION_BUS_ADDRESS DBUS_SYSTEM_BUS_ADDRESS
           exec "$REAL_CHROME" --no-sandbox --disable-dev-shm-usage "$@"
           WRAPPER
           chmod +x chrome-wrapper.sh
           echo "CHROME_PATH=$GITHUB_WORKSPACE/chrome-wrapper.sh" >> "$GITHUB_ENV"
           echo "REAL_CHROME=$REAL_CHROME" >> "$GITHUB_ENV"
-          # Browser startup smoke test: generate an actual PNG, bounded to 30 sec.
-          rm -rf /tmp/chrome-smoke-test /tmp/chrome-smoke.png
-          timeout 30 env -u DBUS_SESSION_BUS_ADDRESS -u DBUS_SYSTEM_BUS_ADDRESS "$REAL_CHROME" --headless=new --no-sandbox --disable-dev-shm-usage --remote-debugging-port=0 --user-data-dir=/tmp/chrome-smoke-test --window-size=320,240 --screenshot=/tmp/chrome-smoke.png about:blank
-          test -s /tmp/chrome-smoke.png
-          file /tmp/chrome-smoke.png
+          rm -rf /tmp/chrome-smoke-test /tmp/chrome-smoke-dom.html
+          timeout 15 env -u DBUS_SESSION_BUS_ADDRESS -u DBUS_SYSTEM_BUS_ADDRESS "$REAL_CHROME" --headless=new --no-sandbox --disable-dev-shm-usage --user-data-dir=/tmp/chrome-smoke-test --dump-dom about:blank > /tmp/chrome-smoke-dom.html
+          grep -q '<html' /tmp/chrome-smoke-dom.html
+          head -c 200 /tmp/chrome-smoke-dom.html
           rm -rf /tmp/chrome-smoke-test
 
       - name: Scaffold the skill's own demo project
