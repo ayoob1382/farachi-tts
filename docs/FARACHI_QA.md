@@ -1,0 +1,19 @@
+# FARACHI QA CLI
+
+This standalone QA script checks motion-scene contracts, common non-deterministic animation sources, local asset references, and rendered MP4 metadata using ffprobe.
+
+## Usage
+
+```bash
+node scripts/farachi-qa.mjs --scene tests/example/scene.html --root tests/example
+node scripts/farachi-qa.mjs --output output.mp4 --duration 60 --fps 30 --width 1920 --height 1080 --require-audio
+node scripts/farachi-qa.mjs --scene scene.html --root project --output final.mp4 --duration 60 --fps 30 --require-audio
+```
+
+Scene checks require `window.ready` and `window.setTime(t)`. Static warnings/errors flag clock-based or autonomous animation (timers, requestAnimationFrame, unseeded Math.random, CSS transitions/keyframes). Local missing assets and paths escaping the project directory fail. External URLs are warnings because render-time network access may be unreliable.
+
+Video checks validate file presence, video/audio streams, expected duration/resolution/frame rate, and audio/video stream duration mismatch. Visual review is still required; this tool does not judge artistic quality or anatomy/character correctness.
+
+## Tests
+
+`npm run test:qa` runs fixtures including valid and invalid scene contracts, deterministic-motion violations, asset failures/path traversal, CSS motion, CLI behavior, and FFmpeg-generated real MP4 fixtures.
