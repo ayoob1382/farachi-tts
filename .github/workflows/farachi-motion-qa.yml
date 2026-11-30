@@ -7,6 +7,7 @@ on:
     paths:
       - scripts/farachi-qa.mjs
       - tests/farachi-qa.test.mjs
+      - tests/farachi-browser-probe.test.mjs
       - package.json
       - .github/workflows/farachi-motion-qa.yml
 jobs:
