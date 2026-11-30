@@ -1,0 +1,35 @@
+#!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+const BLOCKING = [
+ ['RANDOM_UNSEEDED', /\\bMath\\.random\\s*\\(/g, 'Use seeded randomness or fixed values.'],
+ ['CLOCK_DEPENDENCY', /\\b(?:Date\\.now\\s*\\(|new\\s+Date\\s*\\()/g, 'Use the absolute timeline time passed to setTime(t).'],
+ ['TIMER_LOOP', /\\b(?:setInterval|setTimeout|requestAnimationFrame)\\s*\\(/g, 'Avoid autonomous timers; derive animation from setTime(t).'],
+ ['CSS_MOTION', /(?:\\btransition\\s*:\\s*[^;{}]+|@keyframes\\s+[\\w-]+)/g, 'Avoid CSS-driven motion; use a seekable timeline.']
+];
+const ASSETS = /(?:src|href)\\s*=\\s*["']([^"']+)["']|url\\(\\s*["']?([^"')]+)["']?\\s*\\)/gi;
+export function auditScene(scenePath,projectRoot=path.dirname(path.resolve(scenePath))){
+ const absolute=path.resolve(scenePath),root=path.resolve(projectRoot),r={scene:absolute,checks:[],errors:[],warnings:[]};
+ if(!fs.existsSync(absolute)||!fs.statSync(absolute).isFile()){r.errors.push({code:'SCENE_MISSING',message:'Scene file missing.'});return r;}
+ const s=fs.readFileSync(absolute,'utf8');
+ if(!/<html\\b|<!doctype\\s+html/i.test(s))r.errors.push({code:'HTML_INVALID',message:'File is not recognizable HTML.'});
+ if(!/\\bwindow\\.ready\\s*=/.test(s))r.errors.push({code:'READY_CONTRACT',message:'Scene must expose window.ready.'});
+ if(!/\\bwindow\\.setTime\\s*=|\\bfunction\\s+setTime\\s*\\(/.test(s))r.errors.push({code:'TIME_CONTRACT',message:'Scene must expose setTime(t).'});
+ for(const [code,re,message] of BLOCKING){re.lastIndex=0;if(re.test(s))r.errors.push({code,message});}
+ const refs=new Set();let m;ASSETS.lastIndex=0;
+ while((m=ASSETS.exec(s))){const raw=(m[1]||m[2]||'').trim();if(!raw||raw.startsWith('#')||/^(?:data:|blob:)/i.test(raw))continue;if(/^(?:\\/\\/|https?:\\/\\/)/i.test(raw)){r.warnings.push({code:'EXTERNAL_ASSET',message:'External asset may not be available during render: '+raw});continue;}refs.add(raw);}
+ for(const raw of refs){const clean=raw.split(/[?#]/,1)[0],candidate=clean.startsWith('/')?path.resolve(root,'.'+clean):path.resolve(path.dirname(absolute),clean);if(candidate!==root&&!candidate.startsWith(root+path.sep))r.errors.push({code:'ASSET_PATH_ESCAPE',message:'Asset path escapes project: '+raw});else if(!fs.existsSync(candidate))r.errors.push({code:'ASSET_MISSING',message:'Missing local asset: '+raw});else if(!fs.statSync(candidate).isFile()||fs.statSync(candidate).size===0)r.errors.push({code:'ASSET_INVALID',message:'Empty or invalid asset: '+raw});}
+ r.checks=[{name:'scene contract',passed:!r.errors.some(e=>['HTML_INVALID','READY_CONTRACT','TIME_CONTRACT'].includes(e.code))},{name:'determinism static scan',passed:!r.errors.some(e=>BLOCKING.some(p=>p[0]===e.code))},{name:'local assets',passed:!r.errors.some(e=>e.code.startsWith('ASSET_'))}];return r;
+}
+export function inspectVideo(file,expected={}){
+ const r={file:path.resolve(file),errors:[],warnings:[],streams:null};if(!fs.existsSync(file)||!fs.statSync(file).isFile()||fs.statSync(file).size===0){r.errors.push({code:'OUTPUT_MISSING_OR_EMPTY',message:'Output file missing or empty.'});return r;}
+ const p=spawnSync('ffprobe',['-v','error','-show_format','-show_streams','-of','json',file],{encoding:'utf8'});if(p.error||p.status!==0){r.errors.push({code:'FFPROBE_FAILED',message:p.error?.message||p.stderr||'ffprobe failed'});return r;}
+ let d;try{d=JSON.parse(p.stdout);}catch{r.errors.push({code:'FFPROBE_JSON',message:'ffprobe returned invalid JSON'});return r;}
+ const v=d.streams?.find(s=>s.codec_type==='video'),a=d.streams?.find(s=>s.codec_type==='audio');if(!v)r.errors.push({code:'NO_VIDEO_STREAM',message:'No video stream found.'});if(expected.requireAudio&&!a)r.errors.push({code:'NO_AUDIO_STREAM',message:'Audio stream required but absent.'});
+ const dur=Number(d.format?.duration||v?.duration||0),vd=Number(v?.duration||dur),ad=Number(a?.duration||dur);if(v&&a&&Math.abs(vd-ad)>(expected.streamDurationTolerance??.25))r.errors.push({code:'AUDIO_VIDEO_DURATION_MISMATCH',message:'Video stream '+vd.toFixed(3)+'s and audio stream '+ad.toFixed(3)+'s differ.'});if(expected.duration!=null&&Math.abs(dur-expected.duration)>(expected.durationTolerance??.25))r.errors.push({code:'DURATION_MISMATCH',message:'Expected '+expected.duration+'s, got '+dur.toFixed(3)+'s'});if(expected.width&&v?.width!==expected.width)r.errors.push({code:'WIDTH_MISMATCH',message:'Expected width '+expected.width+', got '+v?.width});if(expected.height&&v?.height!==expected.height)r.errors.push({code:'HEIGHT_MISMATCH',message:'Expected height '+expected.height+', got '+v?.height});
+ if(expected.fps&&v){const [n,b]=(v.avg_frame_rate||v.r_frame_rate||'0/1').split('/').map(Number),fps=n/(b||1);if(Math.abs(fps-expected.fps)>.5)r.errors.push({code:'FPS_MISMATCH',message:'Expected '+expected.fps+', got '+fps});}
+ r.streams={duration:dur,video:v&&{codec:v.codec_name,width:v.width,height:v.height,fps:v.avg_frame_rate},audio:a&&{codec:a.codec_name,channels:a.channels,sample_rate:a.sample_rate}};return r;
+}
+function cli(args){const o={};for(let i=0;i<args.length;i++){const k=args[i];if(['--scene','--root','--output','--duration','--fps','--width','--height'].includes(k))o[k.slice(2)]=args[++i];else if(k==='--require-audio')o.requireAudio=true;}return o;}
+if(process.argv[1]&&path.resolve(process.argv[1])===path.resolve(new URL(import.meta.url).pathname)){const o=cli(process.argv.slice(2));if(!o.scene&&!o.output){console.error('Usage: node scripts/farachi-qa.mjs --scene scene.html [--root DIR] [--output video.mp4] [--duration S --fps N --width PX --height PX --require-audio]');process.exit(2);}const reports=[];if(o.scene)reports.push(auditScene(o.scene,o.root||path.dirname(path.resolve(o.scene)));if(o.output)reports.push(inspectVideo(o.output,{duration:o.duration?Number(o.duration):undefined,fps:o.fps?Number(o.fps):undefined,width:o.width?Number(o.width):undefined,height:o.height?Number(o.height):undefined,requireAudio:o.requireAudio}));console.log(JSON.stringify({passed:reports.every(x=>!x.errors.length),reports},null,2));if(reports.some(x=>x.errors.length))process.exit(1);}
