@@ -86,3 +86,8 @@ GitHub Actions commit `ecd608000f579285abfa4cc584c740ceec22df6d` produced and up
 - Limitations: no full frame-by-frame review, no independent scientific or semantic validation, and no broad renderer reliability proof.
 
 See `tests/animation-implementation/results-renderer-integration-review.json` for details.
+
+
+## Weight shift + 2-link IK prototype — numerical PASS, visual FAIL
+
+Tested 91 timestamps across a 3-second cycle at 30 fps (two legs each timestamp). The 2-link IK solver kept both segment lengths constant to floating-point tolerance (upper max error 7.11e-14, lower max error 8.53e-14); no unreachable sample occurred in the final parameter set. A rendered schematic contact sheet was visually inspected and rejected for production: leg crossings are awkward, support transfer is hard to read, and the character is still too schematic. Do not treat the numeric IK pass as a walk-cycle quality pass. Next iteration should change support-foot timing, knee bend orientation, center-of-mass travel, and torso/arm counterbalance.
