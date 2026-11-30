@@ -37,7 +37,7 @@ export function makeContactSheet(videoFile,imageFile,options={}){
  const probe=spawnSync('ffprobe',['-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',videoFile],{encoding:'utf8'});
  const duration=Number(probe.stdout?.trim());if(probe.error||probe.status!==0||!Number.isFinite(duration)||duration<=0){report.errors.push({code:'DURATION_PROBE_FAILED',message:'Could not determine valid video duration.'});return report;}
  const samples=Math.max(1,Math.min(48,Math.floor(options.samples||12))),cols=Math.max(1,Math.min(samples,Math.floor(options.cols||4))),rows=Math.ceil(samples/cols),fps=samples/duration;
- const vf='fps='+fps.toFixed(8)+',scale='+(options.width||480)+':-1,tile='+cols+'x'+rows+':padding=8:margin=8;
+ const vf='fps='+fps.toFixed(8)+',scale='+(options.width||480)+':-1,tile='+cols+'x'+rows+':padding=8:margin=8';
  const result=spawnSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',videoFile,'-vf',vf,'-frames:v','1','-q:v','3',imageFile],{encoding:'utf8'});
  if(result.error||result.status!==0||!fs.existsSync(imageFile)||fs.statSync(imageFile).size===0){report.errors.push({code:'CONTACT_SHEET_FAILED',message:result.error?.message||result.stderr||'ffmpeg did not produce the contact sheet.'});return report;}
  report.samples=samples;report.grid=cols+'x'+rows;report.duration=duration;report.sizeBytes=fs.statSync(imageFile).size;return report;
