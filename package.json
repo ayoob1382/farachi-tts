@@ -1,1 +1,6 @@
-{ "name": "farachi-video", "private": true, "dependencies": { "playwright": "^1.50.0" } }
+{
+  "name": "farachi-video",
+  "private": true,
+  "scripts": { "test:qa": "node --test tests/farachi-qa.test.mjs" },
+  "dependencies": { "playwright": "^1.50.0" }
+}
