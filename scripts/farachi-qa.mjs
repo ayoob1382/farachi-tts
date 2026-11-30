@@ -50,9 +50,15 @@ export function analyzeVisualSignals(videoFile,options={}){
  const scan=spawnSync('ffmpeg',['-hide_banner','-loglevel','info','-i',videoFile,'-vf','freezedetect=n=-50dB:d='+freezeSeconds+',blackdetect=d='+blackSeconds+':pix_th=0.05','-an','-f','null','-'],{encoding:'utf8'});
  if(scan.error||scan.status!==0){report.errors.push({code:'VISUAL_SCAN_FAILED',message:scan.error?.message||scan.stderr||'ffmpeg visual scan failed'});return report;}
  const log=scan.stderr||'';
- for(const m of log.matchAll(/freeze_start:\s*([0-9.]+)/g))report.signals.push({type:'freeze',start:Number(m[1]),duration:freezeSeconds,level:'warning'});
- for(const m of log.matchAll(/black_start:\s*([0-9.]+)\s+black_end:\s*([0-9.]+)\s+black_duration:\s*([0-9.]+)/g)){const dur=Number(m[3]);if(dur>=blackSeconds)report.signals.push({type:'black',start:Number(m[1]),end:Number(m[2]),duration:dur,level:'warning'});}
- for(const sig of report.signals)report.warnings.push({code:sig.type==='black'?'PROLONGED_BLACK':'PROLONGED_FREEZE',message:sig.type==='black'?'Prolonged black segment '+sig.start.toFixed(2)+'–'+sig.end.toFixed(2)+'s ('+sig.duration.toFixed(2)+'s).':'Freeze begins at '+sig.start.toFixed(2)+'s; review whether the hold is intentional.'});
+ const durationProbe=spawnSync('ffprobe',['-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',videoFile],{encoding:'utf8'});
+ const videoDuration=Number(durationProbe.stdout?.trim());if(durationProbe.error||durationProbe.status!==0||!Number.isFinite(videoDuration)||videoDuration<=0){report.errors.push({code:'DURATION_PROBE_FAILED',message:'Could not determine valid video duration.'});return report;}
+ const freezeStarts=[...log.matchAll(/freeze_start:\s*([0-9.]+)/g)].map(m=>Number(m[1]));
+ const freezeEnds=[...log.matchAll(/freeze_end:\s*([0-9.]+)/g)].map(m=>Number(m[1]));
+ for(let i=0;i<freezeStarts.length;i++){const start=freezeStarts[i],end=freezeEnds[i]??videoDuration,duration=Math.max(0,end-start);report.signals.push({type:'freeze',start,end,duration,level:'warning'});}
+ for(const m of log.matchAll(/black_start:\s*([0-9.]+)\s+black_end:\s*([0-9.]+)\s+black_duration:\s*([0-9.]+)/g)){const dur=Number(m[3]);if(dur>=blackThreshold)report.signals.push({type:'black',start:Number(m[1]),end:Number(m[2]),duration:dur,level:'warning'});}
+ report.duration=videoDuration;report.freezeTotal=report.signals.filter(x=>x.type==='freeze').reduce((sum,x)=>sum+x.duration,0);report.freezeRatio=Math.min(1,report.freezeTotal/report.duration);report.freezePercent=Math.round(report.freezeRatio*1000)/10;
+ for(const sig of report.signals)report.warnings.push({code:sig.type==='black'?'PROLONGED_BLACK':'PROLONGED_FREEZE',message:sig.type==='black'?'Prolonged black segment '+sig.start.toFixed(2)+'–'+sig.end.toFixed(2)+'s ('+sig.duration.toFixed(2)+'s).':'Freeze '+sig.start.toFixed(2)+'–'+sig.end.toFixed(2)+'s ('+sig.duration.toFixed(2)+'s); review whether intentional.'});
+ if(report.freezeRatio>(options.maxFreezeRatio??.25))report.warnings.push({code:'MOTION_LOW',message:report.freezePercent+'% of the video is detected as frozen (threshold '+(options.maxFreezeRatio??.25)+' ratio.'});
  return report;
 }
 function cli(args){const o={};for(let i=0;i<args.length;i++){const k=args[i];if(['--scene','--root','--output','--duration','--fps','--width','--height','--contact-sheet','--samples','--cols'].includes(k)){const key=k==='--contact-sheet'?'contactSheet':k.slice(2);o[key]=args[++i];}else if(k==='--require-audio')o.requireAudio=true;else if(k==='--visual-scan')o.visualScan=true;}return o;}
