@@ -1,0 +1,24 @@
+name: FARACHI Motion QA Tests
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/farachi-motion-skills
+    paths:
+      - scripts/farachi-qa.mjs
+      - tests/farachi-qa.test.mjs
+      - package.json
+      - .github/workflows/farachi-motion-qa.yml
+jobs:
+  qa-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ffmpeg for real media fixtures
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Run FARACHI QA unit and integration tests
+        run: npm run test:qa
