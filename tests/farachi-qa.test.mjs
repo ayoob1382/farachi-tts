@@ -31,3 +31,6 @@ test('CLI visual-scan switch works on a black video',()=>{const f=path.join(root
 const rootOfRepo=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..');
 const realScenes=['tests/animation-director-60s/scene.html','tests/animation-director-minute/scene.html','tests/farachi-director-60s/scene.html'];
 test('existing FARACHI animation test scenes pass static scene audit',{skip:realScenes.some(scene=>!fs.existsSync(path.join(rootOfRepo,scene)))},()=>{for(const scene of realScenes){const file=path.join(rootOfRepo,scene),r=auditScene(file,path.dirname(file));assert.equal(r.errors.length,0,scene+': '+JSON.stringify(r.errors));}});
+
+test('Persian text without RTL and font declarations is flagged for review',()=>{const f=path.join(root,'persian.html');fs.writeFileSync(f,'<html><body>سلام</body></html>');const r=auditScene(f,root);assert.ok(r.warnings.some(w=>w.code==='PERSIAN_RTL_MISSING'));assert.ok(r.warnings.some(w=>w.code==='PERSIAN_FONT_UNSPECIFIED'));});
+test('Persian text with explicit RTL and font-family passes typography warnings',()=>{const f=path.join(root,'persian-good.html');fs.writeFileSync(f,'<html dir="rtl"><style>body{font-family:Vazir}</style><body>سلام</body></html>');const r=auditScene(f,root);assert.ok(!r.warnings.some(w=>w.code==='PERSIAN_RTL_MISSING'));assert.ok(!r.warnings.some(w=>w.code==='PERSIAN_FONT_UNSPECIFIED'));});
