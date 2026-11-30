@@ -6,13 +6,13 @@ This standalone QA script checks motion-scene contracts, common non-deterministi
 
 ```bash
 node scripts/farachi-qa.mjs --scene tests/example/scene.html --root tests/example
-node scripts/farachi-qa.mjs --output output.mp4 --duration 60 --fps 30 --width 1920 --height 1080 --require-audio --contact-sheet review.jpg --samples 12 --cols 4
+node scripts/farachi-qa.mjs --output output.mp4 --duration 60 --fps 30 --width 1920 --height 1080 --require-audio --visual-scan --contact-sheet review.jpg --samples 12 --cols 4
 node scripts/farachi-qa.mjs --scene scene.html --root project --output final.mp4 --duration 60 --fps 30 --require-audio
 ```
 
 Scene checks require `window.ready` and `window.setTime(t)`. Static warnings/errors flag clock-based or autonomous animation (timers, requestAnimationFrame, unseeded Math.random, CSS transitions/keyframes). Local missing assets and paths escaping the project directory fail. External URLs are warnings because render-time network access may be unreliable.
 
-Video checks validate file presence, video/audio streams, expected duration/resolution/frame rate, and audio/video stream duration mismatch. The optional `--contact-sheet review.jpg` command generates a tiled image sampled from the video (`--samples` controls count, `--cols` grid width). Visual review is still required; this tool does not judge artistic quality or anatomy/character correctness.
+Video checks validate file presence, video/audio streams, expected duration/resolution/frame rate, and audio/video stream duration mismatch. Optional `--visual-scan` flags prolonged black or frozen segments as warnings for review (not automatic failures, because deliberate holds can be valid). The optional `--contact-sheet review.jpg` command generates a tiled image sampled from the video (`--samples` controls count, `--cols` grid width). Visual review is still required; this tool does not judge artistic quality or anatomy/character correctness.
 
 ## Tests
 
