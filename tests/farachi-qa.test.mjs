@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { auditScene, inspectVideo } from '../scripts/farachi-qa.mjs';
+import { auditScene, inspectVideo, makeContactSheet } from '../scripts/farachi-qa.mjs';
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'farachi-qa-test-'));
 const root=path.join(tmp,'project');fs.mkdirSync(root);
 const good='<!doctype html><html><head></head><body><script>window.ready=true;window.setTime=(t)=>{document.querySelector("#x").style.transform="translateX("+t*10+"px)";};</script><div id="x"></div></body></html>';
@@ -20,3 +20,5 @@ test('root-relative assets resolve inside project root and external assets warn'
 test('mismatched audio/video stream durations fail QA',()=>{const f=path.join(root,'mismatch.mp4');const g=spawnSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','lavfi','-i','testsrc=size=320x240:rate=24:duration=2','-f','lavfi','-i','sine=frequency=440:duration=3','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac',f],{encoding:'utf8'});assert.equal(g.status,0,g.stderr||'fixture generation failed');const r=inspectVideo(f);assert.ok(r.errors.some(e=>e.code==='AUDIO_VIDEO_DURATION_MISMATCH'),JSON.stringify(r));});
 test('Date/time clock dependence is rejected',()=>{const f=path.join(root,'clock.html');fs.writeFileSync(f,'<html><script>window.ready=true;window.setTime=(t)=>Date.now();</script></html>');const r=auditScene(f,root);assert.ok(r.errors.some(e=>e.code==='CLOCK_DEPENDENCY'));});
 test('CLI returns structured JSON and non-zero status on a failing scene',()=>{const f=path.join(root,'cli-bad.html');fs.writeFileSync(f,'<html><script>window.ready=true;window.setTime=(t)=>setTimeout(()=>{},1);</script></html>');const cli=spawnSync(process.execPath,['../scripts/farachi-qa.mjs','--scene',f,'--root',root],{encoding:'utf8',cwd:path.dirname(new URL(import.meta.url).pathname)});assert.equal(cli.status,1);const result=JSON.parse(cli.stdout);assert.equal(result.passed,false);assert.ok(result.reports[0].errors.some(e=>e.code==='TIMER_LOOP'));});
+
+test('contact sheet is generated from a real test video fixture',()=>{const video=path.join(root,'fixture.mp4'),image=path.join(root,'sheet.jpg');const r=makeContactSheet(video,image,{samples:8,cols:4,width:320});assert.equal(r.errors.length,0,JSON.stringify(r.errors));assert.ok(fs.existsSync(image));assert.ok(fs.statSync(image).size>500);assert.equal(r.grid,'4x2');});
