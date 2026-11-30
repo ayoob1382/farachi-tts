@@ -32,13 +32,13 @@ Never randomize every rendered frame. Seed variations once per item/scene so ren
 ## Walking gait — PARTIAL PASS / boundary issue
 
 The upstream gait solver was numerically inspected and its stance/swing phase equations reproduced:
-- PASS: planted foot displacement is exactly -stride across stance (24 units in the test).
+- FLAG: planted foot displacement was -23.443 units vs expected -24 (error ≈0.557 units), due to toe-pivot roll in the full equation. Do not claim exact stride travel.
 - PASS: swing maximum lift matches configured lift (3.4 units).
 - PASS: cycle wrap at phase 1 to phase 0 is continuous in the tested ankle position (gap ~0.00004 units).
 - FAIL/FLAG: transition at stance-to-swing (duty=0.62, heelOff=15°, toe=4.2, ankle offset=1.6) had ankle position discontinuity ~1.17 figure units. This must be fixed or visually judged against figure scale before use; don't blindly copy gait preset.
 - Knee inverse-kinematics function was inspected but not independently validated across unreachable targets or edge cases.
 
-Until the stance-to-swing boundary is repaired and tested, gait is a research reference—not an approved FARACHI motion primitive. Prefer a simpler foot path with a continuous phase blend and explicitly test position and velocity at phase boundaries.
+The stance travel and stance-to-swing boundary checks are flagged. Until both are repaired and tested, gait is a research reference—not an approved FARACHI motion primitive. Prefer a simpler foot path with a continuous phase blend and explicitly test position and velocity at phase boundaries.
 
 ## Motion integration rules
 
@@ -60,4 +60,4 @@ These equations and formulas were tested in a standalone Node numerical harness�
 Reviewed source code is inspiration/reference, not tested as a direct package dependency or copied wholesale.
 
 ## Test record
-Initial test suite: min-jerk easing, damped spring at three timesteps/four parameter pairs, and selected gait properties. Results are in `tests/animation-implementation/test_motion.js`. See test JSON output produced by the script for exact values.
+Initial diagnostic harness: min-jerk easing, damped spring at three timesteps/four parameter pairs, and selected gait properties. The harness returns a diagnostic report; gait boundary and stride deviation are known flags, not approved results. See `tests/animation-implementation/test_motion.js`.
