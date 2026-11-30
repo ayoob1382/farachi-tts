@@ -16,7 +16,7 @@ for(const scene of scenes){
    const page=await browser.newPage({viewport:{width:1920,height:1080}});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
    await page.goto('http://127.0.0.1:'+port+'/'+scene,{waitUntil:'load'});
-   await page.waitForFunction(()=>window.ready===true,null,{timeout:15000});await page.evaluate(()=>document.fonts.ready);
+   await page.waitForFunction(()=>window.ready===true,null,{timeout:15000});
    assert.equal(await page.evaluate(()=>typeof window.setTime),'function','setTime(t) is required');
    const captures=new Map(),positions={},artifactDir=path.join(repoRoot,'qa-artifacts');fs.mkdirSync(artifactDir,{recursive:true});const sceneSlug=path.basename(scene,'.html');
    for(const t of [0,8,24,40,58]){await page.evaluate(t=>window.setTime(t),t);if(t===8||t===40)positions[t]=await page.locator('#person').boundingBox();const shot=await page.screenshot({type:'png'});captures.set(t,shot);fs.writeFileSync(path.join(artifactDir,sceneSlug+'-t'+String(t).padStart(2,'0')+'.png'),shot);}
