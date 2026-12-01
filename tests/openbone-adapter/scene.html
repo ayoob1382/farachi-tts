@@ -34,18 +34,30 @@ canvas{display:block;width:1920px;height:1080px}
  if(!idle||!walk||!jump) throw new Error("Expected idle/walk/jump animations are missing");
  const scale=Math.min(canvas.width/doc.width,canvas.height/doc.height);
  const view={x:(canvas.width-doc.width*scale)/2,y:(canvas.height-doc.height*scale)/2,zoom:scale};
- window.setTime=(seconds)=>{
-   if(!Number.isFinite(seconds)||seconds<0) throw new Error("Invalid absolute scene time");
-   let animation,local;
-   if(seconds<1.9){animation=walk;local=seconds%1;seekAnimation(skeleton,animation,local);}
-   else if(seconds<2.15){
-     const mix=Math.max(0,Math.min(1,(seconds-1.9)/0.25));
-     seekAnimation(skeleton,walk,seconds%1);
-     applyAnimation(skeleton,jump,Math.max(0,seconds-2),mix);
-     skeleton.updateWorldTransform();
+ const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ const poseAt=time=>{
+   skeleton.setToSetupPose();
+   if(time<1.8){
+     applyAnimation(skeleton,walk,time%1);
+   }else if(time<2.2){
+     const mix=smooth((time-1.8)/.4);
+     applyAnimation(skeleton,walk,time%1,1,{into:[jump],alpha:1-mix});
+     applyAnimation(skeleton,jump,Math.max(0,time-1.8),mix);
+   }else if(time<2.9){
+     applyAnimation(skeleton,jump,time-1.8);
+   }else if(time<3.3){
+     const mix=smooth((time-2.9)/.4);
+     applyAnimation(skeleton,jump,time-1.8,1,{into:[idle],alpha:1-mix});
+     applyAnimation(skeleton,idle,time-2.9,mix);
+   }else{
+     applyAnimation(skeleton,idle,(time-2.9)%2);
    }
-   else if(seconds<3.1){animation=jump;local=seconds-2;seekAnimation(skeleton,animation,local);}
-   else {animation=idle;local=(seconds-3.1)%2;seekAnimation(skeleton,animation,local);}
+   skeleton.updateWorldTransform();
+ };
+ window.setTime=seconds=>{
+   if(!Number.isFinite(seconds)||seconds<0) throw new Error("Invalid absolute scene time");
+   skeleton.seekParticles(seconds,poseAt);
+   poseAt(seconds);
    renderer.render(skeleton,{view});
  };
  window.ready=true;
