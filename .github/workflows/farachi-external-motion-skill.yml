@@ -108,11 +108,25 @@ jobs:
           node tools/capture.mjs doctor
           timeout 120 node tools/capture.mjs sheet 0 6 12 --cols 3 --scale 0.12 --out out/skill-contact-sheet.png
 
-      - name: Generate the demo score
+      - name: Generate the demo score and validate expected template warning
         working-directory: tests/external-skill-demo
         run: |
           node audio/score.mjs --report
-          node tools/audio-check.mjs
+          set +e
+          node tools/audio-check.mjs > out/audio-check.log 2>&1
+          AUDIO_STATUS=$?
+          set -e
+          cat out/audio-check.log
+          AUDIO_STATUS="$AUDIO_STATUS" python - <<'PY'
+          import os
+          log=open("out/audio-check.log", encoding="utf-8").read().splitlines()
+          fails=[line for line in log if line.startswith("FAIL ")]
+          assert os.environ["AUDIO_STATUS"] == "1", f"audio-check should exit 1 for the template's uniqueness warning, got {os.environ['AUDIO_STATUS']}"
+          assert len(fails)==1 and "unique" in fails[0].lower(), f"Unexpected audio-check failures: {fails}"
+          for check in ("loudness","true peak","clipping","dc offset","stereo","low end","start","ending","length","energy"):
+              assert any(line.startswith("PASS  "+check) for line in log), f"Missing audio PASS check: {check}"
+          print("Expected template uniqueness warning verified; all other audio checks passed.")
+          PY
 
       - name: Render the skill demo
         working-directory: tests/external-skill-demo
