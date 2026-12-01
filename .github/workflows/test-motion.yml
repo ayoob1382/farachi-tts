@@ -24,6 +24,18 @@ jobs:
         with:
           ref: test/motion-engine-validation
 
+      - name: Verify the test scene uses absolute timeline time
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const scene = fs.readFileSync('motion_test.html', 'utf8');
+          if (!/window\\.setTime\\s*=/.test(scene)) throw new Error('Missing deterministic window.setTime(t) contract');
+          const forbidden = /Date\\.now|new\\s+Date|performance\\.now|Math\\.random|requestAnimationFrame|setTimeout|setInterval/;
+          const matches = scene.match(forbidden);
+          if (matches) throw new Error('Wall-clock/random animation dependency found: ' + matches[0]);
+          console.log('Absolute-time animation contract passed');
+          NODE
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
