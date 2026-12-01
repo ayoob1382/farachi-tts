@@ -51,7 +51,17 @@ jobs:
           PY
           ffmpeg -y -i build/farachi-silent-60s.mp4 -vf "fps=1/5,scale=480:-1,tile=3x4" -frames:v 1 build/contact-sheet.jpg
           node scripts/farachi-qa.mjs --output build/farachi-silent-60s.mp4 --contact-sheet build/qa-sheet.jpg --samples 12 --cols 4 --visual-scan > build/video-qa.json
+          python - <<'PY'
+          import json
+          qa=json.load(open("build/video-qa.json",encoding="utf-8"))
+          scan=next((r for r in qa["reports"] if "freezeRatio" in r),None)
+          if scan is None: raise SystemExit("Visual freeze scan missing from QA report.")
+          print(f"Detected frozen-frame ratio: {scan['freezeRatio']:.3f} ({scan['freezePercent']:.1f}%)")
+          assert scan["freezeRatio"] <= 0.35, f"Too much frozen footage: {scan['freezePercent']:.1f}% (limit 35%)"
+          assert not any(s["type"]=="black" and s["duration"]>=1.0 for s in scan["signals"]), "Prolonged black segment detected"
+          PY
       - uses: actions/upload-artifact@v4
+        if: always()
         if: always()
         with:
           name: farachi-silent-motion-test-60s
