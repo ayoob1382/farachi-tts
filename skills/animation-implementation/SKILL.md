@@ -109,3 +109,30 @@ A cleaned standalone numerical test was added for stance-phase world-space ankle
 - numerical test: PASS
 
 A contact sheet from the companion rendered prototype was visually inspected and rejected: the knees overlap awkwardly and the character reads as crouching rather than walking. **Do not integrate or call this a production walk cycle.** The visual prototype uses simple flat shapes; the numerical test proves only the listed constraints. Files: `tests/animation-implementation/test_stance_lock_numeric.py` and `tests/animation-implementation/results-stance-lock.json`.
+
+## Adapter-first policy (corrective architecture decision)
+
+**Do not recreate motion algorithms from scratch when an upstream skill/library already contains a usable implementation.** Numerical toy prototypes (Pillow stick figures, hand-written IK, etc.) may only be diagnostic; they are not the path toward production animation and should not be promoted as substitutes for upstream work.
+
+FARACHI renderer contract, confirmed from `render.js`:
+- HTML scene is rendered in Playwright at 1920×1080.
+- scene must set `window.ready = true` after assets/timeline data load.
+- scene must expose deterministic `window.setTime(t)`, rebuilding pose for absolute seconds; no reliance on prior frames.
+- `timings.json` is read by render.js from the configured root.
+
+### Preferred compatibility route
+1. Select an upstream repository/skill and pin the source URL + commit/hash; inspect license and dependencies.
+2. Preserve upstream implementation, names, math, and behavior. Do not copy just the idea and rewrite it as a new solver.
+3. If upstream is TypeScript/module-based, first determine the smallest reliable browser build path (compile/vendor or package build). Do not silently hand-translate algorithms.
+4. Create a narrow adapter that maps FARACHI timeline seconds to the skill's API and maps returned pose/data to scene transforms (SVG/Canvas/DOM). Adapter should not own animation mathematics.
+5. Add a minimal test scene that calls the real upstream implementation through the adapter, using the existing `window.ready/window.setTime` interface.
+6. Run FARACHI's actual renderer; inspect sampled frames/contact sheet and measure required properties. A numeric unit test alone is insufficient.
+7. Record source provenance, license, dependency/build details, adapter contract, test outputs, visual review, and known gaps. Only promote after renderer integration and visual acceptance.
+
+### Existing upstream references — keep source-native
+- `line-art-animation`: `lib/gait.ts` and `lib/motion.ts` are source references for gait and motion helpers. They have been read; no FARACHI adapter exists yet.
+- `rossark-motion-skill`: `MOTION.md` is a design/recipe skill; it should be translated into scene choreography instructions, not mistaken for executable animation code.
+- `art-motion`: `scripts/engine/clip.js` has a clip/cue grammar and Canvas runtime. Treat it as a possible runtime/adapter candidate, not a proven FARACHI-compatible drop-in.
+
+### Status
+This is an architecture correction and documented policy, not a completed adapter. The previously added custom gait prototypes remain diagnostic and visually rejected. Next work is to test upstream source through a thin compatibility wrapper in the real renderer, starting with the line-art gait implementation; do not make a replacement gait solver.
