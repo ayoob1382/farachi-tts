@@ -6,6 +6,12 @@ on:
     paths:
       - "tests/openbone-adapter/**"
       - "tests/farachi-browser-probe.test.mjs"
+      - "farachi_core/**"
+      - "tests/test_*.py"
+      - "skills/registry.json"
+      - "skills/**/manifest.json"
+      - "tests/animation-director-60s/**"
+      - "tests/animation-director-minute/**"
       - "render.js"
       - ".github/workflows/test-openbone-adapter.yml"
   pull_request:
@@ -51,6 +57,13 @@ jobs:
 
       - name: Run existing FARACHI unit and static QA
         run: npm run test:all
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run FARACHI core Python unit tests
+        run: python -m unittest discover -s tests -p 'test_*.py'
 
       - name: Probe upstream adapter in Chromium
         run: node tests/openbone-adapter/probe.mjs
