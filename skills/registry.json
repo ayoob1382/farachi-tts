@@ -101,6 +101,13 @@
       "path": "skills/animation-principles/SKILL.md",
       "manifest": "skills/animation-principles/manifest.json",
       "status": "draft"
+    },
+    {
+      "id": "openbone-renderer-adapter",
+      "name": "OpenBone Renderer Adapter",
+      "path": "skills/openbone-renderer-adapter/SKILL.md",
+      "manifest": "skills/openbone-renderer-adapter/manifest.json",
+      "status": "experimental"
     }
   ]
 }
