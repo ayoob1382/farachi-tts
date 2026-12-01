@@ -84,7 +84,23 @@ jobs:
         run: |
           python make_music.py build/music.wav
           python mix.py build/timings.json build/voice.wav build/music.wav build/silent.mp4 build/final.mp4
-          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of default=nw=1 build/final.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,avg_frame_rate,duration,sample_rate,channels -of json build/final.mp4 > build/final-probe.json
+          python - <<'PY'
+          import json
+          from fractions import Fraction
+          probe=json.load(open("build/final-probe.json",encoding="utf-8"))
+          timing=json.load(open("build/timings.json",encoding="utf-8"))
+          duration=float(probe["format"]["duration"])
+          v=next(s for s in probe["streams"] if s["codec_type"]=="video")
+          a=next(s for s in probe["streams"] if s["codec_type"]=="audio")
+          vd=float(v.get("duration",duration)); ad=float(a.get("duration",duration))
+          fps=float(Fraction(v.get("avg_frame_rate") or v["r_frame_rate"]))
+          expected=float(timing["duration"])
+          checks={"matches_narration_timing":abs(duration-expected)<=0.25,"audio_video_sync":abs(vd-ad)<=0.25,"1920x1080":v["width"]==1920 and v["height"]==1080,"30_fps":abs(fps-30)<=0.1,"video_h264":v["codec_name"]=="h264","audio_present":a["codec_name"]=="aac"}
+          print(json.dumps({"duration":duration,"expected":expected,"video_duration":vd,"audio_duration":ad,"fps":fps,"checks":checks},indent=2))
+          failed=[k for k,val in checks.items() if not val]
+          if failed: raise SystemExit("Riemann final MP4 validation failed: "+", ".join(failed))
+          PY
 
       - name: Run Quality Controller on rendered MP4
         run: |
@@ -95,6 +111,11 @@ jobs:
             --video build/final.mp4 \
             --json-out build/quality-report.json \
             --md-out build/quality-report.md
+
+      - name: Run rendered-scene QA, freeze scan, and contact sheet
+        run: |
+          DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
+          node scripts/farachi-qa.mjs --scene riemann.html --root . --output build/final.mp4 --duration "$DURATION" --fps 30 --width 1920 --height 1080 --require-audio --contact-sheet build/riemann-qa-sheet.jpg --samples 12 --cols 4 --visual-scan > build/video-qa.json
 
       - name: Upload video and audit artifacts
         if: always()
@@ -109,5 +130,8 @@ jobs:
             build/execution-plan.json
             build/quality-report.json
             build/quality-report.md
+            build/final-probe.json
+            build/video-qa.json
+            build/riemann-qa-sheet.jpg
           if-no-files-found: warn
           retention-days: 7
