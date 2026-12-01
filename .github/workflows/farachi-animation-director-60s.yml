@@ -66,7 +66,7 @@ jobs:
               dst.writeframes(frames)
               silence_frame = bytes(params.sampwidth * params.nchannels)
               assert len(silence_frame) == params.sampwidth * params.nchannels
-              dst.writeframes(silence_frame * silence_frames
+              dst.writeframes(silence_frame * silence_frames)
           with wave.open(p, "rb") as check:
               actual_frames = check.getnframes()
               actual_duration = actual_frames / check.getframerate()
