@@ -1,0 +1,12 @@
+{
+  "fps": 30,
+  "duration_seconds": 3,
+  "sample_count": 91,
+  "unreachable_targets": 0,
+  "max_upper_length_error": 9.947598300641403e-14,
+  "max_lower_length_error": 1.1368683772161603e-13,
+  "stance_world_x_variation_max": 2.2737367544323206e-13,
+  "cycle_wrap_foot_position_gap": 0,
+  "numeric_pass": true,
+  "visual_status": "FAIL_FOR_PRODUCTION: inspected contact sheet shows awkward knee overlap/crouched gait; do not integrate"
+}
