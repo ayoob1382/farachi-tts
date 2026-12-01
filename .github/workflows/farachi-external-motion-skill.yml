@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: farachi-external-motion-skill-test
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   run-skill-demo:
@@ -32,10 +32,12 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Install FFmpeg
+      - name: Verify FFmpeg (install only if missing)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
           ffmpeg -version
           ffprobe -version
 
