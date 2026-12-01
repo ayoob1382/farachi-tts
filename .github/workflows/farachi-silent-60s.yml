@@ -36,7 +36,7 @@ jobs:
           node render.js tests/farachi-silent-60s/scene.html build/farachi-silent-60s.mp4 --fps 30 --workers 4 --duration 60
       - name: Validate video metadata and create contact sheets
         run: |
-          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,avg_frame_rate -of json build/farachi-silent-60s.mp4 > build/video-probe.json
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate -of json build/farachi-silent-60s.mp4 > build/video-probe.json
           python - <<'PY'
           import json
           from fractions import Fraction
