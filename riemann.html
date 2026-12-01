@@ -317,7 +317,7 @@ function animateScene(id,p,t){
    const reveal=ease(p*1.55-i*.35),y=55*(1-reveal)+14*Math.sin(t*2.8+i*.6),scale=.72+.28*reveal+.06*Math.sin(t*3.5+i*.8);
    g.setAttribute('opacity',String(.2+.8*reveal));g.setAttribute('transform','translate('+(420+i*390)+' '+(360+y)+') scale('+scale+')');
    g.querySelectorAll('.check-mark').forEach(path=>{path.setAttribute('stroke-dasharray','150');path.setAttribute('stroke-dashoffset',String(150*(1-reveal)));});
-   g.querySelectorAll('.check-ring').forEach(r=>r.setAttribute('transform','scale('+( .85+.3*pulse)+')'));
+   g.querySelectorAll('.check-ring').forEach(r=>r.setAttribute('transform','translate(150 155) scale('+( .85+.3*pulse)+') translate(-150 -155)'));
   });
  }
  if(id==='human-review'){
