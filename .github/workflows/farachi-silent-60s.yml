@@ -34,16 +34,32 @@ jobs:
         run: |
           mkdir -p build
           node render.js tests/farachi-silent-60s/scene.html build/farachi-silent-60s.mp4 --fps 30 --workers 4 --duration 60
-      - name: Validate video and create contact sheet
+      - name: Validate video metadata and create contact sheets
         run: |
-          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of default=nw=1 build/farachi-silent-60s.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,avg_frame_rate -of json build/farachi-silent-60s.mp4 > build/video-probe.json
+          python - <<'PY'
+          import json
+          from fractions import Fraction
+          probe=json.load(open("build/video-probe.json",encoding="utf-8"))
+          duration=float(probe["format"]["duration"])
+          v=next(s for s in probe["streams"] if s["codec_type"]=="video")
+          fps=float(Fraction(v.get("avg_frame_rate") or v["r_frame_rate"]))
+          checks={"exact_60_seconds":abs(duration-60)<=0.15,"1920x1080":v["width"]==1920 and v["height"]==1080,"30_fps":abs(fps-30)<=0.1,"h264":v["codec_name"]=="h264"}
+          print(json.dumps({"duration":duration,"fps":fps,"video":v,"checks":checks},indent=2))
+          failed=[k for k,val in checks.items() if not val]
+          if failed: raise SystemExit("Video validation failed: "+", ".join(failed))
+          PY
           ffmpeg -y -i build/farachi-silent-60s.mp4 -vf "fps=1/5,scale=480:-1,tile=3x4" -frames:v 1 build/contact-sheet.jpg
+          node scripts/farachi-qa.mjs --output build/farachi-silent-60s.mp4 --contact-sheet build/qa-sheet.jpg --samples 12 --cols 4 --visual-scan > build/video-qa.json
       - uses: actions/upload-artifact@v4
         with:
           name: farachi-silent-motion-test-60s
           path: |
             build/farachi-silent-60s.mp4
             build/contact-sheet.jpg
+            build/video-probe.json
+            build/video-qa.json
+            build/qa-sheet.jpg
             tests/farachi-silent-60s/scene.html
             tests/farachi-silent-60s/timings.json
           retention-days: 7
