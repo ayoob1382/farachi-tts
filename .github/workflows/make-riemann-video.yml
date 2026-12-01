@@ -84,7 +84,7 @@ jobs:
         run: |
           python make_music.py build/music.wav
           python mix.py build/timings.json build/voice.wav build/music.wav build/silent.mp4 build/final.mp4
-          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,avg_frame_rate,duration,sample_rate,channels -of json build/final.mp4 > build/final-probe.json
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate,duration,sample_rate,channels -of json build/final.mp4 > build/final-probe.json
           python - <<'PY'
           import json
           from fractions import Fraction
