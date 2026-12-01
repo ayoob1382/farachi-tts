@@ -36,7 +36,7 @@ jobs:
 
       - name: Install renderer and pinned upstream packages
         run: |
-          npm install --no-package-lock --no-save playwright@1.50.0 @openbone/core@0.4.13 @openbone/runtime@0.4.13 @openbone/render-canvas@0.4.13 esbuild@0.25.0
+          npm install --no-package-lock --no-save playwright@1.50.0 @openbone/core@0.4.13 @openbone/runtime@0.4.13 @openbone/render-canvas@0.4.13 esbuild@0.25.0 pngjs@7.0.0
           npx playwright install --with-deps chromium
           sudo apt-get update
           sudo apt-get install -y ffmpeg

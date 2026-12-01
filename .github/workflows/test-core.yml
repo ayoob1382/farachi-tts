@@ -8,6 +8,8 @@ on:
       - "farachi_core/**"
       - "schemas/**"
       - "tests/**"
+      - "skills/registry.json"
+      - "skills/**/manifest.json"
       - ".github/workflows/test-core.yml"
   workflow_dispatch:
 
