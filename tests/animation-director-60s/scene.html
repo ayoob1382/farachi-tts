@@ -19,7 +19,7 @@
 const clamp=x=>Math.max(0,Math.min(1,x)),sm=x=>{x=clamp(x);return x*x*(3-2*x)},mix=(a,b,x)=>a+(b-a)*x;let T;
 fetch('timings.json').then(r=>r.json()).then(j=>{T=j;document.fonts.ready.then(()=>window.ready=true)});
 const el=id=>document.getElementById(id),set=(id,p,v)=>el(id).style[p]=v,attr=(id,p,v)=>el(id).setAttribute(p,v);
-function phase(i,t){const s=T.sentences[i],n=T.sentences[i+1],end=n?n.start:s.end;return sm((t-s.stawindow.setTime=t=>{
+function phase(i,t){const s=T.sentences[i],n=T.sentences[i+1],end=n?n.start:s.end;return sm((t-s.stawindow.setTime=(t)=>{
  if(!T||!Number.isFinite(t)||t<0)return;
  const S=T.sentences,p=S.map((s,i)=>phase(i,t));
  let active=null;S.forEach((s,i)=>{if(t>=s.start&&t<s.end+.15)active={s,i}});
