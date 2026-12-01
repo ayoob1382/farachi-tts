@@ -115,13 +115,13 @@ jobs:
           mkdir -p build/main-director
           python build_audio.py tests/animation-director-60s/script.json --out build/main-director --fake
           DURATION=$(python -c "import json;print(json.load(open('build/main-director/timings.json'))['duration'])")
-          node render.js tests/animation-director-60s/scene.html build/main-director/silent.mp4 --dir build/main-direct --fps 30 --workers 4 --duration "$DURATION"
-          python make_music.py build/main-direct/music.wav
-          python mix.py build/main-direct/timings.json build/main-direct/voice.wav build/main-direct/music.wav build/main-direct/silent.mp4 build/main-direct/final.mp4
-          node scripts/farachi-qa.mjs --scene tests/animation-director-60s/scene.html --root tests/animation-director-60s --output build/main-direct/final.mp4 --duration "$DURATION" --fps 30 --width 1920 --height 1080 --require-audio --contact-sheet build/main-direct/qa-sheet.jpg --samples 12 --cols 4 --visual-scan > build/main-direct/video-qa.json
+          node render.js tests/animation-director-60s/scene.html build/main-director/silent.mp4 --dir build/main-director --fps 30 --workers 4 --duration "$DURATION"
+          python make_music.py build/main-director/music.wav
+          python mix.py build/main-director/timings.json build/main-director/voice.wav build/main-director/music.wav build/main-director/silent.mp4 build/main-director/final.mp4
+          node scripts/farachi-qa.mjs --scene tests/animation-director-60s/scene.html --root tests/animation-director-60s --output build/main-director/final.mp4 --duration "$DURATION" --fps 30 --width 1920 --height 1080 --require-audio --contact-sheet build/main-director/qa-sheet.jpg --samples 12 --cols 4 --visual-scan > build/main-director/video-qa.json
           python - <<'PY'
           import json
-          qa=json.load(open("build/main-direct/video-qa.json",encoding="utf-8"))
+          qa=json.load(open("build/main-director/video-qa.json",encoding="utf-8"))
           freeze=next(r for r in qa["reports"] if "freezeRatio" in r)
           ratio=float(freeze["freezeRatio"])
           print(f"Motion-freeze ratio: {ratio:.1%}")
