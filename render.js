@@ -17,7 +17,7 @@ const FPS = +opt('fps', 30);
 const WORKERS = Math.max(1, +opt('workers', Math.min(4, os.cpus().length)));
 const DEBUG = argv.includes('--debug');
 const ROOT = path.resolve(opt('dir', path.dirname(path.resolve(sceneFile))));  // پوشه‌ای که timings.json توش است
-const MIME = {'.html':'text/html; charset=utf-8','.json':'application/json','.js':'text/javascript','.woff2':'font/woff2','.ttf':'font/ttf','.svg':'image/svg+xml','.png':'image/png'};
+const MIME = {'.html':'text/html; charset=utf-8','.json':'application/json','.js':'text/javascript','.woff2':'font/woff2','.ttf':'font/ttf','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp'};
 
 function serve() {
   return new Promise(res => {
