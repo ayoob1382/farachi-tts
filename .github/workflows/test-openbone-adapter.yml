@@ -101,6 +101,9 @@ jobs:
           name: farachi-openbone-adapter-test
           path: |
             build/openbone-adapter.mp4
+            build/openbone-adapter-single-worker.mp4
+            build/worker-parity-summary.log
+            build/worker-parity-psnr.log
             build/openbone-adapter-probe.json
             build/openbone-adapter-quality-probe.json
             build/openbone-adapter-contact-sheet.jpg
