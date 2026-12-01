@@ -13,6 +13,10 @@ A technically valid render is not automatically a good animation. The director o
 
 This skill is an orchestration layer. It does not replace the specialist skills or the renderer.
 
+## Animation vs. motion graphics — choose deliberately
+
+Animation is the broader craft of creating action and life over time. Motion graphics is a specialized visual communication approach centered on graphic elements such as typography, shapes, charts, diagrams, and layouts. FARACHI educational videos may use either, or combine them, but the director must classify the narration beat before selecting skills. If the beat needs character acting, locomotion, object manipulation, contact, physical cause-and-effect, or a changing world, prioritize animation skills and an upstream animation system; do not reduce it to graphic transitions. If it is explaining abstract information, diagrams, labels, or data, motion graphics may be the right tool. A mixed scene must state why each mode is present.
+
 ## Required specialist team
 
 Read and invoke only the specialists needed by the project, but always use these core roles:
