@@ -5,6 +5,7 @@ on:
     branches: [feat/farachi-motion-skills]
     paths:
       - "tests/openbone-adapter/**"
+      - "tests/farachi-browser-probe.test.mjs"
       - "render.js"
       - ".github/workflows/test-openbone-adapter.yml"
   pull_request:
