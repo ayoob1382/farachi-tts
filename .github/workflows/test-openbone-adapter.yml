@@ -63,6 +63,15 @@ jobs:
         run: |
           node render.js tests/openbone-adapter/scene.html build/openbone-adapter.mp4 --dir tests/openbone-adapter --workers 2 --duration 4
 
+      - name: Compare single-worker and parallel-worker rendered pixels
+        run: |
+          node render.js tests/openbone-adapter/scene.html build/openbone-adapter-single-worker.mp4 --dir tests/openbone-adapter --workers 1 --duration 4
+          ffmpeg -hide_banner -loglevel error -i build/openbone-adapter.mp4 -f framemd5 build/parallel.framemd5
+          ffmpeg -hide_banner -loglevel error -i build/openbone-adapter-single-worker.mp4 -f framemd5 build/single.framemd5
+          grep -v '^#' build/parallel.framemd5 > build/parallel.frames
+          grep -v '^#' build/single.framemd5 > build/single.frames
+          diff -u build/parallel.frames build/single.frames
+
       - name: Inspect rendered video and create contact sheet
         run: |
           ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of json build/openbone-adapter.mp4 > build/openbone-adapter-probe.json
