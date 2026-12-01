@@ -76,6 +76,7 @@ jobs:
           failed=[k for k,val in checks.items() if not val]
           if failed: raise SystemExit("Silent render validation failed: "+", ".join(failed))
           PY
+          EXPECTED=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
           ffmpeg -y -i build/silent.mp4 -vf "fps=1/10,scale=480:-1,tile=6x8" -frames:v 1 build/silent-contact-sheet.jpg
           git fetch origin feat/farachi-motion-skills
           mkdir -p scripts
