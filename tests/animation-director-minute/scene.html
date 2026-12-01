@@ -18,11 +18,11 @@ let T;fetch('timings.json').then(r=>r.json()).then(j=>{T=j;document.fonts.ready.
 const set=(id,attr,val)=>document.getElementById(id).setAttribute(attr,val);
 window.setTime=t=>{if(!T)return;let cur=null;T.sentences.forEach(s=>{if(t>=s.start&&t<s.end+.2)cur=s});let c=document.getElementById('cap');c.textContent=cur?cur.text:'';c.style.opacity=cur?E((t-cur.start)/.18):0;let D=T.duration;
 // Reset every time-dependent SVG attribute before applying the absolute-time phases.
-['glances','distractions','magnify','reality','endcard','tips','switch','tunnel'].forEach(id=>set(id,'opacity',0));
+['glances','distractions','magnify','reality','endcard'].forEach(id=>set(id,'opacity',0));
 set('person','opacity',1);set('light','opacity',1);set('spot','opacity',1);set('cone','opacity',1);set('pool','opacity',1);
 set('person','transform','translate(960 690)');set('face','transform','rotate(0 0 -130)');set('device','transform','translate(220 500) rotate(-8)');set('phone','transform','translate(220 500) rotate(-8)');set('thought','transform','translate(0 0)');set('cup','transform','translate(1320 490) rotate(0)');
 ['c1','c2','c3','c4'].forEach(id=>set(id,'transform','rotate(0)'));
-set('cone','d','M960 0 L750 730 L1170 730 Z');set('pool','rx',300);set('spot','transform','scale(1)');set('magnify','transform','translate(0 0) scale(1)');set('switch','transform','translate(0 0)');set('tunnel','transform','translate(0 0) scale(1) rotate(0)');set('tips','transform','translate(0 0)');set('halo','r',250);set('mouth','d','M-20 -82 Q0 -94 20 -82');set('particles','transform','translate(0 0)');
+set('cone','d','M960 0 L750 730 L1170 730 Z');set('pool','rx',300);set('spot','transform','scale(1)');set('magnify','transform','translate(0 0) scale(1)');set('halo','r',250);set('mouth','d','M-20 -82 Q0 -94 20 -82');
 let a=phase(t,0,12);set('person','transform','translate('+L(1180,960,a)+' '+(690-14*Math.sin(t*2.7)*a)+') scale('+L(.85,1,a)+')');set('face','transform','rotate('+(Math.sin(t*3)*6*a)+' 0 -130)');set('glances','opacity',phase(t,3,9));set('cone','d','M960 0 L'+L(1100,750,a)+' 730 L'+L(1320,1170,a)+' 730 Z');
 let b=phase(t,12,22);set('cone','d','M960 0 L'+L(750,350,b)+' 730 L'+L(1170,1570,b)+' 730 Z');set('pool','rx',L(300,600,b));set('person','transform','translate(960 '+(690-32*b)+') scale('+(1+.07*b)+')');
 let d=phase(t,22,32);set('magnify','opacity',d);set('magnify','transform','translate(0 '+(15*Math.sin(t*1.1)*d)+') scale('+L(.7,1.08,d)+')');set('spot','transform','scale('+(1+2.2*d)+')');
