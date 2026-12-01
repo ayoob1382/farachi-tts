@@ -14,7 +14,7 @@ canvas{display:block;width:1920px;height:1080px}
 <script src="openbone.bundle.js"></script>
 <script>
 (async()=>{
- const {parseDocument,textureAssets,Skeleton,seekAnimation,CanvasRenderer}=window.OpenBoneBridge;
+ const {parseDocument,textureAssets,Skeleton,seekAnimation,applyAnimation,CanvasRenderer}=window.OpenBoneBridge;
  const response=await fetch("walker.obone");
  if(!response.ok) throw new Error("OpenBone document load failed: "+response.status);
  const doc=parseDocument(new Uint8Array(await response.arrayBuffer()));
