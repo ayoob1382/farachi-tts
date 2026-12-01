@@ -54,6 +54,15 @@ jobs:
           python - <<'PY'
           import json
           qa=json.load(open("build/video-qa.json",encoding="utf-8"))
+          visual=next((r for r in qa["reports"] if "freezeRatio" in r),None)
+          assert visual is not None, "Visual scan report missing"
+          assert visual["freezeRatio"] <= 0.25, f"Too much freeze detected: {visual['freezePercent']}%"
+          assert not any(s["type"]=="black" for s in visual["signals"]), "Prolonged black frames detected"
+          print(f"Motion gate passed: freeze {visual['freezePercent']}%, no black intervals.")
+          PY
+          python - <<'PY'
+          import json
+          qa=json.load(open("build/video-qa.json",encoding="utf-8"))
           scan=next((r for r in qa["reports"] if "freezeRatio" in r),None)
           if scan is None: raise SystemExit("Visual freeze scan missing from QA report.")
           print(f"Detected frozen-frame ratio: {scan['freezeRatio']:.3f} ({scan['freezePercent']:.1f}%)")
