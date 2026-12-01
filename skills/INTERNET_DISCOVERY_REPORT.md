@@ -36,7 +36,7 @@ Task-indexed map of UI motion/design skills/tools with source, license and agent
 ### OpenBone
 Repo: https://github.com/UXCentury/open-bone
 Site: https://openbone.io/
-MIT according to project. 2D skeletal rigs, weighted meshes/deformation, IK, constraints, state machines, scripting, particles, sound/lip-sync, multiple browser/native runtimes and export. Canvas2D/WebGL browser runtime and headless Canvas/video export advertised. **High-priority candidate:** verify arbitrary-time evaluation, headless API and renderer bridge before deciding.
+MIT according to project. 2D skeletal rigs, weighted meshes/deformation, IK, constraints, state machines, scripting, particles, sound/lip-sync, multiple browser/native runtimes and export. Canvas2D/WebGL browser runtime and headless Canvas/video export advertised. **Selected for first adapter test.** Upstream source confirms deterministic `seekAnimation(skeleton, animation, time)` and `CanvasRenderer.render`; these map to FARACHI's absolute-time scene contract. A thin browser bundle/adapter and real-renderer CI test have been added on the feature branch. CI execution and visual acceptance remain pending; this is not yet production-approved.
 
 ### Rigby2D
 Site/docs: https://rigby2d.com/ ; https://rigby2d.com/docs/
@@ -83,8 +83,8 @@ Standalone browser skeletal editor for SVG: hierarchy, keyframes, Canvas rendere
 - Motion — https://motion.dev/ — UI animation; MIT core, paid Motion+ separate.
 - Lottie/dotLottie — https://airbnb.io/lottie-web/ ; https://dotlottie.io/ — authored motion playback, not character acting/animation direction.
 
-## Preliminary FARACHI shortlist — not selected/approved yet
-1. OpenBone: rig/mesh/IK/physics/state/audio/export breadth.
+## FARACHI shortlist and integration status
+1. OpenBone: **selected for first integration**. Source API and MIT package licenses inspected; pinned adapter and test fixture committed. CI result/artifact review pending.
 2. Rigby2D: character and film-oriented scenes, clips, retargeting, lipsync, camera/audio, scripting.
 3. Osatura: deterministic scriptable rig engine plus QA.
 4. iart-ai motion skills packs: specialist workflows for explainer, graphic, chart, web, typography, 3D.
@@ -93,13 +93,26 @@ Standalone browser skeletal editor for SVG: hierarchy, keyframes, Canvas rendere
 7. Rivo / IceBones / skeleton-rig: compare as lighter SVG rig options rather than separately building multiple similar prototypes.
 8. 3D Animator Skill: performance and body mechanics reference.
 
+## Integration evidence and current status
+
+### OpenBone — adapter implemented, validation pending
+- Source revision inspected: `5e3424da6e721c21644acf56d7261d778d57b41b`.
+- Runtime source confirms `seekAnimation` resets to setup pose, samples the selected animation, updates world transforms and replays particle state deterministically for the requested timestamp.
+- Canvas renderer exposes `CanvasRenderer.render(skeleton, options)` and resolves textures by asset ID.
+- Original upstream package code is consumed as npm packages (`@openbone/core`, `@openbone/runtime`, `@openbone/render-canvas` 0.4.13); no replacement IK/gait/interpolation/drawing algorithm was written.
+- FARACHI adapter maps absolute seconds to upstream animation local time and draws with upstream CanvasRenderer. Fixture uses upstream Walker art/document with walk/jump/idle.
+- Added browser test for decoded textures, visual frame changes, console errors and A→B→A pixel identity; CI workflow also invokes the actual FARACHI renderer, FFprobe, contact-sheet generation and QA.
+- Added JPEG/WebP MIME support to the renderer's local asset server.
+- Example art license was inspected: upstream `examples/assets/eleven/LICENSE.md` explicitly releases the example art under MIT.
+- **Status:** source/API inspection PASS; implementation committed; CI not yet verified; visual quality NOT approved. Rig constraints beyond the sample, custom FARACHI character acting, Persian typography and voice sync are not covered.
+
 ## Batch evaluation plan (no isolated toy builds)
 - Inspect upstream implementations, API docs, licenses and dependencies in grouped batches.
 - Compare capabilities: acting/poses, locomotion, weight, contacts, object manipulation, IK, facial action, props, scene/camera, diagrams, typography, QA/export.
 - Map candidates to FARACHI's contract: browser HTML scene, deterministic absolute-time seeking, readiness signal, and time-setting interface.
 - Reuse upstream implementation, examples, rigs/clips and assets where license allows; adapters should only map time/API and output to scene. Do not start by rewriting gait/IK/physics.
 - Shortlist complementary systems, then test a representative sequence as a team. Keep evidence, chosen/rejected/pending statuses and blockers in this single report.
-- This is an inventory. No candidate has been fully inspected, adapter-tested or visually approved yet.
+- The inventory remains broader than the first selected adapter. OpenBone is the only candidate with source/API-level integration implemented so far; all other collections and engines remain pending batch inspection and comparison.
 
 ## Search sources
 iart-ai motion-skills and skills browser; awesome-motion-skills; motif/CreateMotion resource index; awesome-ai-motion-graphics; awesome UI motion skills; project websites/docs and searches for OpenBone, Rigby2D, Osatura, Fanimate, Rivo, IceBones, AnimStudio, Skeleton-rig and 3D Animator Skill.
