@@ -87,18 +87,19 @@ jobs:
           score = Path("tests/external-skill-demo/audio/score.mjs")
           t = timeline.read_text()
           s = score.read_text()
-          changes = [
-              (timeline, t, "export const BPM = 120;", "export const BPM = 108;"),
-              (score, s, "seed: 7", "seed: 19"),
-              (score, s, "[[0, 'Fm9'], [8, 'Fm9'], [10, 'Dbmaj7'], [12, 'Bbm9'], [14, 'C7sus4'], [16, 'Fm9'], [18, 'Dbmaj7'], [20, 'Ebsus2'], [22, 'Fm9']]", "[[0, 'Dm9'], [8, 'Dm9'], [10, 'Bbmaj7'], [12, 'Gm9'], [14, 'A7sus4'], [16, 'Dm9'], [18, 'Bbmaj7'], [20, 'Csus2'], [22, 'Dm9']]"),
-              (score, s, "X...X...X...X...", "X...X..X....X..X"),
-          ]
-          for file, source, before, after in changes:
+          def replace_exact(source, before, after, label):
               if before not in source:
-                  raise SystemExit(f"Could not customize {file}: missing expected template line {before!r}")
-              source = source.replace(before, after, 1)
-              file.write_text(source)
-          print("Demo score customized: 108 BPM, D-minor harmony, syncopated kick, seed 19.")
+                  raise SystemExit(f"Could not customize {label}: missing {before!r}")
+              return source.replace(before, after, 1)
+          t = replace_exact(t, "export const BPM = 120;", "export const BPM = 108;", "timeline BPM")
+          s = replace_exact(s, "seed: 7", "seed: 19", "score seed")
+          s = replace_exact(s, "[[0, 'Fm9'], [8, 'Fm9'], [10, 'Dbmaj7'], [12, 'Bbm9'], [14, 'C7sus4'], [16, 'Fm9'], [18, 'Dbmaj7'], [20, 'Ebsus2'], [22, 'Fm9']]", "[[0, 'Dm9'], [8, 'Dm9'], [10, 'Bbmaj7'], [12, 'Gm9'], [14, 'A7sus4'], [16, 'Dm9'], [18, 'Bbmaj7'], [20, 'Csus2'], [22, 'Dm9']]", "harmony")
+          s = replace_exact(s, "X...X...X...X...", "X...X..X....X..X", "kick pattern")
+          s = replace_exact(s, "....X.......X...", "....X.....X...X.", "clap pattern")
+          s = replace_exact(s, "..X...X...X...X.", "X..X...X..X...X..", "hat pattern")
+          timeline.write_text(t)
+          score.write_text(s)
+          print("Demo score customized: 108 BPM, D-minor harmony, syncopated kick/clap/hat, seed 19.")
           PY
 
       - name: Verify browser, renderer and deterministic frames
