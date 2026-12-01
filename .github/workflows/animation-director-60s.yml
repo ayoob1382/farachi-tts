@@ -47,6 +47,16 @@ jobs:
         run: |
           python mix.py build/timings.json build/voice.wav "$(cat build/music_path.txt)" build/silent.mp4 build/final.mp4
           ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of default=nw=1 build/final.mp4
+
+      - name: Assert the rendered video fits the 60-second test target
+        run: |
+          ffprobe -v error -show_entries format=duration -of json build/final.mp4 > build/video-duration.json
+          python - <<'PY'
+          import json
+          duration=float(json.load(open("build/video-duration.json", encoding="utf-8"))["format"]["duration"])
+          print(f"Rendered duration: {duration:.3f}s")
+          assert 45 <= duration <= 60.5, f"60s test output outside target: {duration:.3f}s"
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
