@@ -7,6 +7,12 @@ on:
       - "tests/openbone-adapter/**"
       - "render.js"
       - ".github/workflows/test-openbone-adapter.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "tests/openbone-adapter/**"
+      - "render.js"
+      - ".github/workflows/test-openbone-adapter.yml"
 
 jobs:
   integration:
