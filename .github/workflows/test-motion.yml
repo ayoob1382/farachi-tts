@@ -1,14 +1,22 @@
 name: test-motion
 
 on:
+  push:
+    branches: [feat/farachi-motion-skills]
+    paths:
+      - ".github/workflows/test-motion.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: farachi-motion-engine-validation
+  cancel-in-progress: true
+
 jobs:
   render-motion-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Checkout test branch
@@ -50,18 +58,53 @@ jobs:
           assert d["duration"] >= 450, f"Test audio is too short: {d['duration']}s"
           PY
 
-      - name: Render animated scene at 15 FPS
+      - name: Render animated scene at 15 FPS and assert duration
         run: |
           node render.js motion_test.html build/silent.mp4 --dir build --workers 4 --fps 15
           test -s build/silent.mp4
-          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of default=nw=1 build/silent.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,avg_frame_rate,codec_type,duration -of json build/silent.mp4 > build/silent-probe.json
+          python - <<'PY'
+          import json
+          from fractions import Fraction
+          probe=json.load(open("build/silent-probe.json",encoding="utf-8"))
+          timing=json.load(open("build/timings.json",encoding="utf-8"))
+          v=next(s for s in probe["streams"] if s["codec_type"]=="video")
+          duration=float(probe["format"]["duration"]); expected=float(timing["duration"])
+          fps=float(Fraction(v.get("avg_frame_rate") or v["r_frame_rate"]))
+          checks={"matches_timings":abs(duration-expected)<=0.25,"1920x1080":v["width"]==1920 and v["height"]==1080,"15_fps":abs(fps-15)<=0.1,"h264":v["codec_name"]=="h264"}
+          print(json.dumps({"duration":duration,"expected":expected,"fps":fps,"checks":checks},indent=2))
+          failed=[k for k,val in checks.items() if not val]
+          if failed: raise SystemExit("Silent render validation failed: "+", ".join(failed))
+          PY
+          ffmpeg -y -i build/silent.mp4 -vf "fps=1/10,scale=480:-1,tile=6x8" -frames:v 1 build/silent-contact-sheet.jpg
+          git fetch origin feat/farachi-motion-skills
+          mkdir -p scripts
+          git show FETCH_HEAD:scripts/farachi-qa.mjs > scripts/farachi-qa.mjs
+          node scripts/farachi-qa.mjs --scene motion_test.html --root . --output build/silent.mp4 --duration "$EXPECTED" --fps 15 --width 1920 --height 1080 --contact-sheet build/silent-qa-sheet.jpg --samples 48 --cols 6 --visual-scan > build/silent-qa.json
 
-      - name: Mix audio and video
+      - name: Mix audio and video and assert streams
         run: |
           python make_music.py build/music.wav
           python mix.py build/timings.json build/voice.wav build/music.wav build/silent.mp4 build/final.mp4
           test -s build/final.mp4
-          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of default=nw=1 build/final.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,avg_frame_rate,codec_type,duration,sample_rate,channels -of json build/final.mp4 > build/final-probe.json
+          python - <<'PY'
+          import json
+          from fractions import Fraction
+          probe=json.load(open("build/final-probe.json",encoding="utf-8"))
+          timing=json.load(open("build/timings.json",encoding="utf-8"))
+          duration=float(probe["format"]["duration"]); expected=float(timing["duration"])
+          v=next(s for s in probe["streams"] if s["codec_type"]=="video")
+          a=next(s for s in probe["streams"] if s["codec_type"]=="audio")
+          vd=float(v.get("duration",duration)); ad=float(a.get("duration",duration))
+          fps=float(Fraction(v.get("avg_frame_rate") or v["r_frame_rate"]))
+          checks={"matches_timings":abs(duration-expected)<=0.25,"audio_video_sync":abs(vd-ad)<=0.25,"1920x1080":v["width"]==1920 and v["height"]==1080,"15_fps":abs(fps-15)<=0.1,"h264":v["codec_name"]=="h264","audio_present":a["codec_name"]=="aac"}
+          print(json.dumps({"duration":duration,"expected":expected,"video_duration":vd,"audio_duration":ad,"fps":fps,"checks":checks},indent=2))
+          failed=[k for k,val in checks.items() if not val]
+          if failed: raise SystemExit("Mixed render validation failed: "+", ".join(failed))
+          PY
+          DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
+          node scripts/farachi-qa.mjs --scene motion_test.html --root . --output build/final.mp4 --duration "$DURATION" --fps 15 --width 1920 --height 1080 --require-audio --contact-sheet build/final-qa-sheet.jpg --samples 48 --cols 6 --visual-scan > build/final-qa.json
 
       - name: Upload render and diagnostics
         if: always()
@@ -73,5 +116,12 @@ jobs:
             build/silent.mp4
             build/timings.json
             build/voice.wav
+            build/silent-probe.json
+            build/final-probe.json
+            build/silent-contact-sheet.jpg
+            build/silent-qa-sheet.jpg
+            build/silent-qa.json
+            build/final-qa-sheet.jpg
+            build/final-qa.json
           if-no-files-found: warn
           retention-days: 7
