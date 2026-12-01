@@ -42,6 +42,7 @@ try{
     const jumpMotion=diff(2.12,2.82);
     const idleMotion=diff(3.12,3.82);
     const jumpIdleBoundary=diff(3.099,3.1);
+    const jumpLandingApproach=diff(3.033,3.066);
     const walkJumpBoundary=diff(1.966,2.0);
     // Verify seek is independent of the order in which earlier timestamps were requested.
     const expected=hashAt(2.42);hashAt(.7);hashAt(3.8);hashAt(1.2);
