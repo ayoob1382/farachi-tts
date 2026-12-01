@@ -54,9 +54,13 @@ jobs:
       - name: Probe upstream adapter in Chromium
         run: node tests/openbone-adapter/probe.mjs
 
-      - name: Render through the real FARACHI frame renderer
+      - name: Run OpenBone cycle, motion, and transition quality probes
         run: |
           mkdir -p build
+          node tests/openbone-adapter/quality-probe.mjs > build/openbone-adapter-quality-probe.json
+
+      - name: Render through the real FARACHI frame renderer
+        run: |
           node render.js tests/openbone-adapter/scene.html build/openbone-adapter.mp4 --dir tests/openbone-adapter --workers 2 --duration 4
 
       - name: Inspect rendered video and create contact sheet
@@ -72,6 +76,7 @@ jobs:
           path: |
             build/openbone-adapter.mp4
             build/openbone-adapter-probe.json
+            build/openbone-adapter-quality-probe.json
             build/openbone-adapter-contact-sheet.jpg
             build/openbone-adapter-qa-sheet.jpg
             build/openbone-adapter-qa.json
