@@ -54,6 +54,18 @@ jobs:
           sudo apt-get install -y fonts-vazirmatn || true
           ffmpeg -version | head -1
 
+      - name: Syntax-check embedded scene JavaScript
+        run: |
+          node - <<'NODE'
+          const fs=require('fs');
+          const html=fs.readFileSync('riemann.html','utf8');
+          const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]).filter(s=>s.trim());
+          if(!scripts.length)throw new Error('No embedded JavaScript found');
+          scripts.forEach((source,i)=>new Function(source));
+          if(!/window\.setTime\s*=/.test(html))throw new Error('Missing deterministic setTime(t) contract');
+          console.log('Parsed '+scripts.length+' script(s); setTime contract exists');
+          NODE
+
       - name: Build narration and real timings
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -116,6 +128,15 @@ jobs:
         run: |
           DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
           node scripts/farachi-qa.mjs --scene riemann.html --root . --output build/final.mp4 --duration "$DURATION" --fps 30 --width 1920 --height 1080 --require-audio --contact-sheet build/riemann-qa-sheet.jpg --samples 12 --cols 4 --visual-scan > build/video-qa.json
+          python - <<'PY'
+          import json
+          qa=json.load(open("build/video-qa.json",encoding="utf-8"))
+          motion=next(r for r in qa["reports"] if "freezeRatio" in r)
+          ratio=float(motion["freezeRatio"])
+          print(f"Freeze ratio: {ratio:.1%} (limit 25%)")
+          if ratio > .25:
+              raise SystemExit(f"Too much frozen footage: {ratio:.1%}")
+          PY
 
       - name: Upload video and audit artifacts
         if: always()
