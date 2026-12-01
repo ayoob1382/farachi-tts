@@ -96,6 +96,22 @@ jobs:
         run: |
           node tools/render.mjs --draft --jobs 2 --no-qa
 
+      - name: Verify deterministic timeline and frame captures
+        working-directory: tests/external-skill-demo
+        run: |
+          node tools/capture.mjs verify
+          test -s out/farachi-motion-skill-promo-draft.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of json out/farachi-motion-skill-promo-draft.mp4 > out/render-probe.json
+          python - <<'PY'
+          import json
+          p=json.load(open("out/render-probe.json", encoding="utf-8"))
+          v=[s for s in p["streams"] if s.get("codec_name") in {"h264","hevc","av1","vp9"}]
+          assert v, "No video stream found in generated MP4"
+          assert p["format"].get("duration") and float(p["format"]["duration"]) > 0, "Invalid video duration"
+          assert v[0].get("width",0) >= 640 and v[0].get("height",0) >= 360, "Unexpectedly low video resolution"
+          print("Video stream verification passed:", v[0], "duration:", p["format"]["duration"])
+          PY
+
       - name: Run QA report (template demo is expected to flag demo copy)
         working-directory: tests/external-skill-demo
         continue-on-error: true
