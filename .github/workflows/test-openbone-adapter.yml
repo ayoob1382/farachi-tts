@@ -86,7 +86,7 @@ jobs:
           grep -v '^#' build/single.framemd5 > build/single.frames
           test "$(wc -l < build/parallel.frames)" -eq "$(wc -l < build/single.frames)"
           ffmpeg -hide_banner -loglevel info -i build/openbone-adapter.mp4 -i build/openbone-adapter-single-worker.mp4 -lavfi psnr=stats_file=build/worker-parity-psnr.log -f null - 2> build/worker-parity-summary.log
-          node -e 'const fs=require("fs");const s=fs.readFileSync("build/worker-parity-summary.log","utf8");const m=s.match(/average:\s*(\S+)\s+min:\s*(\S+)/);if(!m){console.error("PSNR metrics missing");process.exit(1)}const n=v=>v==="inf"?Infinity:Number(v);const avg=n(m[1]),min=n(m[2]);console.log("worker-parity PSNR average="+avg+" min="+min);if(!(avg>=40&&min>=35)){console.error("worker renders differ beyond tolerance");process.exit(1)}'
+          node -e 'const fs=require("fs");const lines=fs.readFileSync("build/worker-parity-psnr.log","utf8").trim().split(/\r?\n/);const vals=lines.map(line=>{const m=line.match(/psnr_avg:\s*(\S+)/);if(!m)throw Error("per-frame PSNR missing");return m[1]==="inf"?Infinity:Number(m[1])});const n=fs.readFileSync("build/parallel.frames","utf8").trim().split(/\r?\n/).length;const avg=vals.reduce((a,b)=>a+b,0)/vals.length,min=Math.min(...vals);console.log("worker-parity frames="+vals.length+" average PSNR="+avg+" min="+min);if(!(vals.length===n&&avg>=40&&min>=35)){console.error("worker renders differ beyond tolerance");process.exit(1)}'
           cat build/worker-parity-summary.log
 
       - name: Inspect rendered video and create contact sheet
