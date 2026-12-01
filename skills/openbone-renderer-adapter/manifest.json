@@ -1,0 +1,26 @@
+{
+  "name": "OpenBone Renderer Adapter",
+  "id": "openbone-renderer-adapter",
+  "version": "0.1.0",
+  "description": "Thin integration of upstream OpenBone skeletal animation and Canvas rendering with FARACHI deterministic absolute-time frames.",
+  "entrypoint": "SKILL.md",
+  "status": "experimental",
+  "tags": [
+    "farachi",
+    "openbone",
+    "skeletal-animation",
+    "2d-animation",
+    "renderer-adapter",
+    "deterministic-rendering"
+  ],
+  "upstream": {
+    "repository": "UXCentury/open-bone",
+    "revision": "5e3424da6e721c21644acf56d7261d778d57b41b",
+    "license": "MIT",
+    "packages": [
+      "@openbone/core@0.4.13",
+      "@openbone/runtime@0.4.13",
+      "@openbone/render-canvas@0.4.13"
+    ]
+  }
+}
