@@ -96,3 +96,16 @@ Tested 91 timestamps across a 3-second cycle at 30 fps (two legs each timestamp)
 ## Weight shift + 2-link IK prototype — numerical PASS, visual FAIL
 
 Tested 91 timestamps across a 3-second cycle at 30 fps (two legs each timestamp). The 2-link IK solver kept both segment lengths constant to floating-point tolerance (upper max error 7.11e-14, lower max error 8.53e-14); no unreachable sample occurred in the final parameter set. A rendered schematic contact sheet was visually inspected and rejected for production: leg crossings are awkward, support transfer is hard to read, and the character is still too schematic. Do not treat the numeric IK pass as a walk-cycle quality pass. Next iteration should change support-foot timing, knee bend orientation, center-of-mass travel, and torso/arm counterbalance.
+
+
+## Stance-foot locking — numerical PASS, visual FAIL (experimental)
+
+A cleaned standalone numerical test was added for stance-phase world-space ankle locking, 2-link segment lengths, unreachable targets, and cycle wrap continuity. At 30 fps over a 3-second cycle (91 samples), the final test measured:
+- unreachable targets: 0
+- maximum upper-segment length error: 9.95e-14
+- maximum lower-segment length error: 1.14e-13
+- stance-foot world-X variation: 2.27e-13
+- cycle-wrap foot-position gap: 0
+- numerical test: PASS
+
+A contact sheet from the companion rendered prototype was visually inspected and rejected: the knees overlap awkwardly and the character reads as crouching rather than walking. **Do not integrate or call this a production walk cycle.** The visual prototype uses simple flat shapes; the numerical test proves only the listed constraints. Files: `tests/animation-implementation/test_stance_lock_numeric.py` and `tests/animation-implementation/results-stance-lock.json`.
