@@ -27,6 +27,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: farachi-riemann-render-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-riemann:
     runs-on: ubuntu-latest
