@@ -92,7 +92,7 @@ jobs:
       - name: Mix voice, music, and animation
         run: |
           python mix.py build/timings.json build/voice.wav "$(cat build/music_path.txt)" build/silent.mp4 build/final.mp4
-          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of json build/final.mp4 > build/final-probe.json
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,avg_frame_rate,duration -of json build/final.mp4 > build/final-probe.json
           python - <<'PY'
           import json, sys
           p=json.load(open("build/final-probe.json"))
@@ -100,7 +100,7 @@ jobs:
           v=next(s for s in p["streams"] if s["codec_type"]=="video")
           a=next(s for s in p["streams"] if s["codec_type"]=="audio")
           ad=float(a.get("duration",d)); vd=float(v.get("duration",d))
-          checks={"container_duration_60s":abs(d-60)<=0.15,"video_stream_60s":abs(vd-60)<=0.15,"audio_stream_60s":abs(ad-60)<=0.15,"video_1920x1080":v["width"]==1920 and v["height"]==1080,"fps_30":abs(eval(v["avg_frame_rate"])-30)<=0.1}
+          checks={"container_duration_60s":abs(d-60)<=0.15,"video_stream_60s":abs(vd-60)<=0.15,"audio_stream_60s":abs(ad-60)<=0.15,"video_1920x1080":v["width"]==1920 and v["height"]==1080,"fps_30":abs(float(Fraction(v.get("avg_frame_rate") or v["r_frame_rate"]))-30)<=0.1}
           print(json.dumps({"duration":d,"video_duration":vd,"audio_duration":ad,"video":v,"audio":a,"checks":checks},indent=2))
           failed=[k for k,val in checks.items() if not val]
           if failed: raise SystemExit("Final render failed checks: "+", ".join(failed))
