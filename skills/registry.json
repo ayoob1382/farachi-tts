@@ -94,6 +94,13 @@
       "path": "skills/animation-implementation/SKILL.md",
       "manifest": "skills/animation-implementation/manifest.json",
       "status": "experimental"
+    },
+    {
+      "id": "animation-principles",
+      "name": "Animation Principles",
+      "path": "skills/animation-principles/SKILL.md",
+      "manifest": "skills/animation-principles/manifest.json",
+      "status": "draft"
     }
   ]
 }
