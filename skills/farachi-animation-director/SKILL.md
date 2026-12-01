@@ -17,6 +17,20 @@ This skill is an orchestration layer. It does not replace the specialist skills 
 
 Animation is the broader craft of creating action and life over time. Motion graphics is a specialized visual communication approach centered on graphic elements such as typography, shapes, charts, diagrams, and layouts. FARACHI educational videos may use either, or combine them, but the director must classify the narration beat before selecting skills. If the beat needs character acting, locomotion, object manipulation, contact, physical cause-and-effect, or a changing world, prioritize animation skills and an upstream animation system; do not reduce it to graphic transitions. If it is explaining abstract information, diagrams, labels, or data, motion graphics may be the right tool. A mixed scene must state why each mode is present.
 
+## Discover skill ecosystems as a collection — not one skill at a time
+
+When expanding FARACHI's skill library or searching for animation capabilities, do not browse for isolated skills one-by-one. Start with a **batch discovery pass** across the relevant ecosystem and collect candidate repositories, skill bundles, libraries, rigs, animation systems, workflows, and examples together.
+
+1. Define the capability map first. For animation work, include character acting/pose systems, locomotion/gait, skeletal rigs/IK, object and mechanical animation, physics/contact/interaction, scene/environment animation, camera, timing, compositing/rendering, storyboarding/directing, and hybrid motion-graphics skills.
+2. Search multiple categories in parallel using varied terms and ecosystem sources. Look for curated skill collections and repositories that contain several complementary capabilities, not only individual tutorial files.
+3. Build one candidate inventory before testing. Record repository/file, capability coverage, source implementation vs instructional guide, license, dependencies, maintenance/activity, renderer compatibility, and integration effort.
+4. Compare the whole collection against FARACHI's gaps. Prefer complementary bundles and upstream systems that cover several missing capabilities with real implementations. Avoid duplicate skills that only restate principles.
+5. Shortlist a coherent set of candidates, then inspect their source files and licenses in a batch. Preserve original implementations; design thin adapters to the FARACHI renderer contract where needed.
+6. Test the shortlisted set in a planned matrix, prioritizing high-impact capabilities and representative workflows. Do not select or reject an entire collection based on a single skill or a toy numeric test.
+7. Only after the inventory and comparative evaluation, add/modify FARACHI skill documents and registry entries. Keep a single discovery report with chosen, rejected, pending, and tested candidates, and explain the selection based on evidence.
+
+The goal is to discover and assemble a **working team/toolkit of complementary skills** first, then adapt and test that team as a whole—not to repeatedly search for one skill, implement a small prototype, and move on.
+
 ## Required specialist team
 
 Read and invoke only the specialists needed by the project, but always use these core roles:
