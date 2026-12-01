@@ -62,7 +62,6 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         if: always()
-        if: always()
         with:
           name: farachi-silent-motion-test-60s
           path: |
