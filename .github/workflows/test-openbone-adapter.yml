@@ -21,6 +21,10 @@ on:
       - "render.js"
       - ".github/workflows/test-openbone-adapter.yml"
 
+concurrency:
+  group: openbone-adapter-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
   integration:
     runs-on: ubuntu-24.04
