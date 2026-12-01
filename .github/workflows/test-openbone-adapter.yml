@@ -56,6 +56,30 @@ jobs:
         run: node tests/openbone-adapter/probe.mjs
 
       - name: Render through the real FARACHI frame renderer
+        run: |
+          mkdir -p build
+          node render.js tests/openbone-adapter/scene.html build/openbone-adapter.mp4 --dir tests/openbone-adapter --workers 2 --duration 4
+
+      - name: Inspect rendered video and create contact sheet
+        run: |
+          mkdir -p build
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of json build/openbone-adapter.mp4 > build/openbone-adapter-probe.json
+          ffmpeg -hide_banner -loglevel error -y -i build/openbone-adapter.mp4 -vf "fps=1,scale=640:-1,tile=4x1" -frames:v 1 build/openbone-adapter-contact-sheet.jpg
+          node scripts/farachi-qa.mjs --scene tests/openbone-adapter/scene.html --root tests/openbone-adapter --output build/openbone-adapter.mp4 --contact-sheet build/openbone-adapter-qa-sheet.jpg --visual-scan > build/openbone-adapter-qa.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: farachi-openbone-adapter-test
+          path: |
+            build/openbone-adapter.mp4
+            build/openbone-adapter-probe.json
+            build/openbone-adapter-contact-sheet.jpg
+            build/openbone-adapter-qa-sheet.jpg
+            build/openbone-adapter-qa.json
+          retention-days: 14
+
+      - name: obsolete-render-placeholder
         run: node render.js tests/openbone-adapter/scene.html build/openbone-adapter.mp4 --dir tests/openbone-adapter --workers 2 --duration 4
 
       - name: Inspect rendered video and create contact sheet
