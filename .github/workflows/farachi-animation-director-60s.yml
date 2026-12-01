@@ -95,6 +95,7 @@ jobs:
           ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,avg_frame_rate,duration -of json build/final.mp4 > build/final-probe.json
           python - <<'PY'
           import json, sys
+          from fractions import Fraction
           p=json.load(open("build/final-probe.json"))
           d=float(p["format"]["duration"])
           v=next(s for s in p["streams"] if s["codec_type"]=="video")
