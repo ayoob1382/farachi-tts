@@ -9,6 +9,7 @@ on:
       - "mix.py"
       - "make_music.py"
       - "package.json"
+      - ".github/workflows/farachi-animation-director-60s.yml"
   workflow_dispatch:
     inputs:
       workers:
@@ -55,14 +56,21 @@ jobs:
           with wave.open(p, "rb") as src:
               params = src.getparams()
               frames = src.readframes(src.getnframes())
-          target = params.framerate * 60
-          if len(frames) // params.sampwidth // params.nchannels > target:
-              raise SystemExit("Narration exceeds 60 seconds; refusing to cut spoken words.")
-          silence_frames = target - len(frames) // params.sampwidth // params.nchannels
+          original_frames = len(frames) // params.sampwidth // params.nchannels
+          target_frames = params.framerate * 60
+          if original_frames > target_frames:
+              raise SystemExit(f"Narration is {original_frames / params.framerate:.3f}s (>60s); refusing to cut it.")
+          silence_frames = target_frames - original_frames
           with wave.open(p, "wb") as dst:
               dst.setparams(params)
               dst.writeframes(frames)
               dst.writeframes(b"\\x00" * silence_frames * params.nchannels * params.sampwidth)
+          with wave.open(p, "rb") as check:
+              actual_frames = check.getnframes()
+              actual_duration = actual_frames / check.getframerate()
+          print(f"Audio duration after padding: {actual_duration:.6f}s; frames={actual_frames}; expected={target_frames}")
+          if actual_frames != target_frames:
+              raise SystemExit(f"Audio padding failed: expected {target_frames} frames, got {actual_frames}.")
           timing_path = "build/timings.json"
           with open(timing_path, encoding="utf-8") as f:
               timings = json.load(f)
@@ -84,7 +92,19 @@ jobs:
       - name: Mix voice, music, and animation
         run: |
           python mix.py build/timings.json build/voice.wav "$(cat build/music_path.txt)" build/silent.mp4 build/final.mp4
-          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of default=nw=1 build/final.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of json build/final.mp4 > build/final-probe.json
+          python - <<'PY'
+          import json, sys
+          p=json.load(open("build/final-probe.json"))
+          d=float(p["format"]["duration"])
+          v=next(s for s in p["streams"] if s["codec_type"]=="video")
+          a=next(s for s in p["streams"] if s["codec_type"]=="audio")
+          ad=float(a.get("duration",d)); vd=float(v.get("duration",d))
+          checks={"container_duration_60s":abs(d-60)<=0.15,"video_stream_60s":abs(vd-60)<=0.15,"audio_stream_60s":abs(ad-60)<=0.15,"video_1920x1080":v["width"]==1920 and v["height"]==1080,"fps_30":abs(eval(v["avg_frame_rate"])-30)<=0.1}
+          print(json.dumps({"duration":d,"video_duration":vd,"audio_duration":ad,"video":v,"audio":a,"checks":checks},indent=2))
+          failed=[k for k,val in checks.items() if not val]
+          if failed: raise SystemExit("Final render failed checks: "+", ".join(failed))
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -93,5 +113,6 @@ jobs:
             build/final.mp4
             build/voice.wav
             build/timings.json
+            build/final-probe.json
             tests/farachi-director-60s/scene.html
           retention-days: 7
