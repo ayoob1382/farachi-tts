@@ -3,8 +3,7 @@ on:
   push:
     branches: [feat/farachi-motion-skills]
     paths:
-      - "tests/animation-director-60s/**"
-      - ".github/workflows/animation-director-60s.yml"
+      - "tests/animation-director-60s/script.json"
   workflow_dispatch:
 permissions:
   contents: read
