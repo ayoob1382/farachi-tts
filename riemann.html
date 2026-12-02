@@ -336,6 +336,14 @@ function animateScene(id,p,t){
 function update(t){
  if(!T)return;
  const D=T.duration;
+ // A restrained, continuous camera drift keeps the infographic scenes visually alive
+ // while preserving deterministic rendering from absolute timeline time.
+ const camera=document.querySelector('svg');
+ const cameraX=30*Math.sin(t*.21);
+ const cameraY=18*Math.cos(t*.17);
+ const cameraZoom=1.045+.025*Math.sin(t*.13);
+ camera.style.transformOrigin='50% 45%';
+ camera.style.transform='translate('+cameraX.toFixed(2)+'px,'+cameraY.toFixed(2)+'px) scale('+cameraZoom.toFixed(5)+')';
  $('progress-fill').style.width=(100*clamp(t/D))+'%';
  if(DEBUG)$('clock').textContent=t.toFixed(2)+'s';
  let active=sceneTimes.findIndex(s=>t>=s.start&&t<s.end);
