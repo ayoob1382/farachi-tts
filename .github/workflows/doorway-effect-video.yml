@@ -39,7 +39,15 @@ jobs:
           sudo apt-get install -y ffmpeg fonts-vazirmatn
       - name: Validate scene JavaScript and contracts
         run: |
-          node --check <(python -c "import re;print(re.findall(r'<script>([\\s\\S]*?)</script>',open('doorway-effect.html').read())[-1])")
+          python - <<'PY'
+          import re
+          html = open("doorway-effect.html", encoding="utf-8").read()
+          scripts = re.findall(r'<script>([\\s\\S]*?)</script>', html)
+          assert scripts, "No inline JavaScript block found"
+          open("build-doorway-scene.js", "w", encoding="utf-8").write(scripts[-1])
+          PY
+          node --check build-doorway-scene.js
+          rm build-doorway-scene.js
           python - <<'PY'
           import re
           s=open("doorway-effect.html",encoding="utf-8").read()
