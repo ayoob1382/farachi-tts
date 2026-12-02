@@ -40,11 +40,36 @@ jobs:
       - name: Validate scene JavaScript and contracts
         run: |
           python - <<'PY'
-          import re
-          html = open("doorway-effect.html", encoding="utf-8").read()
-          scripts = re.findall(r'<script>([\\s\\S]*?)</script>', html)
+          from html.parser import HTMLParser
+
+          class ScriptExtractor(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.in_script = False
+                  self.parts = []
+                  self.current = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      self.in_script = True
+                      self.current = []
+
+              def handle_data(self, data):
+                  if self.in_script:
+                      self.current.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.in_script:
+                      self.parts.append("".join(self.current))
+                      self.in_script = False
+
+          parser = ScriptExtractor()
+          with open("doorway-effect.html", encoding="utf-8") as f:
+              parser.feed(f.read())
+          scripts = [part for part in parser.parts if part.strip()]
           assert scripts, "No inline JavaScript block found"
-          open("build-doorway-scene.js", "w", encoding="utf-8").write(scripts[-1])
+          with open("build-doorway-scene.js", "w", encoding="utf-8") as f:
+              f.write(scripts[-1])
           PY
           node --check build-doorway-scene.js
           rm build-doorway-scene.js
