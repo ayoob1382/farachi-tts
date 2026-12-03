@@ -11,7 +11,7 @@
   GEMINI_API_KEY   کلید Gemini
   GEMINI_TTS_MODEL اسم مدل (پیش‌فرض: gemini-3.8-flash-tts)
 """
-import argparse, json, os, sys, time, wave, hashlib
+import argparse, json, os, sys, time, wave, hashlib, re
 import numpy as np
 
 SR = 24000            # خروجی Gemini: PCM 16bit مونو ۲۴ کیلوهرتز
@@ -57,7 +57,7 @@ def resolve(seg, spec):
     return voice, style
 
 
-URL = os.environ.get("GEMINI_URL") or "https://generativelanguage.googleapis.com/v1beta/interactions"
+URL = os.environ.get("GEMINI_URL") or "https://generativelanguage.googleapis.com/v1beta/interactions"\nGEMINI_MIN_INTERVAL = max(0.0, float(os.environ.get("GEMINI_MIN_INTERVAL_SECONDS", "21")))\n_LAST_GEMINI_REQUEST = 0.0\n\ndef wait_for_gemini_slot():\n    global _LAST_GEMINI_REQUEST\n    wait = GEMINI_MIN_INTERVAL - (time.monotonic() - _LAST_GEMINI_REQUEST)\n    if wait > 0:\n        print(f"  رعایت محدودیت نرخ Gemini: مکث {wait:.1f} ثانیه")\n        time.sleep(wait)\n    _LAST_GEMINI_REQUEST = time.monotonic()
 
 
 def find_audio(node):
