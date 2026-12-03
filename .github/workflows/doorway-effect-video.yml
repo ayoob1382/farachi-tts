@@ -6,6 +6,13 @@ on:
       - "scripts/doorway-effect.json"
       - "doorway-effect.html"
       - "projects/doorway-effect/prepare.py"
+      - "build_audio.py"
+      - "mix.py"
+      - "make_music.py"
+      - "package.json"
+      - "scripts/farachi-qa.mjs"
+      - "scripts/doorway-visual-qa.mjs"
+      - "farachi_core/**"
       - ".github/workflows/doorway-effect-video.yml"
   workflow_dispatch:
     inputs:
@@ -39,6 +46,7 @@ jobs:
           sudo apt-get install -y ffmpeg fonts-vazirmatn
       - name: Validate scene JavaScript and contracts
         run: |
+          python -m py_compile build_audio.py projects/doorway-effect/prepare.py farachi_core/skill_manager.py
           python - <<'PY'
           from html.parser import HTMLParser
 
@@ -107,7 +115,7 @@ jobs:
       - name: Render animated scenes
         run: node render.js doorway-effect.html build/silent.mp4 --dir build --workers 4
       - name: Verify meaningful motion in every scene
-        run: node scripts/doorway-visual-qa.mjs doorway-effect.html build/timings.json
+        run: node scripts/doorway-visual-qa.mjs doorway-effect.html build/timings.json > build/doorway-motion-qa.json
       - name: Mix narration with test music
         run: |
           python make_music.py build/music.wav
@@ -137,6 +145,7 @@ jobs:
             build/execution-plan.json
             build/final-probe.json
             build/video-qa.json
+            build/doorway-motion-qa.json
             build/doorway-contact-sheet.jpg
           if-no-files-found: warn
           retention-days: 7
