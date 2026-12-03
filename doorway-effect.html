@@ -62,7 +62,7 @@ svg{width:1920px;height:1080px;display:block;background:#101b2a}
  <g id="hero7"><circle cx="960" cy="470" r="100" class="person"/><path d="M840 590Q960 530 1080 590L1140 850H780Z" fill="#4a9b91"/><path d="M850 650L700 570M1070 650L1220 570" class="limb"/><path d="M910 490Q960 530 1010 490" fill="none" stroke="#263b52" stroke-width="9"/></g>
  <g id="bubble7"><rect x="480" y="850" width="960" height="115" rx="35" fill="#ffc66d"/><text x="960" y="923" text-anchor="middle" font-size="34" fill="#18283c" font-weight="700">عجیب‌ترین جایی که یادت رفت چرا رفتی کجا بود؟</text></g>
 </g>
-<rect x="0" y="1000" width="1920" height="80" fill="#0b1522" opacity=".96"/><rect id="progress" x="0" y="1000" width="0" height="8" fill="#63e6be"/><text id="chapter" x="960" y="1050" text-anchor="middle" class="tiny"></text>
+<rect id="captionBg" x="120" y="900" width="1680" height="92" rx="18" fill="#0b1522" opacity="0"/><rect x="0" y="1000" width="1920" height="80" fill="#0b1522" opacity=".96"/><rect id="progress" x="0" y="1000" width="0" height="8" fill="#63e6be"/><text id="chapter" x="960" y="1050" text-anchor="middle" class="tiny"></text>
 <text id="caption" x="960" y="970" text-anchor="middle" class="caption"></text>
 </svg>
 <script>
@@ -72,21 +72,64 @@ let T=null, ranges=[];
 const defs=[["scene0","شروع",0,1],["scene1","حافظه و زمینه",1,2],["scene2","مثال روزمره",2,3],["scene3","عبور از درگاه",3,4],["scene4","اثر درگاه",4,5],["scene5","حافظه پاک نمی‌شود",5,6],["scene6","سازگاری مغز",6,7],["scene7","پایان",7,8]];
 function init(){ranges=defs.map(d=>({id:d[0],title:d[1],start:d[2]===0?0:T.sentences[d[2]].start,end:d[3]<T.sentences.length?T.sentences[d[3]].start:T.duration}));}
 function show(id,a){$(id).style.opacity=String(clamp(a));}
+function setCaption(text){
+ const node=$('caption'); while(node.firstChild) node.removeChild(node.firstChild);
+ const words=(text||'').split(/\s+/).filter(Boolean), lines=[]; let line='';
+ for(const word of words){const next=line?line+' '+word:word;if(next.length>76&&line){lines.push(line);line=word;}else line=next;}
+ if(line) lines.push(line);
+ const firstY=lines.length>=3?925:lines.length===2?950:970;
+ lines.forEach((value,i)=>{const span=document.createElementNS('http://www.w3.org/2000/svg','tspan');span.setAttribute('x','960');span.setAttribute('y',String(firstY+i*30));span.textContent=value;node.appendChild(span);});
+}
 function update(t){
+ t=Math.max(0,Math.min(T.duration,Number(t)||0));
  const s=ranges.findIndex(x=>t>=x.start&&t<x.end);const idx=s<0?7:s;
  ranges.forEach((r,i)=>{const a=ease((t-r.start)/.55)*(1-ease((t-(r.end-.55))/.55));show(r.id,a);});
  const local=(t-ranges[idx].start)/Math.max(.01,ranges[idx].end-ranges[idx].start),p=ease(local);
  const pulse=.5+.5*Math.sin(t*3.1),bob=Math.sin(t*2.2);
- if(idx===0){$('hero0').setAttribute('transform',`translate(${22*Math.sin(t*1.6)} ${12*bob}) rotate(${3*Math.sin(t*1.2)} 850 600)`);$('q0').setAttribute('transform',`translate(0 ${-35*p+18*Math.sin(t*2)}) scale(${.8+.25*p})`);}
- if(idx===1){$('memoryNodes').setAttribute('transform',`rotate(${-5+10*p} 960 520)`);$('pulse1').setAttribute('opacity',String(.25+.7*pulse));}
- if(idx===2){$('hero2').setAttribute('transform',`translate(${-100*p} ${8*bob})`);$('phone2').setAttribute('transform',`translate(0 ${-15*Math.sin(t*2.8)})`);$('path2').setAttribute('stroke-dashoffset',String(-t*45));}
- if(idx===3){$('hero3').setAttribute('transform',`translate(${250*p} ${-8*Math.sin(t*2)})`);$('doorGlow').setAttribute('opacity',String(.4+.6*pulse));}
- if(idx===4){$('particles4').setAttribute('transform',`translate(${80*p} ${-25*Math.sin(t*2.5)})`);$('memory4').setAttribute('opacity',String(1-.35*p));$('door4').setAttribute('transform',`scale(${1+.05*Math.sin(t*2)})`);}
- if(idx===5){$('brain5').setAttribute('transform',`translate(960 540) rotate(${3*Math.sin(t*1.8)}) scale(${1+.035*Math.sin(t*2.7)})`);$('access5').setAttribute('opacity',String(.35+.65*pulse));}
- if(idx===6){$('adapt6').setAttribute('transform',`rotate(${8*Math.sin(t*1.5)} 960 520) scale(${1+.05*pulse})`);$('cards6').setAttribute('transform',`translate(${25*Math.sin(t*1.2)} 0)`);}
- if(idx===7){$('hero7').setAttribute('transform',`translate(0 ${10*bob}) rotate(${3*Math.sin(t*1.7)} 960 650)`);$('bubble7').setAttribute('transform',`translate(0 ${-10*p})`);}
- $('chapter').textContent=ranges[idx].title;$('progress').setAttribute('width',String(1920*clamp(t/T.duration)));
- const sentence=T.sentences.find(x=>t>=x.start&&t<x.end);$('caption').textContent=sentence?sentence.text:'';$('caption').setAttribute('opacity',sentence?String(ease((t-sentence.start)/.2)):0);
+ if(idx===0){
+  $('hero0').setAttribute('transform',`translate(${-75+155*p+20*Math.sin(t*2.1)} ${10*Math.sin(t*4.2)}) rotate(${-5+10*p+2*Math.sin(t*2.6)} 850 600)`);
+  $('q0').setAttribute('transform',`translate(0 ${-22+34*p+15*Math.sin(t*2.8)}) scale(${.82+.24*p+.04*pulse})`);
+ }
+ if(idx===1){
+  $('memoryNodes').setAttribute('transform',`rotate(${-12+24*p+3*Math.sin(t*2)} 960 520) scale(${1+.035*pulse})`);
+  $('pulse1').setAttribute('opacity',String(.18+.82*pulse));
+  $('pulse1').setAttribute('transform',`scale(${.88+.18*pulse})`);
+ }
+ if(idx===2){
+  $('hero2').setAttribute('transform',`translate(${-215*p+16*Math.sin(t*2.7)} ${12*bob})`);
+  $('phone2').setAttribute('transform',`translate(0 ${-32*p+10*Math.sin(t*3.2)}) scale(${1+.08*pulse})`);
+  $('path2').setAttribute('stroke-dashoffset',String(-t*110));
+  $('path2').setAttribute('opacity',String(.45+.5*pulse));
+ }
+ if(idx===3){
+  $('hero3').setAttribute('transform',`translate(${390*p+18*Math.sin(t*2.4)} ${-15*Math.sin(t*2.8)}) rotate(${4*Math.sin(t*2)} 700 650)`);
+  $('doorGlow').setAttribute('opacity',String(.25+.75*pulse));
+  $('doorGlow').setAttribute('transform',`scale(${.96+.08*pulse})`);
+ }
+ if(idx===4){
+  $('particles4').setAttribute('transform',`translate(${190*p} ${-42*Math.sin(t*2.5)}) rotate(${t*9} 700 650)`);
+  $('memory4').setAttribute('opacity',String(1-.48*p));
+  $('door4').setAttribute('transform',`translate(${12*Math.sin(t*2.1)} 0) scale(${1+.075*Math.sin(t*2.8)})`);
+ }
+ if(idx===5){
+  $('brain5').setAttribute('transform',`translate(960 540) rotate(${6*Math.sin(t*1.8)}) scale(${1+.06*Math.sin(t*2.7)})`);
+  $('access5').setAttribute('opacity',String(.22+.78*pulse));
+  $('access5').setAttribute('transform',`translate(${42*Math.sin(t*1.7)} 0)`);
+ }
+ if(idx===6){
+  $('adapt6').setAttribute('transform',`rotate(${15*Math.sin(t*1.5)} 960 520) scale(${1+.08*pulse})`);
+  $('cards6').setAttribute('transform',`translate(${85*Math.sin(t*1.15)} ${-18*pulse})`);
+ }
+ if(idx===7){
+  $('hero7').setAttribute('transform',`translate(0 ${18*bob}) rotate(${5*Math.sin(t*1.7)} 960 650)`);
+  $('bubble7').setAttribute('transform',`translate(0 ${-24*p}) scale(${1+.025*Math.sin(t*3)})`);
+ }
+ $('chapter').textContent=ranges[idx].title;
+ $('progress').setAttribute('width',String(1920*clamp(t/T.duration)));
+ const sentence=T.sentences.find(x=>t>=x.start&&t<x.end);
+ setCaption(sentence?sentence.text:'');
+ $('caption').setAttribute('opacity',sentence?String(ease((t-sentence.start)/.2)):0);
+ $('captionBg').setAttribute('opacity',sentence?'.78':'0');
 }
 window.setTime=t=>update(t);
 fetch('timings.json').then(r=>{if(!r.ok)throw Error('timings.json missing');return r.json()}).then(x=>{T=x;init();return document.fonts?document.fonts.ready:Promise.resolve()}).then(()=>{update(0);window.ready=true}).catch(e=>{console.error(e);$('chapter').textContent='خطا در آماده‌سازی صحنه';});
