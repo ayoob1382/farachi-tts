@@ -60,7 +60,7 @@ svg{width:1920px;height:1080px;display:block;background:#101b2a}
 <g id="scene7" class="scene">
  <text x="960" y="220" text-anchor="middle" class="label">حالا نوبت توئه!</text>
  <g id="hero7"><circle cx="960" cy="470" r="100" class="person"/><path d="M840 590Q960 530 1080 590L1140 850H780Z" fill="#4a9b91"/><path d="M850 650L700 570M1070 650L1220 570" class="limb"/><path d="M910 490Q960 530 1010 490" fill="none" stroke="#263b52" stroke-width="9"/></g>
- <g id="bubble7"><rect x="480" y="850" width="960" height="115" rx="35" fill="#ffc66d"/><text x="960" y="923" text-anchor="middle" font-size="34" fill="#18283c" font-weight="700">عجیب‌ترین جایی که یادت رفت چرا رفتی کجا بود؟</text></g>
+ <g id="bubble7"><rect x="480" y="760" width="960" height="115" rx="35" fill="#ffc66d"/><text x="960" y="833" text-anchor="middle" font-size="34" fill="#18283c" font-weight="700">عجیب‌ترین جایی که یادت رفت چرا رفتی کجا بود؟</text></g>
 </g>
 <rect id="captionBg" x="120" y="900" width="1680" height="92" rx="18" fill="#0b1522" opacity="0"/><rect x="0" y="1000" width="1920" height="80" fill="#0b1522" opacity=".96"/><rect id="progress" x="0" y="1000" width="0" height="8" fill="#63e6be"/><text id="chapter" x="960" y="1050" text-anchor="middle" class="tiny"></text>
 <text id="caption" x="960" y="970" text-anchor="middle" class="caption"></text>
@@ -121,7 +121,7 @@ function update(t){
   $('cards6').setAttribute('transform',`translate(${85*Math.sin(t*1.15)} ${-18*pulse})`);
  }
  if(idx===7){
-  $('hero7').setAttribute('transform',`translate(0 ${18*bob}) rotate(${5*Math.sin(t*1.7)} 960 650)`);
+  $('hero7').setAttribute('transform',`translate(0 ${-85+18*bob}) rotate(${5*Math.sin(t*1.7)} 960 650)`);
   $('bubble7').setAttribute('transform',`translate(0 ${-24*p}) scale(${1+.025*Math.sin(t*3)})`);
  }
  $('chapter').textContent=ranges[idx].title;
