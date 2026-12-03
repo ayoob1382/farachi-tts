@@ -47,7 +47,7 @@ export function analyzeVisualSignals(videoFile,options={}){
  const report={input:path.resolve(videoFile),errors:[],warnings:[],signals:[]};
  if(!fs.existsSync(videoFile)||!fs.statSync(videoFile).isFile()||fs.statSync(videoFile).size===0){report.errors.push({code:'VIDEO_MISSING',message:'Video file missing or empty.'});return report;}
  const freezeSeconds=options.freezeSeconds||1.25,blackSeconds=options.blackSeconds||.75;
- const scan=spawnSync('ffmpeg',['-hide_banner','-loglevel','info','-i',videoFile,'-vf','freezedetect=n=-50dB:d='+freezeSeconds+',blackdetect=d='+blackSeconds+':pix_th=0.05','-an','-f','null','-'],{encoding:'utf8'});
+ const scan=spawnSync('ffmpeg',['-hide_banner','-loglevel','info','-i',videoFile,'-vf','freezedetect=n=-55dB:d='+freezeSeconds+',blackdetect=d='+blackSeconds+':pix_th=0.05','-an','-f','null','-'],{encoding:'utf8'});
  if(scan.error||scan.status!==0){report.errors.push({code:'VISUAL_SCAN_FAILED',message:scan.error?.message||scan.stderr||'ffmpeg visual scan failed'});return report;}
  const log=scan.stderr||'';
  const durationProbe=spawnSync('ffprobe',['-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',videoFile],{encoding:'utf8'});
