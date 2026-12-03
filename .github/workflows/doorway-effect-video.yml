@@ -100,7 +100,7 @@ jobs:
           python -m farachi_core.skill_manager plan build/doorway-project.json --out build/execution-plan.json
       - name: Render animated scenes
         run: node render.js doorway-effect.html build/silent.mp4 --dir build --workers 4
-      - name: Mix narration with test music
+      - name: Verify meaningful motion in every scene\n        run: node scripts/doorway-visual-qa.mjs doorway-effect.html build/timings.json\n      - name: Mix narration with test music
         run: |
           python make_music.py build/music.wav
           python mix.py build/timings.json build/voice.wav build/music.wav build/silent.mp4 build/final.mp4
@@ -108,7 +108,7 @@ jobs:
       - name: Run scene and video QA
         run: |
           DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
-          node scripts/farachi-qa.mjs --scene doorway-effect.html --root . --output build/final.mp4 --duration "$DURATION" --fps 30 --width 1920 --height 1080 --require-audio --contact-sheet build/doorway-contact-sheet.jpg --samples 16 --cols 4 --visual-scan > build/video-qa.json
+          node scripts/farachi-qa.mjs --scene doorway-effect.html --root . --output build/final.mp4 --duration "$DURATION" --fps 30 --width 1920 --height 1080 --require-audio --contact-sheet build/doorway-contact-sheet.jpg --samples 16 --cols 4 --visual-scan --max-freeze-ratio 0.10 > build/video-qa.json
           python - <<'PY'
           import json
           q=json.load(open("build/video-qa.json",encoding="utf-8"))
