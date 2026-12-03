@@ -70,7 +70,7 @@ def wait_for_gemini_slot():
         print(f"  رعایت محدودیت نرخ Gemini: مکث {remaining:.1f} ثانیه")
         time.sleep(remaining)
     _LAST_GEMINI_REQUEST = time.monotonic()
-\nGEMINI_MIN_INTERVAL = max(0.0, float(os.environ.get("GEMINI_MIN_INTERVAL_SECONDS", "21")))\n_LAST_GEMINI_REQUEST = 0.0\n\ndef wait_for_gemini_slot():\n    global _LAST_GEMINI_REQUEST\n    wait = GEMINI_MIN_INTERVAL - (time.monotonic() - _LAST_GEMINI_REQUEST)\n    if wait > 0:\n        print(f"  رعایت محدودیت نرخ Gemini: مکث {wait:.1f} ثانیه")\n        time.sleep(wait)\n    _LAST_GEMINI_REQUEST = time.monotonic()
+
 
 
 def find_audio(node):
