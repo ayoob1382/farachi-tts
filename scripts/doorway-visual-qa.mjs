@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { chromium } from 'playwright';
-import { PNG } from 'pngjs';
+import pngjs from 'pngjs';
+const { PNG } = pngjs;
 
 const [sceneArg='doorway-effect.html',timingsArg='build/timings.json']=process.argv.slice(2);
 const sceneFile=path.resolve(sceneArg),sceneDir=path.dirname(sceneFile),timingsFile=path.resolve(timingsArg);
