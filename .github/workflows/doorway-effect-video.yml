@@ -6,6 +6,7 @@ on:
       - "scripts/doorway-effect.json"
       - "doorway-effect.html"
       - "projects/doorway-effect/prepare.py"
+      - "projects/doorway-effect/restore_narration.py"
       - "build_audio.py"
       - "mix.py"
       - "make_music.py"
@@ -22,6 +23,7 @@ on:
         default: false
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: farachi-doorway-effect
   cancel-in-progress: true
@@ -89,6 +91,21 @@ jobs:
           assert len(re.findall(r'<g id="scene[0-7]"',s)) == 8
           print("8 animated scenes and deterministic renderer contract found")
           PY
+      - name: Restore reusable narration cache
+        id: narration_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: build/narration-cache
+          key: farachi-doorway-narration-${{ hashFiles('scripts/doorway-effect.json', 'build_audio.py') }}
+      - name: Seed cache from last successful natural-voice render
+        if: steps.narration_cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: farachi-doorway-effect-video
+          path: build/previous
+          run-id: 47024209109
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Build natural Persian narration
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -97,10 +114,24 @@ jobs:
           mkdir -p build
           if [ "$FAKE_VOICE" = "true" ]; then
             python build_audio.py scripts/doorway-effect.json --out build --fake
+          elif python projects/doorway-effect/restore_narration.py scripts/doorway-effect.json build/narration-cache build; then
+            echo "Narration restored from Actions cache; no TTS request used."
+          elif python projects/doorway-effect/restore_narration.py scripts/doorway-effect.json build/previous build; then
+            echo "Narration restored from the previous successful render; no TTS request used."
           else
             test -n "$GEMINI_API_KEY" || (echo "GEMINI_API_KEY secret is missing; add it in repository Actions secrets." && exit 1)
             python build_audio.py scripts/doorway-effect.json --out build
           fi
+          if [ "$FAKE_VOICE" != "true" ]; then
+            mkdir -p build/narration-cache
+            cp build/voice.wav build/timings.json build/narration-cache/
+          fi
+      - name: Save reusable narration cache
+        if: success() && (github.event_name != 'workflow_dispatch' || inputs.fake_voice != true)
+        uses: actions/cache/save@v4
+        with:
+          path: build/narration-cache
+          key: farachi-doorway-narration-${{ hashFiles('scripts/doorway-effect.json', 'build_audio.py') }}
       - name: Build project contract
         run: |
           python - <<'PY'
