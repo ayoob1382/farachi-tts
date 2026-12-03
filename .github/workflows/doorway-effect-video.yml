@@ -95,12 +95,20 @@ jobs:
           fi
       - name: Build project contract
         run: |
+          python - <<'PY'
+          import json
+          duration=json.load(open('build/timings.json',encoding='utf-8'))['duration']
+          assert 85 <= duration <= 95, f'Expected a 90-second video (85–95s), got {duration:.2f}s'
+          print(f'Narration duration accepted: {duration:.2f}s')
+          PY
           python projects/doorway-effect/prepare.py build/timings.json build/doorway-project.json
           python -m farachi_core.skill_manager validate-project build/doorway-project.json
           python -m farachi_core.skill_manager plan build/doorway-project.json --out build/execution-plan.json
       - name: Render animated scenes
         run: node render.js doorway-effect.html build/silent.mp4 --dir build --workers 4
-      - name: Verify meaningful motion in every scene\n        run: node scripts/doorway-visual-qa.mjs doorway-effect.html build/timings.json\n      - name: Mix narration with test music
+      - name: Verify meaningful motion in every scene
+        run: node scripts/doorway-visual-qa.mjs doorway-effect.html build/timings.json
+      - name: Mix narration with test music
         run: |
           python make_music.py build/music.wav
           python mix.py build/timings.json build/voice.wav build/music.wav build/silent.mp4 build/final.mp4
