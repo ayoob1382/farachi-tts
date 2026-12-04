@@ -1,0 +1,14 @@
+{
+  "id": "graphic-motion",
+  "name": "Flat & Line-Art Motion",
+  "version": "2.0.0",
+  "description": "Choreographs graphic shapes, line reveals, masks, and transformations.",
+  "entrypoint": "SKILL.md",
+  "status": "active",
+  "tags": [
+    "farachi",
+    "minimal-flat",
+    "line-art",
+    "motion-graphics"
+  ]
+}

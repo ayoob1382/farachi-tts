@@ -14,33 +14,14 @@ from pathlib import Path
 from typing import Any
 
 
-PRODUCTION_ORDER = [
-    "farachi-animation-director",
-    "storyboarding",
-    "motion-design",
-    "composition",
-    "2d-animation",
-    "kinetic-typography",
-    "animated-charts",
-    "infographics",
-    "visual-effects",
-    "timing-easing",
-    "transitions",
-    "video-rendering",
-]
+PRODUCTION_ORDER = ["farachi-art-director", "flat-visual-language", "line-art-graphics", "graphic-motion", "video-rendering"]
 
-ROUTES = {
-    "character": ["2d-animation"],
-    "objects": ["2d-animation"],
-    "text": ["kinetic-typography"],
-    "typography": ["kinetic-typography"],
-    "data": ["animated-charts"],
-    "chart": ["animated-charts"],
-    "process": ["infographics"],
-    "diagram": ["infographics"],
-    "effects": ["visual-effects"],
-    "vfx": ["visual-effects"],
-}
+ROUTES =]
+
+ROUTES = {"flat": ["flat-visual-language"], "minimal": ["flat-visual-language"], "line": ["line-art-graphics"], "outline": ["line-art-graphics"], "stroke": ["line-art-graphics"], "shape": ["graphic-motion"], "graphic": ["graphic-motion"]}
+
+
+class CoreError}
 
 
 class CoreError(ValueError):
@@ -175,15 +156,7 @@ def build_execution_plan(
     routed = select_skills(task, list(dict.fromkeys(requested + scene_requested)))
     # Base production passes are always included. Scene-specific skills are added
     # only when requested or detected from the brief.
-    base = [
-        "farachi-animation-director",
-        "storyboarding",
-        "motion-design",
-        "composition",
-        "timing-easing",
-        "transitions",
-        "video-rendering",
-    ]
+    base = ["farachi-art-director", "flat-visual-language", "line-art-graphics", "graphic-motion", "video-rendering"]
     ordered = registry.ordered(list(dict.fromkeys(base + routed)))
     return {
         "core_version": "0.1.0",

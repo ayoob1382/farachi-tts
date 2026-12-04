@@ -1,0 +1,14 @@
+{
+  "id": "farachi-art-director",
+  "name": "FARACHI Art Director",
+  "version": "2.0.0",
+  "description": "Orchestrates minimalist-flat and line-art motion-graphics production.",
+  "entrypoint": "SKILL.md",
+  "status": "active",
+  "tags": [
+    "farachi",
+    "minimal-flat",
+    "line-art",
+    "motion-graphics"
+  ]
+}

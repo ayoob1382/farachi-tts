@@ -1,113 +1,48 @@
 {
-  "name": "FARACHI Motion Skills",
-  "version": "1.1.0",
-  "status": "draft_ready_for_review",
-  "description": "Original project-specific guidance for planning and producing educational motion graphics, including a central animation-director orchestration skill. These files are reusable instructions, not executable plugins and not a global installation into the GPT model.",
+  "name": "FARACHI Minimal Flat + Line Art Skills",
+  "version": "2.0.0",
+  "status": "active",
+  "description": "Focused motion-graphics skill set combining minimalist flat graphics and line art.",
+  "visual_style": {
+    "primary": "minimalist-flat",
+    "secondary": "line-art",
+    "principle": "flat shapes establish hierarchy; line art explains structure, paths, and relationships"
+  },
   "skills": [
     {
-      "id": "farachi-animation-director",
-      "name": "FARACHI Animation Director",
-      "path": "skills/farachi-animation-director/SKILL.md",
-      "manifest": "skills/farachi-animation-director/manifest.json",
-      "status": "draft"
+      "id": "farachi-art-director",
+      "name": "FARACHI Art Director",
+      "path": "skills/farachi-art-director/SKILL.md",
+      "manifest": "skills/farachi-art-director/manifest.json",
+      "status": "active"
     },
     {
-      "id": "motion-design",
-      "name": "Motion Design",
-      "path": "skills/motion-design/SKILL.md",
-      "manifest": "skills/motion-design/manifest.json",
-      "status": "draft"
+      "id": "flat-visual-language",
+      "name": "Minimal Flat Visual Language",
+      "path": "skills/flat-visual-language/SKILL.md",
+      "manifest": "skills/flat-visual-language/manifest.json",
+      "status": "active"
     },
     {
-      "id": "2d-animation",
-      "name": "2D Animation",
-      "path": "skills/2d-animation/SKILL.md",
-      "manifest": "skills/2d-animation/manifest.json",
-      "status": "draft"
+      "id": "line-art-graphics",
+      "name": "Line Art Graphics",
+      "path": "skills/line-art-graphics/SKILL.md",
+      "manifest": "skills/line-art-graphics/manifest.json",
+      "status": "active"
     },
     {
-      "id": "kinetic-typography",
-      "name": "Kinetic Typography",
-      "path": "skills/kinetic-typography/SKILL.md",
-      "manifest": "skills/kinetic-typography/manifest.json",
-      "status": "draft"
-    },
-    {
-      "id": "animated-charts",
-      "name": "Animated Charts",
-      "path": "skills/animated-charts/SKILL.md",
-      "manifest": "skills/animated-charts/manifest.json",
-      "status": "draft"
-    },
-    {
-      "id": "infographics",
-      "name": "Infographics",
-      "path": "skills/infographics/SKILL.md",
-      "manifest": "skills/infographics/manifest.json",
-      "status": "draft"
-    },
-    {
-      "id": "storyboarding",
-      "name": "Storyboarding",
-      "path": "skills/storyboarding/SKILL.md",
-      "manifest": "skills/storyboarding/manifest.json",
-      "status": "draft"
-    },
-    {
-      "id": "composition",
-      "name": "Composition",
-      "path": "skills/composition/SKILL.md",
-      "manifest": "skills/composition/manifest.json",
-      "status": "draft"
-    },
-    {
-      "id": "timing-easing",
-      "name": "Timing & Easing",
-      "path": "skills/timing-easing/SKILL.md",
-      "manifest": "skills/timing-easing/manifest.json",
-      "status": "draft"
-    },
-    {
-      "id": "transitions",
-      "name": "Transitions",
-      "path": "skills/transitions/SKILL.md",
-      "manifest": "skills/transitions/manifest.json",
-      "status": "draft"
-    },
-    {
-      "id": "visual-effects",
-      "name": "Visual Effects",
-      "path": "skills/visual-effects/SKILL.md",
-      "manifest": "skills/visual-effects/manifest.json",
-      "status": "draft"
+      "id": "graphic-motion",
+      "name": "Flat & Line-Art Motion",
+      "path": "skills/graphic-motion/SKILL.md",
+      "manifest": "skills/graphic-motion/manifest.json",
+      "status": "active"
     },
     {
       "id": "video-rendering",
-      "name": "Video Rendering",
+      "name": "FARACHI Video Rendering",
       "path": "skills/video-rendering/SKILL.md",
       "manifest": "skills/video-rendering/manifest.json",
-      "status": "draft"
-    },
-    {
-      "id": "animation-implementation",
-      "name": "Animation Implementation",
-      "path": "skills/animation-implementation/SKILL.md",
-      "manifest": "skills/animation-implementation/manifest.json",
-      "status": "experimental"
-    },
-    {
-      "id": "animation-principles",
-      "name": "Animation Principles",
-      "path": "skills/animation-principles/SKILL.md",
-      "manifest": "skills/animation-principles/manifest.json",
-      "status": "draft"
-    },
-    {
-      "id": "openbone-renderer-adapter",
-      "name": "OpenBone Renderer Adapter",
-      "path": "skills/openbone-renderer-adapter/SKILL.md",
-      "manifest": "skills/openbone-renderer-adapter/manifest.json",
-      "status": "experimental"
+      "status": "active"
     }
   ]
 }

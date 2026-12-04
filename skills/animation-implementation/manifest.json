@@ -1,9 +1,0 @@
-{
-  "name": "Animation Implementation",
-  "id": "animation-implementation",
-  "version": "0.1.0",
-  "description": "Source-informed implementation recipes with explicit numerical test status and known limitations.",
-  "entrypoint": "SKILL.md",
-  "status": "experimental",
-  "tags": ["farachi", "animation", "implementation", "numerical-tests"]
-}
