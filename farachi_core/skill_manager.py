@@ -16,12 +16,7 @@ from typing import Any
 
 PRODUCTION_ORDER = ["farachi-art-director", "flat-visual-language", "line-art-graphics", "graphic-motion", "video-rendering"]
 
-ROUTES =]
-
 ROUTES = {"flat": ["flat-visual-language"], "minimal": ["flat-visual-language"], "line": ["line-art-graphics"], "outline": ["line-art-graphics"], "stroke": ["line-art-graphics"], "shape": ["graphic-motion"], "graphic": ["graphic-motion"]}
-
-
-class CoreError}
 
 
 class CoreError(ValueError):
