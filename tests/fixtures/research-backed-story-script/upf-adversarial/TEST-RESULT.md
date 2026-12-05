@@ -4,7 +4,7 @@
 - Skill: research-backed-story-script
 - Topic: ultra-processed foods and human health
 - Difficulty: Deep / Adversarial
-- Result: **PASS — content and structure review passed; 18/18 structural checks passed**
+- Result: **PASS — content and structure review passed; 19/19 structural checks passed**
 
 ## What was tested
 - Competing evidence from observational umbrella reviews and randomized controlled trials.
@@ -23,7 +23,7 @@
 ## Limits
 - This is a focused adversarial synthesis, not a registered systematic review.
 - Grounded Citations source ledger/CLI and verify-evidence command were not executable in this environment; a manually maintained source ledger and direct source-text checks were used.
-- The upstream Python shot-list linter was not executed. Structural checks were reproduced against the created JSON.
+- 19 structural checks were executed against the saved JSON, script, dossier and audit; all passed. The upstream Python shot-list linter itself was not executed.
 - Independent Agent Runtime execution remains unverified.
 
 ## Files
