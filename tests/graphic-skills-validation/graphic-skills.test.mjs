@@ -54,9 +54,11 @@ test('four graphic skills: semantic stages, deterministic seek, and visible moti
   if(Math.abs(A.data[i]-R.data[i])>2||Math.abs(A.data[i+1]-R.data[i+1])>2||Math.abs(A.data[i+2]-R.data[i+2])>2)mismatch++;
   if(Math.abs(A.data[i]-B.data[i])>8||Math.abs(A.data[i+1]-B.data[i+1])>8||Math.abs(A.data[i+2]-B.data[i+2])>8)different++;
  }
- let visibleBarPixels=0;for(let y=900;y<1010;y++)for(let x=300;x<410;x++){const i=(y*F.width+x)*4;if(F.data[i]<100&&F.data[i+1]>110&&F.data[i+2]>90)visibleBarPixels++;}\n const pixels=A.width*A.height;
+ let visibleBarPixels=0;for(let y=900;y<1010;y++)for(let x=300;x<410;x++){const i=(y*F.width+x)*4;if(F.data[i]<100&&F.data[i+1]>110&&F.data[i+2]>90)visibleBarPixels++;}
+ const pixels=A.width*A.height;
  assert.ok(mismatch/pixels<.001,'A-B-A seek must reproduce identical pixels');
- assert.ok(different/pixels>.015,'different beats must produce a visibly different frame');\n assert.ok(visibleBarPixels>500,'at least one rendered chart bar must be visibly present, not merely have a nonzero DOM size');
+ assert.ok(different/pixels>.015,'different beats must produce a visibly different frame');
+ assert.ok(visibleBarPixels>500,'at least one rendered chart bar must be visibly present, not merely have a nonzero DOM size');
  assert.deepEqual(errors,[],'browser console/runtime errors must be absent');
  console.log(JSON.stringify({duration,stages:{artDirector:'PASS',flatVisualLanguage:'PASS',lineArt:'PASS',graphicMotion:'PASS'},lineDrawOffset:p2.routeA,barAHeight:p3.barA,visibleBarPixels,abaMismatchPercent:100*mismatch/pixels,visualDifferencePercent:100*different/pixels,browserErrors:errors}));
 });
