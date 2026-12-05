@@ -1,0 +1,18 @@
+{
+  "title": "از داده‌های پراکنده تا یک نتیجه روشن",
+  "duration_seconds": 19.007,
+  "timebase": "absolute seconds; phase boundaries are duration_seconds / 4",
+  "easing": "cubic ease-in-out: x*x*(3-2*x), clamped to [0,1]",
+  "elements": [
+    {"id":"noise","anchor":"visual field center (540,650)","start":0,"duration":4.752,"from":"10 coral points at full opacity, scale 1","to":"points faded to 5%, scale 0.55, translated (-100,40)","easing":"cubic","overlap":"filter begins during same beat","hold":"hidden after beat 1"},
+    {"id":"filter","anchor":"center (540,650)","start":0,"duration":4.752,"from":"opacity 0, scale 0.82, y -30","to":"opacity 1, scale 1, y 0","easing":"cubic","overlap":"overlaps scatter reduction","hold":"visible through beat 1"},
+    {"id":"focusMark","anchor":"center (540,650)","start":3.706,"duration":1.046,"from":"opacity 0","to":"opacity 1","easing":"cubic","overlap":"resolves after funnel appears","hold":"beat 1 end"},
+    {"id":"flat","anchor":"panel center (540,740)","start":4.752,"duration":4.752,"from":"opacity 0, y 24","to":"opacity 1, y 0","easing":"cubic","overlap":"three category cards appear together","hold":"beat 2"},
+    {"id":"lineart","anchor":"chart panel center (540,750)","start":9.504,"duration":4.752,"from":"axes visible; routes dash offset 1200/1000","to":"routes fully drawn; endpoint nodes visible","easing":"cubic","overlap":"primary and secondary paths draw in parallel","hold":"beat 3 end"},
+    {"id":"routeA","anchor":"path from (250,940) to (830,500)","start":9.504,"duration":4.752,"from":"stroke-dashoffset 1200","to":"stroke-dashoffset 0","easing":"cubic","overlap":"nodeA appears as path completes","hold":"beat 3"},
+    {"id":"routeB","anchor":"path from (250,980) to (830,790)","start":9.504,"duration":4.752,"from":"stroke-dashoffset 1000","to":"stroke-dashoffset 0","easing":"cubic","overlap":"nodeB appears as path completes","hold":"beat 3"},
+    {"id":"motion","anchor":"chart panel center (540,740)","start":14.255,"duration":4.752,"from":"opacity 0, y 18; bars height 0","to":"opacity 1, y 0; bars 110/200/320 px high","easing":"cubic","overlap":"trend arrow draws while bars grow","hold":"beat 4"},
+    {"id":"trendArrow","anchor":"from (260,870) to (820,480)","start":14.255,"duration":4.752,"from":"stroke-dashoffset 1000","to":"stroke-dashoffset 0","easing":"cubic","overlap":"parallel to bar growth","hold":"beat 4"},
+    {"id":"result","anchor":"center (540,1330)","start":17.676,"duration":1.331,"from":"opacity 0, scale 0.72","to":"opacity 1, scale 1","easing":"cubic","overlap":"reveals after chart is legible","hold":"final resolution"}
+  ]
+}
