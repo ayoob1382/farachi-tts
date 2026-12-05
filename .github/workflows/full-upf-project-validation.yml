@@ -35,8 +35,12 @@ jobs:
       - name: Generate synchronized test narration and timings
         run: |
           mkdir -p build
-          python build_audio.py tests/full-upf-project/script.json --out build --fake
-          python -c "import json; d=json.load(open('build/timings.json')); print('Duration:',d['duration'],'segments:',len(d['sentences'])); assert len(d['sentences'])==9 and d['duration']>35"
+          python build_audio.py tests/full-upf-project/script.json --out build
+          python -c "import json; d=json.load(open('build/timings.json')); print('Gemini voice duration:',d['duration'],'segments:',len(d['sentences'])); assert len(d['sentences'])==9 and d['duration']>35"
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+          FARACHI_SKIP_VOICE_OUTLIER_REGEN: "1"
       - name: Static scene and asset audit
         run: node scripts/farachi-qa.mjs --scene tests/full-upf-project/scene.html --root tests/full-upf-project
       - name: Full scene browser tests
