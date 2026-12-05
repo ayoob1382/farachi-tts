@@ -1,0 +1,58 @@
+{
+  "project": "full-upf-project",
+  "duration": "derived from actual narration timing",
+  "fps": 30,
+  "canvas": {
+    "width": 1080,
+    "height": 1920
+  },
+  "timeline": "each of nine narration segments owns one scene; animation is deterministic from absolute setTime(seconds)",
+  "scenes": [
+    {
+      "id": "s1",
+      "action": "two contradictory packages slide from opposing edges; bracket draws and question resolves"
+    },
+    {
+      "id": "s2",
+      "action": "association curve draws; attempted causal connector is interrupted by a not-equal mark"
+    },
+    {
+      "id": "s3",
+      "action": "paired trays align; intake indicators grow; study context remains visible"
+    },
+    {
+      "id": "s4",
+      "action": "supported food-to-intake-to-energy chain draws; separate candidate path stops at question"
+    },
+    {
+      "id": "s5",
+      "action": "two weight trajectories descend; minimally processed line continues modestly farther"
+    },
+    {
+      "id": "s6",
+      "action": "matched calorie bars lock; neutral metabolic indicator cards reveal sequentially"
+    },
+    {
+      "id": "s7",
+      "action": "magnifier scans nutrient confounders; three-week ruler and cautious fertility qualification appear"
+    },
+    {
+      "id": "s8",
+      "action": "one UPF category label unfolds into three independent explanatory tracks"
+    },
+    {
+      "id": "s9",
+      "action": "three tracks align but remain separate; summary rule and open question resolve"
+    }
+  ],
+  "qa": {
+    "rtl": true,
+    "absolute_time": true,
+    "arbitrary_seek": true,
+    "aba": true,
+    "phone_canvas": "1080x1920",
+    "audio": "synthetic in CI only",
+    "contact_sheet": true,
+    "pixel_visual_difference": true
+  }
+}
