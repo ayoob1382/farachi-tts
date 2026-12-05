@@ -62,18 +62,14 @@ class CoreContractTests(unittest.TestCase):
         registry = SkillRegistry(root)
         project = {
             "schema_version": "1.0",
-            "project": {"id": "demo", "title": "Demo", "visual_focus": "Persian typography and charts"},
+            "project": {"id": "demo", "title": "Demo", "visual_focus": "flat line graphic motion"},
             "duration_seconds": 10,
-            "scenes": [{"id": "s1", "start": 0, "end": 10, "visual": "Animated chart", "skill_ids": ["2d-animation"]}],
+            "scenes": [{"id": "s1", "start": 0, "end": 10, "visual": "Minimal flat shapes with line-art accents", "skill_ids": ["graphic-motion"]}],
         }
         plan = build_execution_plan(project, registry)
         ids = [step["skill_id"] for step in plan["steps"]]
-        self.assertEqual(ids[0], "farachi-animation-director")
-        self.assertEqual(ids[1], "storyboarding")
-        self.assertIn("kinetic-typography", ids)
-        self.assertIn("animated-charts", ids)
-        self.assertIn("2d-animation", ids)
-        self.assertEqual(ids.count("farachi-animation-director"), 1)
+        self.assertEqual(ids, ["farachi-art-director", "flat-visual-language", "line-art-graphics", "graphic-motion", "video-rendering"])
+        self.assertEqual(ids.count("farachi-art-director"), 1)
         self.assertEqual(plan["plan_status"], "planned_not_executed")
 
     def test_registry_rejects_unknown_dependency(self):
