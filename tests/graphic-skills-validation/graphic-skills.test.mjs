@@ -34,7 +34,7 @@ test('four graphic skills: semantic stages, deterministic seek, and visible moti
   const g=id=>document.getElementById(id);
   const a=id=>g(id).getAttribute('opacity');
   return {director:a('director'),flat:a('flat'),lineart:a('lineart'),motion:a('motion'),
-   routeA:g('routeA').getAttribute('stroke-dashoffset'),barA:g('barA').getAttribute('width'),
+   routeA:g('routeA').getAttribute('stroke-dashoffset'),barA:g('barA').getAttribute('height'),
    result:a('result'),caption:g('caption').textContent};
  },t);
  const q=duration/4;
@@ -44,20 +44,20 @@ test('four graphic skills: semantic stages, deterministic seek, and visible moti
  assert.ok(Number(p2.lineart)>.9,'Line Art scene should be active in beat 3');
  assert.ok(Number(p3.motion)>.9,'Graphic Motion scene should be active in beat 4');
  assert.ok(Number(p2.routeA)<1200,'Line art route must progressively draw');
- assert.ok(Number(p3.barA)>300,'Graphic motion bars must visibly grow');
+ assert.ok(Number(p3.barA)>100,'Graphic motion bars must visibly grow');
  assert.ok(Number(p3.result)>.8,'Final graphic resolution must appear');
- const a=await shot(q*2.5),b=await shot(q*3.5),back=await shot(q*2.5);
- const A=PNG.sync.read(a),B=PNG.sync.read(b),R=PNG.sync.read(back);
+ const a=await shot(q*2.5),b=await shot(q*3.5),back=await shot(q*2.5),finalFrame=await shot(q*3.99);
+ const A=PNG.sync.read(a),B=PNG.sync.read(b),R=PNG.sync.read(back),F=PNG.sync.read(finalFrame);
  assert.equal(A.width,1080);assert.equal(A.height,1920);
  let mismatch=0,different=0;
  for(let i=0;i<A.data.length;i+=4){
   if(Math.abs(A.data[i]-R.data[i])>2||Math.abs(A.data[i+1]-R.data[i+1])>2||Math.abs(A.data[i+2]-R.data[i+2])>2)mismatch++;
   if(Math.abs(A.data[i]-B.data[i])>8||Math.abs(A.data[i+1]-B.data[i+1])>8||Math.abs(A.data[i+2]-B.data[i+2])>8)different++;
  }
- const pixels=A.width*A.height;
+ let visibleBarPixels=0;for(let y=900;y<1010;y++)for(let x=300;x<410;x++){const i=(y*F.width+x)*4;if(F.data[i]<100&&F.data[i+1]>110&&F.data[i+2]>90)visibleBarPixels++;}\n const pixels=A.width*A.height;
  assert.ok(mismatch/pixels<.001,'A-B-A seek must reproduce identical pixels');
- assert.ok(different/pixels>.015,'different beats must produce a visibly different frame');
+ assert.ok(different/pixels>.015,'different beats must produce a visibly different frame');\n assert.ok(visibleBarPixels>500,'at least one rendered chart bar must be visibly present, not merely have a nonzero DOM size');
  assert.deepEqual(errors,[],'browser console/runtime errors must be absent');
- console.log(JSON.stringify({duration,stages:{artDirector:'PASS',flatVisualLanguage:'PASS',lineArt:'PASS',graphicMotion:'PASS'},lineDrawOffset:p2.routeA,barsWidth:p3.barA,abaMismatchPercent:100*mismatch/pixels,visualDifferencePercent:100*different/pixels,browserErrors:errors}));
+ console.log(JSON.stringify({duration,stages:{artDirector:'PASS',flatVisualLanguage:'PASS',lineArt:'PASS',graphicMotion:'PASS'},lineDrawOffset:p2.routeA,barAHeight:p3.barA,visibleBarPixels,abaMismatchPercent:100*mismatch/pixels,visualDifferencePercent:100*different/pixels,browserErrors:errors}));
 });
 test.after(async()=>{if(browser)await browser.close();if(server.listening)server.close();});
