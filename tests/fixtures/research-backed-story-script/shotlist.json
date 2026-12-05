@@ -81,7 +81,10 @@
       "transition": {
         "kind": "cut",
         "reason": null
-      }
+      },
+      "claim_ids": [
+        "C1"
+      ]
     },
     {
       "id": "s04",
@@ -96,7 +99,10 @@
       "transition": {
         "kind": "cut",
         "reason": null
-      }
+      },
+      "claim_ids": [
+        "C2"
+      ]
     },
     {
       "id": "s05",
@@ -112,7 +118,10 @@
       "transition": {
         "kind": "cut",
         "reason": null
-      }
+      },
+      "claim_ids": [
+        "C3"
+      ]
     },
     {
       "id": "s06",
@@ -127,7 +136,10 @@
       "transition": {
         "kind": "cut",
         "reason": null
-      }
+      },
+      "claim_ids": [
+        "C3"
+      ]
     },
     {
       "id": "s07",
@@ -142,7 +154,10 @@
       "transition": {
         "kind": "cut",
         "reason": null
-      }
+      },
+      "claim_ids": [
+        "C3"
+      ]
     },
     {
       "id": "s08",
@@ -157,7 +172,10 @@
       "transition": {
         "kind": "cut",
         "reason": null
-      }
+      },
+      "claim_ids": [
+        "C4"
+      ]
     },
     {
       "id": "s09",
@@ -173,7 +191,12 @@
       "transition": {
         "kind": "cut",
         "reason": null
-      }
+      },
+      "claim_ids": [
+        "C1",
+        "C2",
+        "C3"
+      ]
     }
   ],
   "claims": [
