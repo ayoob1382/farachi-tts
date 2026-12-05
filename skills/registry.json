@@ -10,6 +10,13 @@
   },
   "skills": [
     {
+      "id": "research-backed-story-script",
+      "name": "FARACHI Research-Backed Story Script",
+      "path": "skills/research-backed-story-script/SKILL.md",
+      "manifest": "skills/research-backed-story-script/manifest.json",
+      "status": "active"
+    },
+    {
       "id": "farachi-art-director",
       "name": "FARACHI Art Director",
       "path": "skills/farachi-art-director/SKILL.md",
