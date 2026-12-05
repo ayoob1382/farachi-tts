@@ -93,7 +93,7 @@ window.setTime=function(t){
  set('flatPills','transform',`translate(${-25*(1-f)} 0)`);
  set('lineart','transform',`translate(0 ${18*(1-l)})`);
  set('routeA','stroke-dashoffset',1200*(1-l));set('routeB','stroke-dashoffset',1000*(1-l));
- set('nodeA','opacity',l);set('nodeB','opacity',l);
+ const nodeReveal=ease((l-.95)/.05);set('nodeA','opacity',nodeReveal);set('nodeB','opacity',nodeReveal);
  set('guide','stroke-dasharray',`${560*l} 900`);
  set('motion','transform',`translate(0 ${18*(1-m)})`);
  const hA=110*m,hB=200*m,hC=320*m;set('barA','height',hA);set('barA','y',1010-hA);set('barB','height',hB);set('barB','y',1010-hB);set('barC','height',hC);set('barC','y',1010-hC);
