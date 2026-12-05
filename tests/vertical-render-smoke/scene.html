@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#F6F3EC;font-family:Vazirmatn,Vazir,sans-serif}
+svg{display:block;width:1080px;height:1920px}
+#caption{position:absolute;left:90px;right:90px;bottom:150px;min-height:180px;padding:35px 30px;text-align:center;direction:rtl;font-size:54px;line-height:1.45;font-weight:800;color:#17232D;background:#fff;border:4px solid #17232D;border-radius:32px}
+</style></head><body>
+<svg id="stage" viewBox="0 0 1080 1920" role="img" aria-label="FARACHI vertical motion graphic test">
+<rect width="1080" height="1920" fill="#F6F3EC"/>
+<g id="scene1"><circle cx="540" cy="650" r="220" fill="#2A9D8F" opacity=".16"/><rect id="packA" x="170" y="440" width="300" height="360" rx="38" fill="#2A9D8F" stroke="#17232D" stroke-width="8"/><rect id="packB" x="610" y="440" width="300" height="360" rx="38" fill="#E58B45" stroke="#17232D" stroke-width="8"/><path d="M240 560H400M240 620H400M680 560H840M680 620H840" stroke="#17232D" stroke-width="12" stroke-linecap="round"/><circle id="question" cx="540" cy="930" r="90" fill="#E2BD58" stroke="#17232D" stroke-width="8"/><text x="540" y="970" text-anchor="middle" font-size="110" font-weight="800" fill="#17232D">؟</text></g>
+<g id="scene2" opacity="0"><path d="M160 1120H920M160 1120V820" stroke="#17232D" stroke-width="8" fill="none"/><path id="lineA" d="M180 1060L380 1010L580 960L780 910L900 860" stroke="#2A9D8F" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="1000" stroke-dashoffset="1000"/><path id="lineB" d="M180 1060L380 1030L580 1015L780 990L900 970" stroke="#E58B45" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="1000" stroke-dashoffset="1000"/><circle id="endA" cx="900" cy="860" r="30" fill="#2A9D8F"/><circle id="endB" cx="900" cy="970" r="30" fill="#E58B45"/></g>
+<g id="scene3" opacity="0"><rect x="130" y="1350" width="820" height="210" rx="34" fill="#fff" stroke="#17232D" stroke-width="7"/><rect id="bar1" x="190" y="1410" width="0" height="42" rx="21" fill="#2A9D8F"/><rect id="bar2" x="190" y="1480" width="0" height="42" rx="21" fill="#E58B45"/><path d="M190 1400H880M190 1470H880" stroke="#17232D" stroke-width="3" opacity=".25"/><g id="split"><path d="M540 1620V1740M360 1740H720" stroke="#17232D" stroke-width="8" fill="none"/><circle cx="360" cy="1740" r="34" fill="#2A9D8F"/><circle cx="720" cy="1740" r="34" fill="#E58B45"/></g></g>
+</svg><div id="caption">آزمایش رندر عمودی ۹:۱۶</div>
+<script>
+let T;const $=id=>document.getElementById(id),clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+fetch('timings.json').then(r=>r.json()).then(j=>{T=j;document.fonts.ready.then(()=>window.ready=true)});
+window.setTime=t=>{
+ if(!T||!Number.isFinite(t)||t<0)return;
+ const S=T.sentences||[],d=T.duration||10,p1=ease(t/Math.max(1,d*.33)),p2=ease((t-d*.28)/Math.max(1,d*.34)),p3=ease((t-d*.62)/Math.max(1,d*.38));
+ $('packA').setAttribute('transform',`translate(${-70+70*p1} ${30*Math.sin(t*1.1)}) rotate(${-8+8*p1} 320 620)`);
+ $('packB').setAttribute('transform',`translate(${70-70*p1} ${-25*Math.sin(t*1.1)}) rotate(${8-8*p1} 760 620)`);
+ $('question').setAttribute('transform',`scale(${.7+.3*p1}) translate(${540*(1-(.7+.3*p1))} ${930*(1-(.7+.3*p1))})`);
+ $('scene2').setAttribute('opacity',p2);$('lineA').setAttribute('stroke-dashoffset',1000*(1-p2));$('lineB').setAttribute('stroke-dashoffset',1000*(1-p2));
+ $('scene3').setAttribute('opacity',p3);$('bar1').setAttribute('width',620*p3);$('bar2').setAttribute('width',520*p3);
+ const active=S.find(s=>t>=s.start&&t<s.end);$('caption').textContent=active?active.text:'آزمایش رندر عمودی ۹:۱۶';
+};
+</script></body></html>
