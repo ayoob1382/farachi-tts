@@ -1,0 +1,442 @@
+{
+  "project": "upf-adversarial",
+  "title": "آیا غذاهای فوق‌فرآوری‌شده واقعاً مضرند؟",
+  "version": "1.0",
+  "status": "design_handoff_only",
+  "duration_s": 90,
+  "fps": 30,
+  "target_aspect": "9:16",
+  "target_canvas": {
+    "width": 1080,
+    "height": 1920
+  },
+  "renderer_compatibility": {
+    "status": "blocked",
+    "observed_viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "reason": "render.js hardcodes Playwright viewport 1920x1080 and exposes no width/height options; do not crop or silently change aspect."
+  },
+  "visual_system": {
+    "style": [
+      "minimalist-flat",
+      "line-art"
+    ],
+    "palette": {
+      "background": "#F6F3EC",
+      "ink": "#17232D",
+      "teal": "#2A9D8F",
+      "orange": "#E58B45",
+      "mustard": "#E2BD58"
+    },
+    "strokes_px": {
+      "primary": 5,
+      "secondary": 3,
+      "detail": 2
+    },
+    "typography": {
+      "font": "Vazirmatn",
+      "direction": "rtl",
+      "alignment": "right",
+      "fallback_must_be_verified": true
+    },
+    "safe_area": {
+      "horizontal": 0.08,
+      "vertical": 0.07
+    },
+    "motion_rules": [
+      "absolute-time deterministic",
+      "draw-on line reveals",
+      "measured bar growth",
+      "purposeful shape transforms",
+      "no random drift",
+      "no repeated generic fades",
+      "no loops to fill time"
+    ]
+  },
+  "shots": [
+    {
+      "id": "s01",
+      "start_s": 0,
+      "duration_s": 3,
+      "claim_ids": [],
+      "focal": "contradictory food labels",
+      "elements": [
+        "pkg_left",
+        "pkg_right",
+        "stamp_a",
+        "stamp_b",
+        "question_bracket"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "action": "two package silhouettes enter on separate horizontal tracks"
+        },
+        {
+          "t": 1.15,
+          "action": "ease to a stop before collision"
+        },
+        {
+          "t": 1.55,
+          "action": "contradictory stamps appear with restrained scale settle"
+        },
+        {
+          "t": 2.1,
+          "action": "thin bracket links both labels; hold"
+        }
+      ],
+      "on_screen_text": [
+        "واقعاً خطرناکه؟"
+      ],
+      "transition": "hard_cut"
+    },
+    {
+      "id": "s02",
+      "start_s": 3,
+      "duration_s": 10,
+      "claim_ids": [
+        "C1"
+      ],
+      "focal": "association-versus-causation diagram",
+      "elements": [
+        "chart_axes",
+        "association_line",
+        "cause_connector",
+        "not_equal"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "action": "axes draw on"
+        },
+        {
+          "t": 1.2,
+          "action": "abstract association line reveals left-to-right"
+        },
+        {
+          "t": 5.2,
+          "action": "connector attempts to link association to cause"
+        },
+        {
+          "t": 6.5,
+          "action": "connector is interrupted; not-equal sign appears"
+        },
+        {
+          "t": 8,
+          "action": "hold for comprehension"
+        }
+      ],
+      "on_screen_text": [
+        "ارتباط ≠ علت"
+      ],
+      "transition": "cut"
+    },
+    {
+      "id": "s03",
+      "start_s": 13,
+      "duration_s": 10,
+      "claim_ids": [
+        "C2"
+      ],
+      "focal": "matched offered energy, different consumed amount",
+      "elements": [
+        "tray_a",
+        "tray_b",
+        "offered_bar_a",
+        "offered_bar_b",
+        "eaten_bar_a",
+        "eaten_bar_b",
+        "weight_marker"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "action": "two trays align side by side"
+        },
+        {
+          "t": 1.6,
+          "action": "equal offered-energy bars fill to same length"
+        },
+        {
+          "t": 4.4,
+          "action": "consumed bars grow; UPF side grows farther"
+        },
+        {
+          "t": 7,
+          "action": "weight marker moves after intake difference is established"
+        },
+        {
+          "t": 8.3,
+          "action": "study context label holds"
+        }
+      ],
+      "on_screen_text": [
+        "۲۰ نفر · ۲ هفته",
+        "انرژی ارائه‌شده مشابه"
+      ],
+      "transition": "cut"
+    },
+    {
+      "id": "s04",
+      "start_s": 23,
+      "duration_s": 10,
+      "claim_ids": [
+        "C2"
+      ],
+      "focal": "supported overeating pathway versus unresolved direct pathway",
+      "elements": [
+        "food_node",
+        "intake_node",
+        "energy_node",
+        "supported_arrows",
+        "unknown_path",
+        "question_mark"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "action": "previous intake bar morphs into first node"
+        },
+        {
+          "t": 1.3,
+          "action": "food-to-intake arrow draws"
+        },
+        {
+          "t": 3,
+          "action": "intake-to-energy arrow draws"
+        },
+        {
+          "t": 5,
+          "action": "parallel candidate path draws halfway and stops at question mark"
+        },
+        {
+          "t": 7,
+          "action": "hold both pathways without merging"
+        }
+      ],
+      "on_screen_text": [
+        "پرخوری یک مسیر است"
+      ],
+      "transition": "cut"
+    },
+    {
+      "id": "s05",
+      "start_s": 33,
+      "duration_s": 12,
+      "claim_ids": [
+        "C3"
+      ],
+      "focal": "two descending weight trajectories",
+      "elements": [
+        "chart_axes",
+        "shared_start",
+        "upf_line",
+        "mpf_line",
+        "period_label"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "action": "shared baseline and starting point appear"
+        },
+        {
+          "t": 1.8,
+          "action": "both trajectories descend together"
+        },
+        {
+          "t": 6.2,
+          "action": "lower-processed trajectory continues modestly farther"
+        },
+        {
+          "t": 8,
+          "action": "8-week-per-diet label appears; no numeric axis values"
+        }
+      ],
+      "on_screen_text": [
+        "هر دو کم کردند؛ یکی بیشتر",
+        "۸ هفته برای هر رژیم"
+      ],
+      "transition": "cut"
+    },
+    {
+      "id": "s06",
+      "start_s": 45,
+      "duration_s": 12,
+      "claim_ids": [
+        "C4"
+      ],
+      "focal": "equal calorie bars above different reported indicators",
+      "elements": [
+        "plate_a",
+        "plate_b",
+        "calorie_bar_a",
+        "calorie_bar_b",
+        "weight_card",
+        "ldl_hdl_card",
+        "hormone_card"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "action": "paired plates enter and settle"
+        },
+        {
+          "t": 1.8,
+          "action": "equal-length calorie bars lock into alignment"
+        },
+        {
+          "t": 4,
+          "action": "weight indicator card reveals"
+        },
+        {
+          "t": 6,
+          "action": "LDL:HDL indicator card reveals"
+        },
+        {
+          "t": 8,
+          "action": "hormone indicator card reveals; neutral visual treatment"
+        }
+      ],
+      "on_screen_text": [
+        "کالری مشابه؛ نتایج متفاوت"
+      ],
+      "transition": "cut"
+    },
+    {
+      "id": "s07",
+      "start_s": 57,
+      "duration_s": 11,
+      "claim_ids": [
+        "C4",
+        "C5"
+      ],
+      "focal": "diet composition differences and short intervention",
+      "elements": [
+        "magnifier",
+        "fiber_tag",
+        "added_sugar_tag",
+        "sat_fat_tag",
+        "three_week_ruler",
+        "unsupported_claim_card"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "action": "magnifier sweeps across composition tags"
+        },
+        {
+          "t": 3.8,
+          "action": "three-week ruler draws and stops"
+        },
+        {
+          "t": 6.2,
+          "action": "unsupported infertility claim card is struck through and exits"
+        },
+        {
+          "t": 8,
+          "action": "hold limitation labels"
+        }
+      ],
+      "on_screen_text": [
+        "۳ هفته · فقط مردان جوان",
+        "نتیجه قطعی درباره ناباروری؟ نه"
+      ],
+      "transition": "cut"
+    },
+    {
+      "id": "s08",
+      "start_s": 68,
+      "duration_s": 10,
+      "claim_ids": [
+        "C6"
+      ],
+      "focal": "heterogeneous products under one category label",
+      "elements": [
+        "food_group",
+        "upf_label",
+        "formulation_track",
+        "eating_behavior_track",
+        "processing_track"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "action": "one UPF label lands over heterogeneous silhouettes"
+        },
+        {
+          "t": 3,
+          "action": "brief pause to register overgeneralization"
+        },
+        {
+          "t": 4,
+          "action": "label unfolds into three independent tracks"
+        },
+        {
+          "t": 7.2,
+          "action": "connectors draw and settle"
+        }
+      ],
+      "on_screen_text": [
+        "یک برچسب، غذاهای متفاوت"
+      ],
+      "transition": "cut"
+    },
+    {
+      "id": "s09",
+      "start_s": 78,
+      "duration_s": 12,
+      "claim_ids": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "focal": "three-track balanced synthesis",
+      "elements": [
+        "formulation_track",
+        "eating_behavior_track",
+        "processing_track",
+        "summary_line_1",
+        "summary_line_2",
+        "final_question"
+      ],
+      "events": [
+        {
+          "t": 0,
+          "action": "three tracks align while remaining visually independent"
+        },
+        {
+          "t": 2,
+          "action": "first summary phrase reveals"
+        },
+        {
+          "t": 5,
+          "action": "second qualifying phrase reveals"
+        },
+        {
+          "t": 8.5,
+          "action": "question mark draws on; hold through final narration"
+        }
+      ],
+      "on_screen_text": [
+        "شواهد نگران‌کننده‌اند؛ پاسخ هنوز کامل نیست"
+      ],
+      "transition": "end_hold"
+    }
+  ],
+  "qa_requirements": [
+    "shot coverage 0–90 seconds without gaps",
+    "no overlapping scene IDs",
+    "all factual overlays carry claim IDs",
+    "no unsourced numeric chart axes",
+    "RTL/font verification",
+    "mobile safe-area and clipping review",
+    "deterministic arbitrary seek and A-B-A frame equality",
+    "inspect contact sheet and actual motion",
+    "audio stream required before release"
+  ]
+}
