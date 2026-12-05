@@ -6,6 +6,7 @@ on:
     paths:
       - "tests/openbone-adapter/**"
       - "tests/farachi-browser-probe.test.mjs"
+      - "tests/farachi-qa.test.mjs"
       - "farachi_core/**"
       - "tests/test_*.py"
       - "skills/registry.json"
@@ -13,6 +14,7 @@ on:
       - "tests/animation-director-60s/**"
       - "tests/animation-director-minute/**"
       - "render.js"
+      - "tests/farachi-qa.test.mjs"
       - ".github/workflows/test-openbone-adapter.yml"
   pull_request:
     branches: [main]
