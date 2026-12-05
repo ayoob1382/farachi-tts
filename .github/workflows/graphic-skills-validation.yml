@@ -1,0 +1,59 @@
+name: FARACHI Graphic Skills Validation
+on:
+  push:
+    branches: [feat/farachi-motion-skills]
+    paths:
+      - "tests/graphic-skills-validation/**"
+      - ".github/workflows/graphic-skills-validation.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-and-validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install renderer dependencies
+        run: |
+          pip install numpy
+          npm install
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-vazirmatn || true
+      - name: Generate fake narration and timings
+        run: |
+          mkdir -p build
+          python build_audio.py tests/graphic-skills-validation/script.json --out build --fake
+          cat build/timings.json
+      - name: Static scene and asset audit
+        run: |
+          node scripts/farachi-qa.mjs --scene tests/graphic-skills-validation/scene.html --root tests/graphic-skills-validation
+      - name: Browser skill contract and deterministic motion tests
+        run: |
+          node --test tests/graphic-skills-validation/graphic-skills.test.mjs
+      - name: Render 9:16 motion graphics
+        run: |
+          DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
+          node render.js tests/graphic-skills-validation/scene.html build/silent.mp4 --dir build --workers 2 --fps 30 --duration "$DURATION" --width 1080 --height 1920
+      - name: Mix synthetic voice and music
+        run: |
+          python make_music.py build/music.wav
+          python mix.py build/timings.json build/voice.wav build/music.wav build/silent.mp4 build/final.mp4
+      - name: Final media QA and contact sheet
+        run: |
+          DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
+          node scripts/farachi-qa.mjs --scene tests/graphic-skills-validation/scene.html --root tests/graphic-skills-validation --output build/final.mp4 --duration "$DURATION" --fps 30 --width 1080 --height 1920 --require-audio --contact-sheet build/contact-sheet.jpg --samples 12 --cols 4 --visual-scan --max-freeze-ratio 0.45 > build/qa.json
+          cat build/qa.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: farachi-graphic-skills-validation
+          path: build/**
+          retention-days: 7
