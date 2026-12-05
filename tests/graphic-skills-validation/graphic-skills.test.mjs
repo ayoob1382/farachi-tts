@@ -34,16 +34,18 @@ test('four graphic skills: semantic stages, deterministic seek, and visible moti
   const g=id=>document.getElementById(id);
   const a=id=>g(id).getAttribute('opacity');
   return {director:a('director'),flat:a('flat'),lineart:a('lineart'),motion:a('motion'),
-   routeA:g('routeA').getAttribute('stroke-dashoffset'),barA:g('barA').getAttribute('height'),
+   routeA:g('routeA').getAttribute('stroke-dashoffset'),nodeA:g('nodeA').getAttribute('opacity'),barA:g('barA').getAttribute('height'),
    result:a('result'),caption:g('caption').textContent};
  },t);
  const q=duration/4;
- const p0=await inspect(q*.5),p1=await inspect(q*1.5),p2=await inspect(q*2.5),p3=await inspect(q*3.99);
+ const p0=await inspect(q*.5),p1=await inspect(q*1.5),p2=await inspect(q*2.5),p2end=await inspect(q*2.99),p3=await inspect(q*3.99);
  assert.ok(Number(p0.director)>.9,'Art Director scene should be active in beat 1');
  assert.ok(Number(p1.flat)>.9,'Flat visual language scene should be active in beat 2');
  assert.ok(Number(p2.lineart)>.9,'Line Art scene should be active in beat 3');
  assert.ok(Number(p3.motion)>.9,'Graphic Motion scene should be active in beat 4');
  assert.ok(Number(p2.routeA)<1200,'Line art route must progressively draw');
+ assert.ok(Number(p2.nodeA)<.1,'Line art endpoint should not appear before its path is nearly complete');
+ assert.ok(Number(p2end.nodeA)>.9,'Line art endpoint should appear after its path is drawn');
  assert.ok(Number(p3.barA)>100,'Graphic motion bars must visibly grow');
  assert.ok(Number(p3.result)>.8,'Final graphic resolution must appear');
  const a=await shot(q*2.5),b=await shot(q*3.5),back=await shot(q*2.5),finalFrame=await shot(q*3.99);
