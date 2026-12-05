@@ -75,6 +75,12 @@ def wait_for_gemini_slot():
 
 def find_audio(node):
     """آخرین بلوک صوتی (base64) رو هرجای پاسخ باشه پیدا می‌کنه. مثل gemini_tts_test.py"""
+    # Interactions API exposes output_audio.data; some response variants
+    # expose typed audio blocks. Support both response envelopes.
+    if isinstance(node, dict):
+        direct = node.get("output_audio") or node.get("outputAudio")
+        if isinstance(direct, dict) and isinstance(direct.get("data"), str):
+            return direct["data"]
     found = []
     def walk(n):
         if isinstance(n, dict):
@@ -260,8 +266,10 @@ def main():
         xs.append(x)
         cache_files.append(cf)
 
-    if not args.fake:
+    if not args.fake and os.environ.get("FARACHI_SKIP_VOICE_OUTLIER_REGEN") != "1":
         fix_voice_outliers(xs, segs, plan, model, cache_files)
+    elif not args.fake:
+        print("زیر و بمی گزارش می‌شود اما برای حفظ سهمیه، جمله‌ها خودکار دوباره تولید نمی‌شوند.")
 
     chunks, timings, cur = [], [], LEAD
     chunks.append(np.zeros(int(LEAD * SR), dtype=np.int16))
