@@ -32,6 +32,11 @@ jobs:
           mkdir -p build
           python build_audio.py tests/graphic-skills-validation/script.json --out build --fake
           cat build/timings.json
+      - name: Verify art direction and motion plan deliverables
+        run: |
+          test -s tests/graphic-skills-validation/art-direction.md
+          test -s tests/graphic-skills-validation/motion-plan.json
+          python -m json.tool tests/graphic-skills-validation/motion-plan.json >/dev/null
       - name: Static scene and asset audit
         run: |
           node scripts/farachi-qa.mjs --scene tests/graphic-skills-validation/scene.html --root tests/graphic-skills-validation
