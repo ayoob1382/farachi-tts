@@ -12,7 +12,7 @@ svg{display:block;width:1080px;height:1920px}
 <body><main id="stage"><div id="eyebrow">FARACHI · GRAPHIC SKILLS VALIDATION</div>
 <svg viewBox="0 0 1080 1920" role="img" aria-label="چهار آزمون کارگردانی بصری، زبان تخت، خط‌نگاری و حرکت گرافیکی">
 <defs>
- <clipPath id="chartClip"><rect x="150" y="1060" width="780" height="420" rx="20"/></clipPath>
+ <clipPath id="chartClip"><rect x="220" y="470" width="650" height="550" rx="20"/></clipPath>
 </defs>
 <rect width="1080" height="1920" fill="#F4F1E9"/>
 <g id="director">
@@ -55,9 +55,9 @@ svg{display:block;width:1080px;height:1920px}
  <rect x="135" y="340" width="810" height="800" rx="40" fill="#FFFEFA" stroke="#172B35" stroke-width="8"/>
  <path d="M220 1010 V500 M220 1010 H870" stroke="#172B35" stroke-width="9" fill="none" stroke-linecap="round"/>
  <g id="bars" clip-path="url(#chartClip)">
-  <rect id="barA" x="300" y="900" width="0" height="110" rx="18" fill="#2A9D8F"/>
-  <rect id="barB" x="470" y="810" width="0" height="200" rx="18" fill="#E9B44C"/>
-  <rect id="barC" x="640" y="690" width="0" height="320" rx="18" fill="#E07A5F"/>
+  <rect id="barA" x="300" y="1010" width="110" height="0" rx="18" fill="#2A9D8F"/>
+  <rect id="barB" x="470" y="1010" width="110" height="0" rx="18" fill="#E9B44C"/>
+  <rect id="barC" x="640" y="1010" width="110" height="0" rx="18" fill="#E07A5F"/>
  </g>
  <path id="trendArrow" d="M260 870 L820 480 M730 480 H820 V570" stroke="#172B35" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="1000" stroke-dashoffset="1000"/>
  <g id="result" opacity="0">
@@ -96,7 +96,7 @@ window.setTime=function(t){
  set('nodeA','opacity',l);set('nodeB','opacity',l);
  set('guide','stroke-dasharray',`${560*l} 900`);
  set('motion','transform',`translate(0 ${18*(1-m)})`);
- set('barA','width',440*m);set('barB','width',440*m);set('barC','width',440*m);
+ const hA=110*m,hB=200*m,hC=320*m;set('barA','height',hA);set('barA','y',1010-hA);set('barB','height',hB);set('barB','y',1010-hB);set('barC','height',hC);set('barC','y',1010-hC);
  set('trendArrow','stroke-dashoffset',1000*(1-m));
  show('result',ease((t-(3*q+q*.72))/(q*.28)));
 };
