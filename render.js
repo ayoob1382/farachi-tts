@@ -1,12 +1,12 @@
 // رندر فریم‌به‌فریم موازی.
-// استفاده: node render.js scene.html out.mp4 [--fps 30] [--workers 4] [--duration S] [--debug]
+// استفاده: node render.js scene.html out.mp4 [--fps 30] [--workers 4] [--duration S] [--width 1920] [--height 1080] [--debug]
 // صحنه باید window.ready و window.setTime(t) داشته باشد و timings.json کنار خودش (یا با --dir) باشد.
 const { chromium } = require('playwright');
 const { spawn, spawnSync } = require('child_process');
 const path = require('path'), http = require('http'), fs = require('fs'), os = require('os');
 
 const argv = process.argv.slice(2);
-const VALUE_FLAGS = ['fps', 'workers', 'duration', 'dir'];
+const VALUE_FLAGS = ['fps', 'workers', 'duration', 'dir', 'width', 'height'];
 const pos = [];
 for (let i = 0; i < argv.length; i++) {
   if (argv[i].startsWith('--')) { if (VALUE_FLAGS.includes(argv[i].slice(2))) i++; } else pos.push(argv[i]);
@@ -16,8 +16,13 @@ const [sceneFile, outFile] = pos;
 const FPS = +opt('fps', 30);
 const WORKERS = Math.max(1, +opt('workers', Math.min(4, os.cpus().length)));
 const DEBUG = argv.includes('--debug');
+const WIDTH = +opt('width', 1920);
+const HEIGHT = +opt('height', 1080);
+if (!Number.isInteger(WIDTH) || WIDTH < 160 || WIDTH > 7680 || !Number.isInteger(HEIGHT) || HEIGHT < 160 || HEIGHT > 7680) {
+  console.error('width/height must be integers between 160 and 7680 pixels'); process.exit(1);
+}
 const ROOT = path.resolve(opt('dir', path.dirname(path.resolve(sceneFile))));  // پوشه‌ای که timings.json توش است
-const MIME = {'.html':'text/html; charset=utf-8','.json':'application/json','.js':'text/javascript','.woff2':'font/woff2','.ttf':'font/ttf','.svg':'image/svg+xml','.png':'image/png'};
+const MIME = {'.html':'text/html; charset=utf-8','.json':'application/json','.js':'text/javascript','.woff2':'font/woff2','.ttf':'font/ttf','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp'};
 
 function serve() {
   return new Promise(res => {
@@ -36,7 +41,7 @@ function serve() {
 
 async function renderRange(port, from, to, partFile, tick) {
   const browser = await chromium.launch({ args: ['--font-render-hinting=none', '--disable-gpu'] });
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1 });
   await page.goto(`http://127.0.0.1:${port}/${path.basename(sceneFile)}${DEBUG ? '?debug=1' : ''}`);
   await page.waitForFunction('window.ready===true', null, { timeout: 30000 });
   const ff = spawn('ffmpeg', ['-y','-loglevel','error','-f','image2pipe','-framerate',String(FPS),'-c:v','mjpeg','-i','-',
@@ -73,7 +78,7 @@ async function renderRange(port, from, to, partFile, tick) {
     parts.push(pf);
     jobs.push(renderRange(port, from, to, pf, tick));
   }
-  console.log(`${total} فریم، ${parts.length} پردازش موازی`);
+  console.log(`${total} فریم، ${parts.length} پردازش موازی، خروجی ${WIDTH}×${HEIGHT} (${(WIDTH/HEIGHT).toFixed(3)}:1)`);
   await Promise.all(jobs);
   srv.close();
   const list = path.join(tmp, 'list.txt');

@@ -1,0 +1,63 @@
+name: FARACHI Vertical Renderer Smoke Test
+on:
+  push:
+    branches: [feat/farachi-motion-skills]
+    paths:
+      - "render.js"
+      - "tests/vertical-render-smoke/**"
+      - ".github/workflows/farachi-vertical-render-smoke.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vertical-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install render dependencies
+        run: |
+          pip install numpy
+          npm install
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-vazirmatn || true
+      - name: Create fake voice and timings (no API key)
+        run: |
+          mkdir -p build
+          python build_audio.py tests/vertical-render-smoke/script.json --out build --fake
+      - name: Render vertical scene
+        run: |
+          DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
+          node render.js tests/vertical-render-smoke/scene.html build/silent.mp4 --dir build --fps 30 --workers 2 --duration "$DURATION" --width 1080 --height 1920
+      - name: Add synthetic music and mux audio
+        run: |
+          python make_music.py build/music.wav
+          python mix.py build/timings.json build/voice.wav build/music.wav build/silent.mp4 build/final.mp4
+      - name: Check dimensions, duration, audio, motion and contact sheet
+        run: |
+          DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
+          node scripts/farachi-qa.mjs --scene tests/vertical-render-smoke/scene.html --root tests/vertical-render-smoke --output build/final.mp4 --duration "$DURATION" --fps 30 --width 1080 --height 1920 --require-audio --contact-sheet build/contact-sheet.jpg --samples 9 --cols 3 --visual-scan --max-freeze-ratio 0.45 > build/qa.json
+          cat build/qa.json
+      - name: Browser seek determinism and motion smoke test
+        run: |
+          node - <<'JS'
+          const { chromium } = require('playwright');
+          const fs=require('fs'),http=require('http'),path=require('path');
+          const {PNG}=require('pngjs');
+          const root=path.resolve('build'),scene=path.resolve('tests/vertical-render-smoke/scene.html');
+          const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);const p=[path.join(root,u),path.join(path.dirname(scene),u)].find(f=>fs.existsSync(f)&&fs.statSync(f).isFile());if(!p){r.writeHead(404);return r.end();}r.writeHead(200,{'Content-Type':p.endsWith('.json')?'application/json':'text/html'});fs.createReadStream(p).pipe(r);});
+          srv.listen(0,'127.0.0.1',async()=>{let b;try{b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});await p.goto('http://127.0.0.1:'+srv.address().port+'/scene.html');await p.waitForFunction('window.ready===true');const shot=async t=>{await p.evaluate(async t=>{window.setTime(t);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));},t);return await p.screenshot({type:'png',animations:'disabled'});};const a=await shot(0.5),mid=await shot(2),later=await shot(4),back=await shot(2);if(a.length<10000||mid.length<10000||later.length<10000)throw Error('blank frame capture');const x=PNG.sync.read(mid),y=PNG.sync.read(back);let changed=0;for(let i=0;i<x.data.length;i+=4){if(Math.abs(x.data[i]-y.data[i])>2||Math.abs(x.data[i+1]-y.data[i+1])>2||Math.abs(x.data[i+2]-y.data[i+2])>2||x.data[i+3]!==y.data[i+3])changed++;}const ratio=changed/(x.width*x.height);if(ratio>0.001)throw Error('A-B-A pixel mismatch at t=2: '+(ratio*100).toFixed(3)+'%');const aa=PNG.sync.read(a),mm=PNG.sync.read(mid);let sceneDiff=0;for(let i=0;i<aa.data.length;i+=4){if(Math.abs(aa.data[i]-mm.data[i])>8||Math.abs(aa.data[i+1]-mm.data[i+1])>8||Math.abs(aa.data[i+2]-mm.data[i+2])>8)sceneDiff++;}if(sceneDiff<1000)throw Error('scene appears static between sampled times');console.log(JSON.stringify({viewport:'1080x1920',captureBytes:[a.length,mid.length,later.length],seekAtoBtoA:'PASS',pixelMismatchRatio:ratio,visibleChange:'PASS'}));}catch(e){console.error(e);process.exitCode=1;}finally{if(b)await b.close();srv.close();}});
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: farachi-vertical-render-smoke
+          path: build/**
+          retention-days: 7

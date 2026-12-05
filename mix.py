@@ -41,6 +41,6 @@ fc = (
  f"[v1][md]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-16:TP=-1.5:LRA=11[a]"
 )
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', voice, '-i', music, '-i', video,
-  '-filter_complex', fc, '-map', '2:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k',
+  '-filter_complex', fc, '-map', '2:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
   '-t', str(D), out], check=True)
 print('mixed ->', out)

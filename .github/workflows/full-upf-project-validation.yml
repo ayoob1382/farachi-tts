@@ -1,0 +1,62 @@
+name: FARACHI Full UPF Project Validation
+on:
+  push:
+    branches: [feat/farachi-motion-skills]
+    paths:
+      - "tests/full-upf-project/**"
+      - ".github/workflows/full-upf-project-validation.yml"
+      - "render.js"
+      - "build_audio.py"
+      - "mix.py"
+      - "make_music.py"
+      - "scripts/farachi-qa.mjs"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  full-project:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-vazirmatn
+          pip install numpy
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Generate synchronized test narration and timings
+        run: |
+          mkdir -p build
+          python build_audio.py tests/full-upf-project/script.json --out build --fake
+          python -c "import json; d=json.load(open('build/timings.json')); print('Duration:',d['duration'],'segments:',len(d['sentences'])); assert len(d['sentences'])==9 and d['duration']>35"
+      - name: Static scene and asset audit
+        run: node scripts/farachi-qa.mjs --scene tests/full-upf-project/scene.html --root tests/full-upf-project
+      - name: Full scene browser tests
+        run: node --test tests/full-upf-project/full-project.test.mjs
+      - name: Render vertical project
+        run: |
+          DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
+          node render.js tests/full-upf-project/scene.html build/silent.mp4 --dir build --workers 2 --fps 30 --duration "$DURATION" --width 1080 --height 1920
+      - name: Create temporary music and mix
+        run: |
+          python make_music.py build/music.wav
+          python mix.py build/timings.json build/voice.wav build/music.wav build/silent.mp4 build/final.mp4
+      - name: Final media QA and contact sheet
+        run: |
+          DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
+          node scripts/farachi-qa.mjs --scene tests/full-upf-project/scene.html --root tests/full-upf-project --output build/final.mp4 --duration "$DURATION" --fps 30 --width 1080 --height 1920 --require-audio --contact-sheet build/contact-sheet.jpg --samples 27 --cols 3 --visual-scan --max-freeze-ratio 0.45 > build/qa.json
+          cat build/qa.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: farachi-full-upf-project
+          path: build/**
+          retention-days: 7

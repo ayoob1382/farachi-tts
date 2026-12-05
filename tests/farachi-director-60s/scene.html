@@ -1,0 +1,90 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><style>
+*{box-sizing:border-box}html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#101827;font-family:"Vazirmatn","Vazir",sans-serif}svg{width:1920px;height:1080px}#cap{position:absolute;bottom:70px;left:180px;right:180px;text-align:center;font-size:48px;color:white;font-weight:800;line-height:1.45;text-shadow:0 3px 10px #000;opacity:0}
+</style><body><svg viewBox="0 0 1920 1080"><defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#24405c"/><stop offset="1" stop-color="#111827"/></linearGradient><linearGradient id="doorGrad" x2="0" y2="1"><stop stop-color="#edbd82"/><stop offset="1" stop-color="#9a6941"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#bg)"/><path d="M0 780Q960 680 1920 780V1080H0Z" fill="#19263b"/><g id="room"><rect x="220" y="150" width="1480" height="650" rx="24" fill="#2a4058" stroke="#6e8eaa" stroke-width="10"/><rect id="door" x="1370" y="220" width="240" height="510" fill="url(#doorGrad)" stroke="#f4d2a2" stroke-width="8"/><circle cx="1560" cy="490" r="14" fill="#ffe4aa"/></g><g id="person"><ellipse cx="960" cy="840" rx="130" ry="25" fill="#0005"/><circle id="head" cx="960" cy="480" r="90" fill="#efb37d"/><path d="M870 470Q875 365 960 380Q1050 390 1050 485Q1010 445 980 440Q920 465 870 470" fill="#252c39"/><rect id="torso" x="860" y="570" width="200" height="260" rx="70" fill="#4fc0aa"/><g id="legs"><path d="M900 790Q880 845 850 880L920 895Q955 855 960 815Z" fill="#33465b"/><path d="M1000 790Q1020 845 1045 880L1100 895Q1080 850 1045 815Z" fill="#33465b"/></g><path id="arm" d="M1030 620Q1150 660 1090 760" stroke="#efb37d" stroke-width="35" fill="none" stroke-linecap="round"/><g id="phone" transform="translate(1070 690) rotate(14)"><rect width="80" height="140" rx="16" fill="#111827" stroke="#cad5e3" stroke-width="6"/><rect x="8" y="12" width="64" height="110" rx="8" fill="#81aee3"/></g></g><g id="thoughts" opacity="0"><g fill="#eaf2fb" stroke="#8ba9ca" stroke-width="4"><rect x="220" y="260" width="300" height="135" rx="38"/><rect x="550" y="210" width="300" height="150" rx="38"/><rect x="1200" y="260" width="300" height="135" rx="38"/></g><g fill="#314660" font-size="38" text-anchor="middle" font-weight="bold"><text x="370" y="340">کارهای امروز</text><text x="700" y="300">چی می‌خواستم؟</text><text x="1350" y="340">پیام جدید</text></g></g><g id="notif" opacity="0"><rect x="930" y="190" width="360" height="180" rx="36" fill="#ffd26e"/><text x="1110" y="290" text-anchor="middle" font-size="42" fill="#684c21" font-weight="bold">اعلان گوشی!</text><circle cx="1250" cy="220" r="18" fill="#ff755f"/></g><g id="memory" opacity="0"><g id="cards"><rect x="600" y="260" width="300" height="220" rx="28" fill="#85d4be"/><rect x="1010" y="260" width="300" height="220" rx="28" fill="#f2bd74"/><rect x="1420" y="260" width="300" height="220" rx="28" fill="#8bb7e8"/><text x="750" y="390" text-anchor="middle" font-size="50" fill="#24534b">هدف</text><text x="1160" y="390" text-anchor="middle" font-size="50" fill="#664819">محیط</text><text x="1570" y="390" text-anchor="middle" font-size="50" fill="#1c466e">توجه</text></g><path id="arrows" d="M900 370H1000 M1310 370H1410" stroke="#fff" stroke-width="14" stroke-linecap="round"/><g id="restore" opacity="0"><circle cx="960" cy="680" r="100" fill="#8bd5bf"/><path d="M900 680l45 44 82-100" stroke="#1e5146" stroke-width="24" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g><g id="kitchen" opacity="0"><rect x="250" y="220" width="1420" height="580" rx="30" fill="#e5bc8a"/><rect x="320" y="370" width="1280" height="420" rx="18" fill="#a8734a"/><g id="glass"><path d="M0 0H150L125 240H25Z" fill="#b2e5f2" stroke="#4c7c9b" stroke-width="8"/><rect id="water" x="22" y="130" width="105" height="105" fill="#4ebad5"/></g><g id="phone2" transform="translate(1180 430) rotate(15)"><rect width="100" height="190" rx="20" fill="#131a27" stroke="#ccd5e3" stroke-width="6"/><rect x="12" y="15" width="76" height="150" rx="10" fill="#88b2e6"/></g></g><g id="final" opacity="0"><circle id="ring" cx="1380" cy="390" r="230" fill="none" stroke="#8ed9c1" stroke-width="12" stroke-dasharray="18 18"/><circle cx="1380" cy="390" r="120" fill="#8ed9c1"/><path d="M1320 390l50 50 80-105" stroke="#1c5045" stroke-width="30" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg><div id="cap"></div><script>
+const clamp=x=>Math.max(0,Math.min(1,x)), smooth=x=>{x=clamp(x);return x*x*(3-2*x)}, easeOut=x=>1-Math.pow(1-clamp(x),3), easeIn=x=>Math.pow(clamp(x),3), pulse=(t,c,w)=>Math.max(0,1-Math.abs(t-c)/w);
+let T;
+fetch('timings.json').then(r=>r.json()).then(j=>{T=j;window.ready=true});
+const el=id=>document.getElementById(id), set=(id,k,v)=>el(id).style[k]=v, attr=(id,k,v)=>el(id).setAttribute(k,v), transform=(id,v)=>el(id).setAttribute('transform',v);
+const mix=(a,b,p)=>a+(b-a)*p, tr=transform, st=set;
+window.setTime=(t)=>{
+ if(!T)return;
+ const S=T.sentences;let cap=null;S.forEach(s=>{if(t>=s.start&&t<s.end+.2)cap=s});
+ el('cap').textContent=cap?cap.text:'';set('cap','opacity',cap?smooth((t-cap.start)/.24):0);
+ // Act I — entering with a purpose, then losing the thread at the doorway
+ const walk=smooth(t/5.5), pause=smooth((t-5.3)/1.1), leave=smooth((t-10.2)/3.2);
+ transform('person',`translate(${mix(370,0,walk)-260*leave} ${-30*Math.sin(t*2.7)*clamp(t/5)+18*pulse(t,6.6,1.3)}) rotate(${-2+3*Math.sin(t*2.4)*clamp(t/2)} 960 480)`);
+ transform('head',`rotate(${-9*pulse(t,6.5,1.3)+10*pulse(t,9.3,.9)} 960 480)`);
+ transform('arm',`rotate(${18*Math.sin(t*3)*clamp(t/3)+38*pulse(t,6.8,.9)} 1030 620)`);
+ transform('phone',`translate(${1070+70*smooth((t-6)/2)} ${690+35*smooth((t-6)/2)}) rotate(${14+22*pulse(t,7.2,1.1)} 40 70)`);
+ // Legs: alternating gait while walking; settle on stopping
+ transform('legs',`translate(0 ${Math.sin(t*5.6)*20*(1-walk+walk*(1-smooth((t-3.8)/1.4)))} )`);
+ transform('door',`rotate(${-32*smooth(t/2.5)+10*smooth((t-8.5)/2)} 1370 475)`);
+ set('room','opacity',1-smooth((t-13)/2.5));
+ // Act II — thoughts appear, collide with doorway, and scatter as context changes
+ const thoughtIn=smooth((t-8)/1.5), thoughtOut=smooth((t-16.5)/2.2);
+ set('thoughts','opacity',thoughtIn*(1-thoughtOut));
+ transform('thoughts',`translate(${-80*smooth((t-13)/2)} ${-30*Math.sin(t*1.6)*thoughtIn-60*thoughtOut}) scale(${1+.05*pulse(t,11,2)})`);
+ // individual thought cards slide apart then slip beyond the threshold
+ transform('notif',`translate(${90*smooth((t-17)/1.3)-35*smooth((t-25)/2)} ${-40*pulse(t,20.5,2)})`);
+ set('notif','opacity',smooth((t-17)/.7)*(1-smooth((t-28)/1.4)));
+ set('notif','transform',`translate(0 ${-65*smooth((t-18)/1.3)}px) scale(${.92+.08*smooth((t-17)/1.2)})`);
+ // Act III — interruption grabs attention; phone vibration and notification slide in
+ const ring=pulse(t,21.5,1.8);
+ transform('phone',`translate(${1070+120*smooth((t-18)/1.2)-55*smooth((t-26)/1.5)} ${690+35*smooth((t-18)/1.2)}) rotate(${14+5*Math.sin(t*20)*ring} 40 70)`);
+ // Act IV — kitchen switch, the water goal is left behind
+ const kitchenIn=smooth((t-28.5)/1.6), kitchenOut=smooth((t-40.5)/1.5);
+ set('kitchen','opacity',kitchenIn*(1-kitchenOut));
+ transform('kitchen',`translate(${-25*smooth((t-30)/1.2)+25*smooth((t-39)/1.2)} 0)`);
+ transform('glass',`translate(520 560) translate(0 ${-90*smooth((t-31)/1.8)+25*pulse(t,37,2)} ) rotate(${-8*pulse(t,34,2)} 75 120)`);
+ attr('water','height',Math.max(2,100+45*Math.sin(t*5)*kitchenIn*(1-kitchenOut)));
+ transform('phone2',`translate(${1180+40*pulse(t,34,2)} ${430-35*smooth((t-33)/1.2)}) rotate(${15+20*pulse(t,34,1.4)} 50 95)`);
+ // Act V — retrace the route, a cue helps recall, then context restores the thought
+ const memoryIn=smooth((t-39.5)/1.3), memoryOut=smooth((t-50.5)/1.4), back=smooth((t-44)/2);
+ set('memory','opacity',memoryIn*(1-memoryOut));
+ transform('cards',`translate(${-120*(1-back)+40*pulse(t,47,2)} ${370-95*smooth((t-42)/2)+35*smooth((t-47)/2)}) scale(${.9+.1*back}) translate(-960 -370)`);
+ set('restore','opacity',smooth((t-45)/1.1)*(1-smooth((t-50)/1.2)));
+ transform('restore',`translate(960 680) scale(${.6+.4*smooth((t-45)/1.3)}) translate(-960 -680)`);
+ // Act VI — final reassurance: the character relaxes, check mark draws the conclusion
+ const finalIn=smooth((t-50.5)/1.3);
+ set('final','opacity',finalIn);
+ transform('ring',`rotate(${-120+240*smooth((t-51)/8)} 1380 390)`);
+ transform('final',`translate(1380 390) scale(${.72+.28*finalIn+.025*Math.sin(t*2)*finalIn}) translate(-1380 -390)`);
+ transform('person',`translate(${-260*leave+20*Math.sin(t*1.8)*finalIn} ${-15*pulse(t,54,2)}) rotate(${-2+3*Math.sin(t*2.4)*clamp(t/2)} 960 480)`);
+ transform('arm',`rotate(${-24*finalIn+8*Math.sin(t*2)*finalIn} 1030 620)`);
+};
+
+// Director pass 2: add purposeful secondary acting, reveal motion, and handoffs.
+const baseDirectorSetTime=window.setTime;
+const mix2=(a,b,x)=>a+(b-a)*x;
+window.setTime=t=>{
+ baseDirectorSetTime(t);
+ const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+ const wave=(period,phase=0)=>Math.sin((t+phase)*Math.PI*2/period);
+ // Human performance: breathing, head attention, arm gestures (not an idle loop filler).
+ const breathe=wave(4.8), focus=ease((t-4)/2)* (1-ease((t-17)/2));
+ tr('head',`translate(0 ${-5*breathe-10*focus}) rotate(${-4*focus+2*wave(6,1)} 960 480)`);
+ tr('torso',`rotate(${1.4*breathe+3*focus} 960 700)`);
+ tr('arm',`rotate(${-14*focus+5*wave(5,2)} 1030 620)`);
+ // Phone: notification arrival is a distinct, short event; the phone settles afterward.
+ const alert=ease((t-17)/.25)*(1-ease((t-20)/.7));
+ tr('phone',`translate(${1070+120*ease((t-17)/1.2)+10*alert*wave(.32)} ${610+70*ease((t-17)/1.2)+8*alert*wave(.32)}) rotate(${14+45*ease((t-17)/1.2)+8*alert*wave(.32)} 40 70)`);
+ tr('thoughts',`translate(${12*wave(7)} ${-35*ease((t-8)/3)+12*wave(5,1)})`);
+ // Thought bubbles separate subtly as the doorway metaphor is introduced.
+ const thought=ease((t-10)/.8)*(1-ease((t-19)/.8));
+ st('thoughts','opacity',thought);
+ // Notification pop: scale/settle, then disappear as the person loses the original goal.
+ st('notif','transform',`translate(0 ${-60*ease((t-17)/.7)}px) scale(${.75+.25*ease((t-17)/.45)} )`);
+ // Memory cards spread apart and become a visual chain; arrows draw in, checkmark resolves.
+ const cardEase=ease((t-28)/1.2)*(1-ease((t-42)/1));
+ tr('cards',`translate(960 ${370-80*cardEase+8*wave(6)}) scale(${.9+.1*cardEase}) translate(-960 -370)`);
+ st('arrows','stroke-dasharray','26 20');st('arrows','stroke-dashoffset',String(mix2(170,0,ease((t-31)/2))));
+ tr('restore',`translate(960 680) scale(${.7+.3*ease((t-37)/1.3)}) translate(-960 -680)`);
+ // Kitchen action: handoff to glass; water level is eased instead of abruptly stepping.
+ tr('glass',`translate(520 560) translate(0 ${-100*ease((t-41)/1.2)+7*wave(4)}) rotate(${-3*ease((t-44)/1.2)+2*wave(5)} 75 110)`);
+ attr('water','height',String(100+90*ease((t-44)/2)+6*wave(3)*ease((t-44)/2)));
+ // Final visual resolution: ring/checkmark settle with a small, finite emphasis.
+ const end=ease((t-51)/1.2);
+ tr('ring',`rotate(${180*end+12*wave(6)*end} 1380 390)`);
+ tr('final',`translate(1380 390) scale(${.8+.2*end+0.015*wave(2.4)*end}) translate(-1380 -390)`);
+};
+</script></body></html>

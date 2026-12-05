@@ -1,0 +1,118 @@
+name: test-openbone-adapter
+
+on:
+  push:
+    branches: [feat/farachi-motion-skills]
+    paths:
+      - "tests/openbone-adapter/**"
+      - "tests/farachi-browser-probe.test.mjs"
+      - "tests/farachi-qa.test.mjs"
+      - "farachi_core/**"
+      - "tests/test_*.py"
+      - "skills/registry.json"
+      - "skills/**/manifest.json"
+      - "tests/animation-director-60s/**"
+      - "tests/animation-director-minute/**"
+      - "render.js"
+      - "tests/farachi-qa.test.mjs"
+      - ".github/workflows/test-openbone-adapter.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "tests/openbone-adapter/**"
+      - "render.js"
+      - ".github/workflows/test-openbone-adapter.yml"
+
+concurrency:
+  group: openbone-adapter-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install renderer and pinned upstream packages
+        run: |
+          npm install --no-package-lock --no-save playwright@1.50.0 @openbone/core@0.4.13 @openbone/runtime@0.4.13 @openbone/render-canvas@0.4.13 esbuild@0.25.0 pngjs@7.0.0
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Download pinned upstream sample and original art
+        run: |
+          BASE="https://raw.githubusercontent.com/UXCentury/open-bone/5e3424da6e721c21644acf56d7261d778d57b41b/examples"
+          mkdir -p tests/openbone-adapter/assets/eleven
+          curl -fsSL "$BASE/walker.obone" -o tests/openbone-adapter/walker.obone
+          for asset in walker-torso.png walker-head.png walker-arm-upper.png walker-forearm.png walker-thigh.png walker-shin.png walker-shoe.png walker-scarf.png walker-bg-far.jpg walker-bg-mid.png walker-bg-ground.png; do
+            curl -fsSL "$BASE/assets/eleven/$asset" -o "tests/openbone-adapter/assets/eleven/$asset"
+          done
+          curl -fsSL "$BASE/assets/eleven/LICENSE.md" -o tests/openbone-adapter/assets/eleven/LICENSE.md
+
+      - name: Bundle original OpenBone runtime and Canvas renderer
+        run: |
+          npx esbuild tests/openbone-adapter/browser-entry.js --bundle --format=iife --global-name=OpenBoneBridge --platform=browser --outfile=tests/openbone-adapter/openbone.bundle.js
+
+      - name: Run existing FARACHI unit and static QA
+        run: npm run test:all
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run FARACHI core Python unit tests
+        run: python -m unittest discover -s tests -p 'test_*.py'
+
+      - name: Probe upstream adapter in Chromium
+        run: node tests/openbone-adapter/probe.mjs
+
+      - name: Run OpenBone cycle, motion, and transition quality probes
+        run: |
+          mkdir -p build
+          node tests/openbone-adapter/quality-probe.mjs > build/openbone-adapter-quality-probe.json
+
+      - name: Render through the real FARACHI frame renderer
+        run: |
+          node render.js tests/openbone-adapter/scene.html build/openbone-adapter.mp4 --dir tests/openbone-adapter --workers 2 --duration 4
+
+      - name: Compare single-worker and parallel-worker rendered pixels
+        run: |
+          node render.js tests/openbone-adapter/scene.html build/openbone-adapter-single-worker.mp4 --dir tests/openbone-adapter --workers 1 --duration 4
+          ffmpeg -hide_banner -loglevel error -i build/openbone-adapter.mp4 -f framemd5 build/parallel.framemd5
+          ffmpeg -hide_banner -loglevel error -i build/openbone-adapter-single-worker.mp4 -f framemd5 build/single.framemd5
+          grep -v '^#' build/parallel.framemd5 > build/parallel.frames
+          grep -v '^#' build/single.framemd5 > build/single.frames
+          test "$(wc -l < build/parallel.frames)" -eq "$(wc -l < build/single.frames)"
+          ffmpeg -hide_banner -loglevel info -i build/openbone-adapter.mp4 -i build/openbone-adapter-single-worker.mp4 -lavfi psnr=stats_file=build/worker-parity-psnr.log -f null - 2> build/worker-parity-summary.log
+          node -e 'const fs=require("fs");const lines=fs.readFileSync("build/worker-parity-psnr.log","utf8").trim().split(/\r?\n/);const mse=lines.map(line=>{const m=line.match(/mse_avg:\s*(\S+)/);if(!m)throw Error("per-frame MSE missing");return Number(m[1])});const count=fs.readFileSync("build/parallel.frames","utf8").trim().split(/\r?\n/).length;const mean=mse.reduce((a,b)=>a+b,0)/mse.length;const avg=mean===0?Infinity:10*Math.log10(255*255/mean);const min=Math.min(...mse.map(v=>v===0?Infinity:10*Math.log10(255*255/v)));console.log("worker-parity frames="+mse.length+" average PSNR="+avg+" min="+min);if(!(mse.length===count&&avg>=40&&min>=35)){console.error("worker renders differ beyond tolerance");process.exit(1)}'
+          cat build/worker-parity-summary.log
+
+      - name: Inspect rendered video and create contact sheet
+        run: |
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of json build/openbone-adapter.mp4 > build/openbone-adapter-probe.json
+          ffmpeg -hide_banner -loglevel error -y -i build/openbone-adapter.mp4 -vf "fps=1,scale=640:-1,tile=4x1" -frames:v 1 build/openbone-adapter-contact-sheet.jpg
+          node scripts/farachi-qa.mjs --scene tests/openbone-adapter/scene.html --root tests/openbone-adapter --output build/openbone-adapter.mp4 --contact-sheet build/openbone-adapter-qa-sheet.jpg --visual-scan > build/openbone-adapter-qa.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: farachi-openbone-adapter-test
+          path: |
+            build/openbone-adapter.mp4
+            build/openbone-adapter-single-worker.mp4
+            build/worker-parity-summary.log
+            build/worker-parity-psnr.log
+            build/openbone-adapter-probe.json
+            build/openbone-adapter-quality-probe.json
+            build/openbone-adapter-contact-sheet.jpg
+            build/openbone-adapter-qa-sheet.jpg
+            build/openbone-adapter-qa.json
+          retention-days: 14

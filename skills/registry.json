@@ -1,0 +1,55 @@
+{
+  "name": "FARACHI Minimal Flat + Line Art Skills",
+  "version": "2.0.0",
+  "status": "active",
+  "description": "Focused motion-graphics skill set combining minimalist flat graphics and line art.",
+  "visual_style": {
+    "primary": "minimalist-flat",
+    "secondary": "line-art",
+    "principle": "flat shapes establish hierarchy; line art explains structure, paths, and relationships"
+  },
+  "skills": [
+    {
+      "id": "research-backed-story-script",
+      "name": "FARACHI Research-Backed Story Script",
+      "path": "skills/research-backed-story-script/SKILL.md",
+      "manifest": "skills/research-backed-story-script/manifest.json",
+      "status": "active"
+    },
+    {
+      "id": "farachi-art-director",
+      "name": "FARACHI Art Director",
+      "path": "skills/farachi-art-director/SKILL.md",
+      "manifest": "skills/farachi-art-director/manifest.json",
+      "status": "active"
+    },
+    {
+      "id": "flat-visual-language",
+      "name": "Minimal Flat Visual Language",
+      "path": "skills/flat-visual-language/SKILL.md",
+      "manifest": "skills/flat-visual-language/manifest.json",
+      "status": "active"
+    },
+    {
+      "id": "line-art-graphics",
+      "name": "Line Art Graphics",
+      "path": "skills/line-art-graphics/SKILL.md",
+      "manifest": "skills/line-art-graphics/manifest.json",
+      "status": "active"
+    },
+    {
+      "id": "graphic-motion",
+      "name": "Flat & Line-Art Motion",
+      "path": "skills/graphic-motion/SKILL.md",
+      "manifest": "skills/graphic-motion/manifest.json",
+      "status": "active"
+    },
+    {
+      "id": "video-rendering",
+      "name": "FARACHI Video Rendering",
+      "path": "skills/video-rendering/SKILL.md",
+      "manifest": "skills/video-rendering/manifest.json",
+      "status": "active"
+    }
+  ]
+}

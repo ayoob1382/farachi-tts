@@ -1,0 +1,182 @@
+name: FARACHI — Doorway Effect natural-voice render
+on:
+  push:
+    branches: [feat/farachi-motion-skills]
+    paths:
+      - "scripts/doorway-effect.json"
+      - "doorway-effect.html"
+      - "projects/doorway-effect/prepare.py"
+      - "projects/doorway-effect/restore_narration.py"
+      - "build_audio.py"
+      - "mix.py"
+      - "make_music.py"
+      - "package.json"
+      - "scripts/farachi-qa.mjs"
+      - "scripts/doorway-visual-qa.mjs"
+      - "farachi_core/**"
+      - ".github/workflows/doorway-effect-video.yml"
+  workflow_dispatch:
+    inputs:
+      fake_voice:
+        description: "Use synthetic test voice (not for quality evaluation)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: farachi-doorway-effect
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/farachi-motion-skills
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Install dependencies
+        run: |
+          pip install numpy
+          npm install
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-vazirmatn
+      - name: Validate scene JavaScript and contracts
+        run: |
+          python -m py_compile build_audio.py projects/doorway-effect/prepare.py farachi_core/skill_manager.py
+          python - <<'PY'
+          from html.parser import HTMLParser
+
+          class ScriptExtractor(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.in_script = False
+                  self.parts = []
+                  self.current = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      self.in_script = True
+                      self.current = []
+
+              def handle_data(self, data):
+                  if self.in_script:
+                      self.current.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.in_script:
+                      self.parts.append("".join(self.current))
+                      self.in_script = False
+
+          parser = ScriptExtractor()
+          with open("doorway-effect.html", encoding="utf-8") as f:
+              parser.feed(f.read())
+          scripts = [part for part in parser.parts if part.strip()]
+          assert scripts, "No inline JavaScript block found"
+          with open("build-doorway-scene.js", "w", encoding="utf-8") as f:
+              f.write(scripts[-1])
+          PY
+          node --check build-doorway-scene.js
+          rm build-doorway-scene.js
+          python - <<'PY'
+          import re
+          s=open("doorway-effect.html",encoding="utf-8").read()
+          assert "window.setTime=t=>" in s
+          assert "window.ready=true" in s
+          assert len(re.findall(r'<g id="scene[0-7]"',s)) == 8
+          print("8 animated scenes and deterministic renderer contract found")
+          PY
+      - name: Restore reusable narration cache
+        id: narration_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: build/narration-cache
+          key: farachi-doorway-narration-${{ hashFiles('scripts/doorway-effect.json', 'build_audio.py') }}
+      - name: Seed cache from last successful natural-voice render
+        if: steps.narration_cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: farachi-doorway-effect-video
+          path: build/previous
+          run-id: 47024209109
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build natural Persian narration
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FAKE_VOICE: ${{ inputs.fake_voice }}
+        run: |
+          mkdir -p build
+          if [ "$FAKE_VOICE" = "true" ]; then
+            python build_audio.py scripts/doorway-effect.json --out build --fake
+          elif python projects/doorway-effect/restore_narration.py scripts/doorway-effect.json build/narration-cache build; then
+            echo "Narration restored from Actions cache; no TTS request used."
+          elif python projects/doorway-effect/restore_narration.py scripts/doorway-effect.json build/previous build; then
+            echo "Narration restored from the previous successful render; no TTS request used."
+          else
+            test -n "$GEMINI_API_KEY" || (echo "GEMINI_API_KEY secret is missing; add it in repository Actions secrets." && exit 1)
+            python build_audio.py scripts/doorway-effect.json --out build
+          fi
+          if [ "$FAKE_VOICE" != "true" ]; then
+            mkdir -p build/narration-cache
+            cp build/voice.wav build/timings.json build/narration-cache/
+          fi
+      - name: Save reusable narration cache
+        if: success() && (github.event_name != 'workflow_dispatch' || inputs.fake_voice != true)
+        uses: actions/cache/save@v4
+        with:
+          path: build/narration-cache
+          key: farachi-doorway-narration-${{ hashFiles('scripts/doorway-effect.json', 'build_audio.py') }}
+      - name: Build project contract
+        run: |
+          python - <<'PY'
+          import json
+          duration=json.load(open('build/timings.json',encoding='utf-8'))['duration']
+          assert 85 <= duration <= 95, f'Expected a 90-second video (85–95s), got {duration:.2f}s'
+          print(f'Narration duration accepted: {duration:.2f}s')
+          PY
+          python projects/doorway-effect/prepare.py build/timings.json build/doorway-project.json
+          python -m farachi_core.skill_manager validate-project build/doorway-project.json
+          python -m farachi_core.skill_manager plan build/doorway-project.json --out build/execution-plan.json
+      - name: Render animated scenes
+        run: node render.js doorway-effect.html build/silent.mp4 --dir build --workers 4
+      - name: Verify meaningful motion in every scene
+        run: node scripts/doorway-visual-qa.mjs doorway-effect.html build/timings.json > build/doorway-motion-qa.json
+      - name: Mix narration with test music
+        run: |
+          python make_music.py build/music.wav
+          python mix.py build/timings.json build/voice.wav build/music.wav build/silent.mp4 build/final.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name,width,height,avg_frame_rate,duration,sample_rate,channels -of json build/final.mp4 > build/final-probe.json
+      - name: Run scene and video QA
+        run: |
+          DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
+          node scripts/farachi-qa.mjs --scene doorway-effect.html --root . --output build/final.mp4 --duration "$DURATION" --fps 30 --width 1920 --height 1080 --require-audio --contact-sheet build/doorway-contact-sheet.jpg --samples 16 --cols 4 --visual-scan --max-freeze-ratio 0.10 > build/video-qa.json
+          python - <<'PY'
+          import json
+          q=json.load(open("build/video-qa.json",encoding="utf-8"))
+          assert q["passed"], json.dumps(q,ensure_ascii=False)
+          print(json.dumps(q,ensure_ascii=False,indent=2))
+          PY
+      - name: Upload final video and QA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: farachi-doorway-effect-video
+          path: |
+            build/final.mp4
+            build/silent.mp4
+            build/voice.wav
+            build/timings.json
+            build/doorway-project.json
+            build/execution-plan.json
+            build/final-probe.json
+            build/video-qa.json
+            build/doorway-motion-qa.json
+            build/doorway-contact-sheet.jpg
+          if-no-files-found: warn
+          retention-days: 7

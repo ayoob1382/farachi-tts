@@ -1,0 +1,41 @@
+{
+  "duration": 60,
+  "beats": [
+    {
+      "start": 0,
+      "end": 8,
+      "id": "goal_reveal",
+      "visual": "The character notices a glass of water; a glowing memory orb appears."
+    },
+    {
+      "start": 8,
+      "end": 17,
+      "id": "threshold_crossing",
+      "visual": "The doorway opens; the character crosses and the memory orb trails behind."
+    },
+    {
+      "start": 17,
+      "end": 28,
+      "id": "confusion",
+      "visual": "The character stops, looks around, tilts head and raises hands."
+    },
+    {
+      "start": 28,
+      "end": 40,
+      "id": "distraction",
+      "visual": "A phone notification attracts attention; the glowing memory breaks into fragments."
+    },
+    {
+      "start": 40,
+      "end": 50,
+      "id": "retracing",
+      "visual": "The character retraces steps; footprints and light streaks pull the memory back together."
+    },
+    {
+      "start": 50,
+      "end": 60,
+      "id": "recall",
+      "visual": "The glass becomes recognizable again; the character remembers and celebrates."
+    }
+  ]
+}

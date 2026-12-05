@@ -1,20 +1,40 @@
 name: test-motion
 
 on:
+  push:
+    branches: [feat/farachi-motion-skills]
+    paths:
+      - ".github/workflows/test-motion.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: farachi-motion-engine-validation
+  cancel-in-progress: true
+
 jobs:
   render-motion-test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - name: Checkout test branch
         uses: actions/checkout@v4
         with:
           ref: test/motion-engine-validation
+
+      - name: Verify the test scene uses absolute timeline time
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const scene = fs.readFileSync('motion_test.html', 'utf8');
+          if (!/window\.setTime\s*=/.test(scene)) throw new Error('Missing deterministic window.setTime(t) contract');
+          const forbidden = /Date\.now|new\s+Date|performance\.now|Math\.random|requestAnimationFrame|setTimeout|setInterval/;
+          const matches = scene.match(forbidden);
+          if (matches) throw new Error('Wall-clock/random animation dependency found: ' + matches[0]);
+          console.log('Absolute-time animation contract passed');
+          NODE
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -26,16 +46,27 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install dependencies
+      - name: Install Python and Node packages with timeouts
         run: |
-          python -m pip install --upgrade pip numpy
-          npm install
-          npx playwright install --with-deps chromium
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-vazirmatn || sudo apt-get install -y ffmpeg
-          ffmpeg -version | head -1
+          timeout 5m python -m pip install --upgrade pip numpy
+          timeout 5m npm install
           node --version
           python --version
+
+      - name: Install Chromium and system dependencies
+        run: timeout 15m npx playwright install --with-deps chromium
+
+      - name: Ensure FFmpeg and Persian font are available
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            timeout 3m sudo apt-get update
+            timeout 3m sudo apt-get install -y ffmpeg
+          fi
+          if ! fc-list 2>/dev/null | grep -qi "Vazirmatn"; then
+            timeout 3m sudo apt-get update
+            timeout 3m sudo apt-get install -y fonts-vazirmatn || echo "Vazirmatn unavailable; fallback font will be used"
+          fi
+          ffmpeg -version | head -1
 
       - name: Build test audio and timings (fake voice, no API key)
         run: |
@@ -50,18 +81,54 @@ jobs:
           assert d["duration"] >= 450, f"Test audio is too short: {d['duration']}s"
           PY
 
-      - name: Render animated scene at 15 FPS
+      - name: Render animated scene at 15 FPS and assert duration
         run: |
           node render.js motion_test.html build/silent.mp4 --dir build --workers 4 --fps 15
           test -s build/silent.mp4
-          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of default=nw=1 build/silent.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,avg_frame_rate,codec_type,duration -of json build/silent.mp4 > build/silent-probe.json
+          python - <<'PY'
+          import json
+          from fractions import Fraction
+          probe=json.load(open("build/silent-probe.json",encoding="utf-8"))
+          timing=json.load(open("build/timings.json",encoding="utf-8"))
+          v=next(s for s in probe["streams"] if s["codec_type"]=="video")
+          duration=float(probe["format"]["duration"]); expected=float(timing["duration"])
+          fps=float(Fraction(v.get("avg_frame_rate") or v["r_frame_rate"]))
+          checks={"matches_timings":abs(duration-expected)<=0.25,"1920x1080":v["width"]==1920 and v["height"]==1080,"15_fps":abs(fps-15)<=0.1,"h264":v["codec_name"]=="h264"}
+          print(json.dumps({"duration":duration,"expected":expected,"fps":fps,"checks":checks},indent=2))
+          failed=[k for k,val in checks.items() if not val]
+          if failed: raise SystemExit("Silent render validation failed: "+", ".join(failed))
+          PY
+          EXPECTED=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
+          ffmpeg -y -i build/silent.mp4 -vf "fps=1/10,scale=480:-1,tile=6x8" -frames:v 1 build/silent-contact-sheet.jpg
+          git fetch origin feat/farachi-motion-skills
+          mkdir -p scripts
+          git show FETCH_HEAD:scripts/farachi-qa.mjs > scripts/farachi-qa.mjs
+          node scripts/farachi-qa.mjs --scene motion_test.html --root . --output build/silent.mp4 --duration "$EXPECTED" --fps 15 --width 1920 --height 1080 --contact-sheet build/silent-qa-sheet.jpg --samples 48 --cols 6 --visual-scan > build/silent-qa.json
 
-      - name: Mix audio and video
+      - name: Mix audio and video and assert streams
         run: |
           python make_music.py build/music.wav
           python mix.py build/timings.json build/voice.wav build/music.wav build/silent.mp4 build/final.mp4
           test -s build/final.mp4
-          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of default=nw=1 build/final.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate,avg_frame_rate,codec_type,duration,sample_rate,channels -of json build/final.mp4 > build/final-probe.json
+          python - <<'PY'
+          import json
+          from fractions import Fraction
+          probe=json.load(open("build/final-probe.json",encoding="utf-8"))
+          timing=json.load(open("build/timings.json",encoding="utf-8"))
+          duration=float(probe["format"]["duration"]); expected=float(timing["duration"])
+          v=next(s for s in probe["streams"] if s["codec_type"]=="video")
+          a=next(s for s in probe["streams"] if s["codec_type"]=="audio")
+          vd=float(v.get("duration",duration)); ad=float(a.get("duration",duration))
+          fps=float(Fraction(v.get("avg_frame_rate") or v["r_frame_rate"]))
+          checks={"matches_timings":abs(duration-expected)<=0.25,"audio_video_sync":abs(vd-ad)<=0.25,"1920x1080":v["width"]==1920 and v["height"]==1080,"15_fps":abs(fps-15)<=0.1,"h264":v["codec_name"]=="h264","audio_present":a["codec_name"]=="aac"}
+          print(json.dumps({"duration":duration,"expected":expected,"video_duration":vd,"audio_duration":ad,"fps":fps,"checks":checks},indent=2))
+          failed=[k for k,val in checks.items() if not val]
+          if failed: raise SystemExit("Mixed render validation failed: "+", ".join(failed))
+          PY
+          DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
+          node scripts/farachi-qa.mjs --scene motion_test.html --root . --output build/final.mp4 --duration "$DURATION" --fps 15 --width 1920 --height 1080 --require-audio --contact-sheet build/final-qa-sheet.jpg --samples 48 --cols 6 --visual-scan > build/final-qa.json
 
       - name: Upload render and diagnostics
         if: always()
@@ -73,5 +140,12 @@ jobs:
             build/silent.mp4
             build/timings.json
             build/voice.wav
+            build/silent-probe.json
+            build/final-probe.json
+            build/silent-contact-sheet.jpg
+            build/silent-qa-sheet.jpg
+            build/silent-qa.json
+            build/final-qa-sheet.jpg
+            build/final-qa.json
           if-no-files-found: warn
           retention-days: 7

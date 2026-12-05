@@ -1,0 +1,38 @@
+{
+  "testScope": "Numerical formula test only; no renderer integration",
+  "easing": {
+    "start": 0,
+    "end": 1,
+    "mid": 0.5,
+    "monotonic": true,
+    "pass": true
+  },
+  "springSummary": {
+    "parameterPairs": 4,
+    "timesteps": [
+      "30fps",
+      "60fps",
+      "120fps"
+    ],
+    "settledAll": true,
+    "overshootRangePercent": [
+      2.2,
+      17.9
+    ],
+    "pass": true
+  },
+  "gait": {
+    "stanceTravel": -23.44277795954038,
+    "expected": -24,
+    "stanceTravelError": 0.55722204045962,
+    "swingLift": 3.4000000000000057,
+    "expectedLift": 3.4,
+    "stanceSwingBoundaryGap": 1.1732821796923432,
+    "cycleWrapGap": 0.000038804139557681603,
+    "stanceTravelCheck": false,
+    "boundaryContinuityCheck": false,
+    "swingLiftCheck": true,
+    "cycleWrapCheck": true
+  },
+  "status": "Partial pass: easing and spring approved for prototype use; gait remains flagged due to stance displacement and stance/swing discontinuity."
+}

@@ -1,0 +1,87 @@
+{
+  "renderer_integration_review": "FARACHI GitHub Actions real-render artifacts inspected",
+  "commit_sha": "ecd608000f579285abfa4cc584c740ceec22df6d",
+  "run_ids": {
+    "director_60s_render": 46524410236,
+    "core_and_spotlight_motion": 46524410203,
+    "motion_qa_and_browser_probe": 46524410387
+  },
+  "workflow_conclusions": {
+    "director_render": "success",
+    "core_tests": "success",
+    "spotlight_motion_render": "success",
+    "motion_qa": "success",
+    "browser_frame_probe": "success"
+  },
+  "render_outputs": {
+    "director_final": {
+      "duration_seconds": 60,
+      "resolution": "1920x1080",
+      "fps": 30,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "file_size_bytes": 6863161
+    },
+    "spotlight_motion_test": {
+      "duration_seconds": 16.824,
+      "resolution": "1920x1080",
+      "fps": 30,
+      "video_codec": "h264",
+      "audio_codec": "aac",
+      "file_size_bytes": 764379
+    },
+    "spotlight_silent": {
+      "duration_seconds": 16.833,
+      "resolution": "1920x1080",
+      "fps": 30,
+      "video_codec": "h264",
+      "file_size_bytes": 730028
+    }
+  },
+  "visual_review": {
+    "director_frame_samples_seconds": [
+      0,
+      8,
+      16,
+      24,
+      32,
+      40,
+      48,
+      56,
+      59
+    ],
+    "spotlight_frame_samples_seconds": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16
+    ],
+    "observations": [
+      "Multiple scene compositions and graphic elements visible across samples",
+      "Not a repeated single-frame slideshow in the sampled output",
+      "Persian captions and graphic icons are rendered",
+      "Visual style remains simplified flat 2D; character poses are limited and some scene beats may hold"
+    ],
+    "review_scope": "Contact sheets inspected; not a full frame-by-frame editorial review"
+  },
+  "quality_controller": {
+    "score": 95,
+    "status": "review_required",
+    "errors": 0,
+    "warnings": 1,
+    "warning": "SCENE_FILE_MISSING: scene HTML not found at phone-memory-explainer.html during static audit",
+    "meaning": "The actual renderer produced the 60s output, but static QA did not receive the expected scene-file path. Do not interpret 95/100 as a visual quality score."
+  },
+  "pass": "Render artifacts and browser probe succeeded; human visual sample review completed",
+  "limitations": [
+    "No semantic/scientific content review",
+    "No complete frame-by-frame review",
+    "No proof of renderer stability on other scenes or assets",
+    "Quality-controller score is heuristic and not a quality guarantee"
+  ]
+}

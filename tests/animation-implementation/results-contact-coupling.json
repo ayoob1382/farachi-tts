@@ -1,0 +1,31 @@
+{
+  "test": "Standalone 2D hand-object coupling prototype",
+  "scope": "Pillow schematic render; not FARACHI renderer integration",
+  "fps": 30,
+  "frameCount": 78,
+  "durationSeconds": 2.6,
+  "phases": [
+    "approach",
+    "contact",
+    "grasp-couple",
+    "lift",
+    "hold",
+    "release"
+  ],
+  "checks": {
+    "maxCouplingOffsetErrorPixels": 0,
+    "couplingBoundaryGapPixels": 0,
+    "releaseBoundaryGapPixels": 4.999947122996673e-10,
+    "holdStatic": true,
+    "releaseDropMonotonic": true,
+    "finiteValues": true
+  },
+  "pass": true,
+  "visualReview": "contact sheet inspected; schematic prototype",
+  "limitations": [
+    "No renderer integration",
+    "No finger/grip pose",
+    "No collision physics",
+    "Simplified quadratic release/drop"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "video-rendering",
+  "name": "FARACHI Video Rendering",
+  "version": "2.0.0",
+  "description": "Implements and validates scenes against the existing deterministic renderer.",
+  "entrypoint": "SKILL.md",
+  "status": "active",
+  "tags": [
+    "farachi",
+    "minimal-flat",
+    "line-art",
+    "motion-graphics"
+  ]
+}

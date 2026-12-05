@@ -11,7 +11,7 @@
   GEMINI_API_KEY   کلید Gemini
   GEMINI_TTS_MODEL اسم مدل (پیش‌فرض: gemini-3.8-flash-tts)
 """
-import argparse, json, os, sys, time, wave, hashlib
+import argparse, json, os, sys, time, wave, hashlib, re
 import numpy as np
 
 SR = 24000            # خروجی Gemini: PCM 16bit مونو ۲۴ کیلوهرتز
@@ -58,6 +58,19 @@ def resolve(seg, spec):
 
 
 URL = os.environ.get("GEMINI_URL") or "https://generativelanguage.googleapis.com/v1beta/interactions"
+
+GEMINI_MIN_INTERVAL = max(0.0, float(os.environ.get("GEMINI_MIN_INTERVAL_SECONDS", "21")))
+_LAST_GEMINI_REQUEST = 0.0
+
+
+def wait_for_gemini_slot():
+    global _LAST_GEMINI_REQUEST
+    remaining = GEMINI_MIN_INTERVAL - (time.monotonic() - _LAST_GEMINI_REQUEST)
+    if remaining > 0:
+        print(f"  رعایت محدودیت نرخ Gemini: مکث {remaining:.1f} ثانیه")
+        time.sleep(remaining)
+    _LAST_GEMINI_REQUEST = time.monotonic()
+
 
 
 def find_audio(node):
@@ -106,6 +119,7 @@ def gemini_speech(text, voice, model, style=None, retries=5):
         try:
             req = urllib.request.Request(URL, data=json.dumps(body).encode(), method="POST",
                 headers={"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]})
+            wait_for_gemini_slot()
             with urllib.request.urlopen(req, timeout=300) as r:
                 data = find_audio(json.loads(r.read()))
             if not data:
@@ -118,7 +132,10 @@ def gemini_speech(text, voice, model, style=None, retries=5):
                 sys.exit(f"خطای HTTP {e.code} (تکرار نمی‌شه). مدل: {model}. جزئیات بالا.")
             if attempt == retries:
                 sys.exit(f"بعد از {retries} تلاش نشد (HTTP {e.code}).")
-            time.sleep(min(60, 5 * attempt * attempt))
+            retry_match = re.search(r"retry\s+in\s+(\d+)\s*s", detail, re.IGNORECASE)
+            delay = float(retry_match.group(1)) + 1.0 if retry_match else min(60, 5 * attempt * attempt)
+            print(f"  تلاش دوباره پس از {delay:.0f} ثانیه")
+            time.sleep(delay)
         except Exception as e:
             print(f"  تلاش {attempt}/{retries} ناموفق: {str(e)[:200]}", file=sys.stderr)
             if attempt == retries:
@@ -239,7 +256,7 @@ def main():
             x = normalize_rms(trim_silence(raw))
             np.save(cf, x)
             if not args.fake:
-                time.sleep(1.0)  # فاصله‌ی کوچک برای محدودیت نرخ
+                pass  # درخواست بعدی با limiter سراسری زمان‌بندی می‌شود
         xs.append(x)
         cache_files.append(cf)
 
