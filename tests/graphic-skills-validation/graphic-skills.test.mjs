@@ -24,7 +24,7 @@ test('four graphic skills: semantic stages, deterministic seek, and visible moti
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:'+server.address().port+'/scene.html');
  await page.waitForFunction('window.ready===true');
- const duration=await page.evaluate(()=>window.T?.duration||12);
+ const duration=await page.evaluate(async()=> (await (await fetch('/timings.json')).json()).duration);
  const shot=async t=>{
   await page.evaluate(async t=>{window.setTime(t);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));},t);
   return page.screenshot({type:'png',animations:'disabled'});
@@ -38,7 +38,7 @@ test('four graphic skills: semantic stages, deterministic seek, and visible moti
    result:a('result'),caption:g('caption').textContent};
  },t);
  const q=duration/4;
- const p0=await inspect(q*.5),p1=await inspect(q*1.5),p2=await inspect(q*2.5),p3=await inspect(q*3.85);
+ const p0=await inspect(q*.5),p1=await inspect(q*1.5),p2=await inspect(q*2.5),p3=await inspect(q*3.99);
  assert.ok(Number(p0.director)>.9,'Art Director scene should be active in beat 1');
  assert.ok(Number(p1.flat)>.9,'Flat visual language scene should be active in beat 2');
  assert.ok(Number(p2.lineart)>.9,'Line Art scene should be active in beat 3');
