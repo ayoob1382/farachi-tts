@@ -11,13 +11,13 @@ on:
       - "make_music.py"
       - "scripts/farachi-qa.mjs"
   workflow_dispatch:
-  inputs:
-    voice_mode:
-      description: "Gemini requires available API quota; fake is for render/QA tests only"
-      type: choice
-      options: [fake, gemini]
-      default: fake
-      required: true
+    inputs:
+      voice_mode:
+        description: "Gemini requires available API quota; fake is for render/QA tests only"
+        type: choice
+        options: [fake, gemini]
+        default: fake
+        required: true
 permissions:
   contents: read
 jobs:
