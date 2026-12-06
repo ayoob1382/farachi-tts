@@ -134,6 +134,8 @@ def gemini_speech(text, voice, model, style=None, retries=5):
         except urllib.error.HTTPError as e:
             detail = e.read().decode(errors="replace")[:400]
             print(f"  تلاش {attempt}/{retries} ناموفق: HTTP {e.code} {detail}", file=sys.stderr)
+            if e.code == 429:
+                sys.exit(f"Gemini HTTP 429: سهمیه یا محدودیت نرخ پر است؛ درخواست مجدد خودکار متوقف شد تا سهمیه هدر نرود. پاسخ API: {detail}")
             if e.code in (400, 401, 403, 404):  # تکرارش فایده نداره
                 sys.exit(f"خطای HTTP {e.code} (تکرار نمی‌شه). مدل: {model}. جزئیات بالا.")
             if attempt == retries:
