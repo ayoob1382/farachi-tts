@@ -1,0 +1,16 @@
+{
+  "id": "animated-infographics",
+  "name": "FARACHI Animated Infographics & Charts",
+  "version": "2.1.0",
+  "description": "Creates exact, readable data graphics with progressive disclosure and numeric QA.",
+  "entrypoint": "SKILL.md",
+  "status": "active",
+  "tags": [
+    "farachi",
+    "minimal-flat",
+    "line-art",
+    "infographics",
+    "charts",
+    "data-visualization"
+  ]
+}
