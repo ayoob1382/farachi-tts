@@ -1,5 +1,10 @@
 name: Instagram Reference Reel Collector
 on:
+  push:
+    branches: [feat/farachi-motion-skills]
+    paths:
+      - ".github/workflows/instagram-reference-collector.yml"
+      - "tools/instagram_reference_collector.py"
   workflow_dispatch:
     inputs:
       reel_urls:
@@ -35,7 +40,7 @@ jobs:
       - name: Save supplied reel URLs
         run: |
           cat > reel_urls.txt <<'URLS'
-          ${{ inputs.reel_urls }}
+          ${{ inputs.reel_urls || 'https://www.instagram.com/reel/Df42alhMdV2/\nhttps://www.instagram.com/reel/DgR8-MCoNKK/\nhttps://www.instagram.com/reel/DgaXoYgotvG/\nhttps://www.instagram.com/reel/DfJ1DS8q_eS/\nhttps://www.instagram.com/reel/DfUfW8csFn_/\nhttps://www.instagram.com/reel/DfUOkx_MkC-/\nhttps://www.instagram.com/reel/DeunkyRMk1C/' }}
           URLS
       - name: Download reels and extract review frames
         run: python tools/instagram_reference_collector.py --urls-file reel_urls.txt --out instagram-reference-output
