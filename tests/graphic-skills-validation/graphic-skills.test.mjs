@@ -6,9 +6,14 @@ import http from 'node:http';
 import { chromium } from 'playwright';
 import { PNG } from 'pngjs';
 const root=path.resolve('build'),scene=path.resolve('tests/graphic-skills-validation/scene.html');
+const shotlist=JSON.parse(fs.readFileSync('tests/graphic-skills-validation/shotlist.json','utf8'));
+const storyboard=fs.readFileSync('tests/graphic-skills-validation/storyboard.md','utf8');
 const server=http.createServer((req,res)=>{const u=decodeURIComponent((req.url||'/').split('?')[0]);const candidates=[path.join(root,u),path.join(path.dirname(scene),u)];const file=candidates.find(p=>fs.existsSync(p)&&fs.statSync(p).isFile());if(!file){res.writeHead(404);res.end('not found');return;}res.writeHead(200,{'Content-Type':file.endsWith('.json')?'application/json':'text/html; charset=utf-8'});fs.createReadStream(file).pipe(res);});
 let browser;
 test('FARACHI storyboard, voice-sync, composition, diagram, infographic and deterministic motion contract',async()=>{
+ assert.equal(shotlist.scenes.length,4,'storyboard must define four explicit scene beats');
+ assert.ok(shotlist.scenes.every((s,i)=>s.narration_segments.length===2&&s.scene_id&&s.visual_thesis&&s.motion_events.length>=2),'each storyboard beat must map narration to purposeful motion');
+ assert.match(storyboard,/## Beat 1[\s\S]*## Beat 4/,'human-readable storyboard must contain all four beats');
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));browser=await chromium.launch({headless:true});
  const page=await browser.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1}),errors=[],failed=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('requestfailed',r=>failed.push(r.url()+': '+r.failure()?.errorText));
@@ -23,6 +28,10 @@ test('FARACHI storyboard, voice-sync, composition, diagram, infographic and dete
  assert.equal((await inspect((S[0].start+S[0].end)/2)).caption,S[0].text);
  assert.equal((await inspect((S[1].start+S[1].end)/2)).caption,S[1].text);
  assert.equal((await inspect((S[0].end+S[1].start)/2)).caption,'','caption clears during pause');
+ const routeProgress=[.25,.5,.75].map(p=>bounds[2].start+(bounds[2].end-bounds[2].start)*p);
+ const routeOffsets=await Promise.all(routeProgress.map(async time=>(await inspect(time)).routeA));
+ assert.ok(routeOffsets[0]>routeOffsets[1]&&routeOffsets[1]>routeOffsets[2],'easing progress must be monotonic through the connector draw');
+ assert.ok(Math.abs(routeOffsets[1]-600)<2,'smoothstep easing should be at 50% progress at the beat midpoint');
  const lm=await inspect(bounds[2].start+(bounds[2].end-bounds[2].start)*.5),le=await inspect(bounds[2].start+(bounds[2].end-bounds[2].start)*.99);
  assert.ok(lm.routeA<1200);assert.ok(lm.nodeA<.1);assert.ok(le.nodeA>.9);
  const finalTime=bounds[3].start+(bounds[3].end-bounds[3].start)*.99,finalState=await inspect(finalTime);
@@ -33,6 +42,6 @@ test('FARACHI storyboard, voice-sync, composition, diagram, infographic and dete
  for(let i=0;i<a.data.length;i+=4){if(Math.abs(a.data[i]-back.data[i])>2||Math.abs(a.data[i+1]-back.data[i+1])>2||Math.abs(a.data[i+2]-back.data[i+2])>2)mismatch++;if(Math.abs(a.data[i]-b.data[i])>8||Math.abs(a.data[i+1]-b.data[i+1])>8||Math.abs(a.data[i+2]-b.data[i+2])>8)different++;}
  for(let y=890;y<1010;y++)for(let x=300;x<420;x++){const i=(y*b.width+x)*4;if(b.data[i]<100&&b.data[i+1]>110&&b.data[i+2]>90)visibleBarPixels++;}
  const pixels=a.width*a.height;assert.ok(mismatch/pixels<.001,'A-B-A deterministic seeking');assert.ok(different/pixels>.015,'different beats create visible pixel changes');assert.ok(visibleBarPixels>500,'bars are visible in rendered pixels');assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
- console.log(JSON.stringify({duration:timing.duration,captionCueCount:S.length,captionCueGranularity:'phrase/segment-level exact TTS boundaries; not forced word alignment',stages:{storyboard:'PASS',shotComposition:'PASS',flatVisualLanguage:'PASS',lineArt:'PASS',diagramAnimation:'PASS',animatedInfographics:'PASS',kineticTypography:'PARTIAL (RTL phrase captions; animated headline treatments not separately rendered)',timingEasing:'PASS (absolute-time deterministic)',voiceMotionSync:'PASS at phrase-segment boundaries'},visibleBarPixels,abaMismatchPercent:100*mismatch/pixels,visualDifferencePercent:100*different/pixels,browserErrors:errors,failedRequests:failed}));
+ console.log(JSON.stringify({duration:timing.duration,captionCueCount:S.length,captionCueGranularity:'phrase/segment-level exact TTS boundaries; not forced word alignment',stages:{storyboard:'PASS (storyboard.md + shotlist.json)',shotComposition:'PASS',flatVisualLanguage:'PASS',lineArt:'PASS',diagramAnimation:'PASS',animatedInfographics:'PASS',kineticTypography:'PARTIAL (RTL phrase captions; animated headline treatments not separately rendered)',timingEasing:'PASS (absolute-time deterministic)',voiceMotionSync:'PASS at phrase-segment boundaries'},visibleBarPixels,abaMismatchPercent:100*mismatch/pixels,visualDifferencePercent:100*different/pixels,browserErrors:errors,failedRequests:failed}));
 });
 test.after(async()=>{if(browser)await browser.close();if(server.listening)server.close();});
