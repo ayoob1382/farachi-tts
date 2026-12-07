@@ -1,0 +1,16 @@
+{
+  "id": "diagram-animation",
+  "name": "FARACHI Diagram Animation",
+  "version": "2.1.0",
+  "description": "Builds progressive diagram, process and relationship reveals.",
+  "entrypoint": "SKILL.md",
+  "status": "active",
+  "tags": [
+    "farachi",
+    "minimal-flat",
+    "line-art",
+    "diagrams",
+    "line-art",
+    "explainer"
+  ]
+}
