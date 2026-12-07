@@ -55,43 +55,50 @@
       "id": "storyboard-direction",
       "name": "FARACHI Storyboard Direction",
       "path": "skills/storyboard-direction/SKILL.md",
-      "status": "active"
+      "status": "active",
+      "manifest": "skills/storyboard-direction/manifest.json"
     },
     {
       "id": "voice-motion-sync",
       "name": "FARACHI Voice, Caption & Motion Synchronization",
       "path": "skills/voice-motion-sync/SKILL.md",
-      "status": "active"
+      "status": "active",
+      "manifest": "skills/voice-motion-sync/manifest.json"
     },
     {
       "id": "timing-easing",
       "name": "FARACHI Timing & Easing",
       "path": "skills/timing-easing/SKILL.md",
-      "status": "active"
+      "status": "active",
+      "manifest": "skills/timing-easing/manifest.json"
     },
     {
       "id": "kinetic-typography",
       "name": "FARACHI Kinetic Typography",
       "path": "skills/kinetic-typography/SKILL.md",
-      "status": "active"
+      "status": "active",
+      "manifest": "skills/kinetic-typography/manifest.json"
     },
     {
       "id": "shot-composition",
       "name": "FARACHI Shot Composition",
       "path": "skills/shot-composition/SKILL.md",
-      "status": "active"
+      "status": "active",
+      "manifest": "skills/shot-composition/manifest.json"
     },
     {
       "id": "diagram-animation",
       "name": "FARACHI Diagram Animation",
       "path": "skills/diagram-animation/SKILL.md",
-      "status": "active"
+      "status": "active",
+      "manifest": "skills/diagram-animation/manifest.json"
     },
     {
       "id": "animated-infographics",
       "name": "FARACHI Animated Infographics & Charts",
       "path": "skills/animated-infographics/SKILL.md",
-      "status": "active"
+      "status": "active",
+      "manifest": "skills/animated-infographics/manifest.json"
     }
   ]
 }
