@@ -35,7 +35,10 @@ jobs:
       - name: Verify art direction and motion plan deliverables
         run: |
           test -s tests/graphic-skills-validation/art-direction.md
+          test -s tests/graphic-skills-validation/storyboard.md
+          test -s tests/graphic-skills-validation/shotlist.json
           test -s tests/graphic-skills-validation/motion-plan.json
+          python -m json.tool tests/graphic-skills-validation/shotlist.json >/dev/null
           python -m json.tool tests/graphic-skills-validation/motion-plan.json >/dev/null
       - name: Static scene and asset audit
         run: |
