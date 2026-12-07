@@ -4,10 +4,31 @@ Repository: https://github.com/ayoob1382/farachi-tts
 Branch: `feat/farachi-motion-skills`
 Registry: `skills/registry.json`
 
-For motion-graphics and video requests, read the registry first and then the relevant skill guides. The active style is **minimalist flat + line art**: flat geometry, restrained color, clear hierarchy, clean outlines, progressive stroke reveals, shape transformations, concise Persian typography, and mobile-first composition.
+For every motion-graphics/video request:
+1. Read `skills/registry.json` first and only use active entries.
+2. Read the relevant `SKILL.md` files before planning or editing.
+3. Research and fact-check claims before visual scripting when the subject is factual.
+4. Lock the narration and create a shared voice/caption/motion timeline before scene animation.
+5. Create a scene-by-scene storyboard and shot contract; every visual event must explain the currently spoken idea.
+6. Apply minimalist flat + line art: flat shapes establish hierarchy; line art explains structure, paths and relationships.
+7. Compose mobile-first, preserve Persian RTL shaping, and reserve caption/platform safe areas.
+8. Use purposeful shape/diagram transformations, progressive line reveals, concise kinetic typography, and data graphics when relevant.
+9. Use the existing FARACHI renderer. Do not silently introduce Remotion, GSAP, D3, Manim, After Effects or another engine. Translate techniques to features actually supported by the current renderer.
+10. Derive every animated property from absolute timeline time; no repeated loops to pad narration, no unrelated motion, and no slideshow fallback.
+11. Render previews, inspect actual frames and motion, test arbitrary seek order, audio/video duration, Persian text, and final MP4 playback.
+12. Report planned, implemented, rendered, and visually inspected work separately. Never claim a technique is renderer-tested until it has been run and inspected.
 
-For a complete video, start with `farachi-art-director`. Then use `flat-visual-language`, `line-art-graphics`, `graphic-motion`, and `video-rendering` as required.
-
-Do not default to character-animation shorts, 3D, realistic illustration, or static slide decks. Do not repeat short loops to fill narration. Tie every visual event to the narration's meaning and timing. Preserve scientific accuracy, Persian RTL shaping, phone readability, and deterministic absolute-time animation. Inspect the actual renderer contract before implementation.
+## Skill routing
+- Factual topic/script: `research-backed-story-script`
+- Visual direction: `farachi-art-director`
+- Scene breakdown: `storyboard-direction`
+- Layout/mobile composition: `shot-composition`
+- Flat and outline visual grammar: `flat-visual-language`, `line-art-graphics`
+- Element choreography: `graphic-motion`, `timing-easing`
+- Narration and captions: `voice-motion-sync`
+- Titles/emphasis: `kinetic-typography`
+- Mechanisms/processes/relationships: `diagram-animation`
+- Data/statistics: `animated-infographics`
+- Final rendering and QA: `video-rendering`
 
 These are project instruction files, not executable plugins and not a modification of the GPT model.
