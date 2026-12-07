@@ -9,16 +9,16 @@ on:
     inputs:
       reel_urls:
         description: "Instagram Reel URLs (one per line)"
-        required: true
+        required: false
         type: string
         default: |
-          https://www.instagram.com/reel/Df42alhMdV2/?hvrq=MTY4MmphaHZtMHpxZQ==
-          https://www.instagram.com/reel/DgR8-MCoNKK/?bqrl=MTBmcm1lamd5azVwbQ==
-          https://www.instagram.com/reel/DgaXoYgotvG/?avpt=OTRsMGdteWQ1cmx4
-          https://www.instagram.com/reel/DfJ1DS8q_eS/?avpt=MWhsYTZqNTFzNnByYw==
-          https://www.instagram.com/reel/DfUfW8csFn_/?jplx=anowaXlxcWcxOGty
-          https://www.instagram.com/reel/DfUOkx_MkC-/?cnvx=MTZheTJjdzRnMTF6aA==
-          https://www.instagram.com/reel/DeunkyRMk1C/?bqrl=cTVxMWFsN2ZoYmJr
+          https://www.instagram.com/reel/Df42alhMdV2/
+          https://www.instagram.com/reel/DgR8-MCoNKK/
+          https://www.instagram.com/reel/DgaXoYgotvG/
+          https://www.instagram.com/reel/DfJ1DS8q_eS/
+          https://www.instagram.com/reel/DfUfW8csFn_/
+          https://www.instagram.com/reel/DfUOkx_MkC-/
+          https://www.instagram.com/reel/DeunkyRMk1C/
 permissions:
   contents: read
 jobs:
@@ -38,10 +38,23 @@ jobs:
           sudo apt-get install -y ffmpeg
           python -m pip install --upgrade yt-dlp pillow
       - name: Save supplied reel URLs
+        env:
+          REEL_URLS: ${{ inputs.reel_urls }}
         run: |
-          cat > reel_urls.txt <<'URLS'
-          ${{ inputs.reel_urls || 'https://www.instagram.com/reel/Df42alhMdV2/\nhttps://www.instagram.com/reel/DgR8-MCoNKK/\nhttps://www.instagram.com/reel/DgaXoYgotvG/\nhttps://www.instagram.com/reel/DfJ1DS8q_eS/\nhttps://www.instagram.com/reel/DfUfW8csFn_/\nhttps://www.instagram.com/reel/DfUOkx_MkC-/\nhttps://www.instagram.com/reel/DeunkyRMk1C/' }}
+          if [[ -n "${REEL_URLS//[[:space:]]/}" ]]; then
+            printf '%s\n' "$REEL_URLS" > reel_urls.txt
+          else
+            cat > reel_urls.txt <<'URLS'
+          https://www.instagram.com/reel/Df42alhMdV2/
+          https://www.instagram.com/reel/DgR8-MCoNKK/
+          https://www.instagram.com/reel/DgaXoYgotvG/
+          https://www.instagram.com/reel/DfJ1DS8q_eS/
+          https://www.instagram.com/reel/DfUfW8csFn_/
+          https://www.instagram.com/reel/DfUOkx_MkC-/
+          https://www.instagram.com/reel/DeunkyRMk1C/
           URLS
+          fi
+          echo "Prepared $(grep -c '^https://' reel_urls.txt) reel URLs."
       - name: Download reels and extract review frames
         run: python tools/instagram_reference_collector.py --urls-file reel_urls.txt --out instagram-reference-output
       - uses: actions/upload-artifact@v4
