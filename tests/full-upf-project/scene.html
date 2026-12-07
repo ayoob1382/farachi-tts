@@ -13,7 +13,7 @@
 <script>
 let T=null;const $=id=>document.getElementById(id),clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)};function attr(id,k,v){$(id).setAttribute(k,String(v))}function reveal(id,p){attr(id,'opacity',ease(p))}
 const groups=Array.from({length:9},(_,i)=>$('s'+(i+1)));
-function captionParts(text){const clauses=text.split(/(?<=[،؛.!؟])\s*/u).filter(Boolean);const out=[];for(const c of clauses){const words=c.trim().split(/\s+/u);for(let i=0;i<words.length;i+=7)out.push(words.slice(i,i+7).join(' '));}return out.length?out:[text];}
+function captionParts(text){const words=text.trim().split(/\s+/u);const out=[];for(let i=0;i<words.length;i+=7)out.push(words.slice(i,i+7).join(' '));return out.length?out:[text];}
 function captionAt(sentence,p){const parts=sentence.captionParts||[sentence.text];let total=parts.reduce((n,x)=>n+x.trim().split(/\s+/u).length,0),target=p*total,acc=0;for(const part of parts){let w=part.trim().split(/\s+/u).length;if(target<acc+w)return part;acc+=w;}return parts[parts.length-1];}
 fetch('timings.json').then(r=>r.json()).then(j=>{T=j;T.sentences.forEach(s=>s.captionParts=captionParts(s.text));document.fonts.ready.then(()=>{window.ready=true;});});
 window.setTime=function(t){if(!T||!Number.isFinite(t)||t<0)return;const ss=T.sentences||[];let i=ss.findIndex(s=>t>=s.start&&t<s.end);if(i<0)i=t<ss[0].start?0:ss.length-1;const s=ss[i],p=clamp((t-s.start)/Math.max(.001,s.end-s.start));groups.forEach((g,n)=>g.setAttribute('opacity',n===i?'1':'0'));attr('scanBeam','opacity',.95);attr('scanBeam','transform',`translate(${90+850*ease(p)} 430)`);$('caption').textContent=captionAt(s,p);switch(i){
