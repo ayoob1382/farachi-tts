@@ -1,0 +1,16 @@
+{
+  "id": "storyboard-direction",
+  "name": "FARACHI Storyboard Direction",
+  "version": "2.1.0",
+  "description": "Turns approved Persian narration into timed scenes and a renderer-ready shot contract.",
+  "entrypoint": "SKILL.md",
+  "status": "active",
+  "tags": [
+    "farachi",
+    "minimal-flat",
+    "line-art",
+    "storyboard",
+    "narration",
+    "shotlist"
+  ]
+}
