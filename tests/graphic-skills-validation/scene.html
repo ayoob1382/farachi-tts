@@ -69,35 +69,33 @@ svg{display:block;width:1080px;height:1920px}
 </g>
 </svg><div id="caption">از داده‌های پراکنده تا یک نتیجه روشن</div></main>
 <script>
-let T=null;
-const $=id=>document.getElementById(id);
-const clamp=x=>Math.max(0,Math.min(1,x));
-const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
-const set=(id,k,v)=>$(id).setAttribute(k,String(v));
-const show=(id,v)=>set(id,'opacity',ease(v));
+let T=null;const $=id=>document.getElementById(id);
+const clamp=x=>Math.max(0,Math.min(1,x));const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+const set=(id,k,v)=>$(id).setAttribute(k,String(v));const show=(id,v)=>set(id,'opacity',ease(v));
 fetch('timings.json').then(r=>r.json()).then(j=>{T=j;document.fonts.ready.then(()=>{window.ready=true;});});
 window.setTime=function(t){
  if(!T||!Number.isFinite(t)||t<0)return;
- const D=Number(T.duration)||12, q=D/4;
- const p=[ease(t/q),ease((t-q)/q),ease((t-2*q)/q),ease((t-3*q)/q)];
- const phase=Math.min(3,Math.floor(Math.min(t,D-.0001)/q));
- const S=T.sentences||[];
+ const D=Number(T.duration)||12,S=T.sentences||[];
+ const groups=[S.slice(0,2),S.slice(2,4),S.slice(4,6),S.slice(6,8)];
+ const bounds=groups.map(g=>({start:g[0]?g[0].start:0,end:g.length?g[g.length-1].end:D}));
+ let phase=0;for(let i=1;i<4;i++){if(t>=bounds[i].start)phase=i;}
+ const progress=bounds.map(b=>ease((t-b.start)/Math.max(.001,b.end-b.start)));
  const active=S.find(s=>t>=s.start&&t<s.end);
- $('caption').textContent=active?active.text:'از داده‌های پراکنده تا یک نتیجه روشن';
+ $('caption').textContent=active?active.text:'';
+ $('caption').style.opacity=active?'1':'0';
  show('director',phase===0?1:0);show('flat',phase===1?1:0);show('lineart',phase===2?1:0);show('motion',phase===3?1:0);
- const d=p[0], f=p[1], l=p[2], m=p[3];
- set('noise','opacity',1-.95*d);set('noise','transform',`translate(${-100*d} ${40*d}) scale(${1-.45*d})`);
- set('filter','opacity',d);set('filter','transform',`translate(0 ${-30*(1-d)}) scale(${.82+.18*d})`);
- set('focusMark','opacity',ease((t-q*.78)/(q*.22)));
- set('flat','transform',`translate(0 ${24*(1-f)})`);
- set('flatPills','transform',`translate(${-25*(1-f)} 0)`);
- set('lineart','transform',`translate(0 ${18*(1-l)})`);
+ const d=progress[0],f=progress[1],l=progress[2],m=progress[3];
+ set('noise','opacity',1-.95*d);set('noise','transform','translate('+(-100*d)+' '+(40*d)+') scale('+(1-.45*d)+')');
+ set('filter','opacity',d);set('filter','transform','translate(0 '+(-30*(1-d))+') scale(' +(.82+.18*d)+')');
+ show('focusMark',ease((d-.78)/.22));
+ set('flat','transform','translate(0 '+(24*(1-f))+')');set('flatPills','transform','translate('+(-25*(1-f))+' 0)');
+ set('lineart','transform','translate(0 '+(18*(1-l))+')');
  set('routeA','stroke-dashoffset',1200*(1-l));set('routeB','stroke-dashoffset',1000*(1-l));
  const nodeReveal=ease((l-.95)/.05);set('nodeA','opacity',nodeReveal);set('nodeB','opacity',nodeReveal);
- set('guide','stroke-dasharray',`${560*l} 900`);
- set('motion','transform',`translate(0 ${18*(1-m)})`);
- const hA=110*m,hB=200*m,hC=320*m;set('barA','height',hA);set('barA','y',1010-hA);set('barB','height',hB);set('barB','y',1010-hB);set('barC','height',hC);set('barC','y',1010-hC);
- set('trendArrow','stroke-dashoffset',1000*(1-m));
- show('result',ease((t-(3*q+q*.72))/(q*.28)));
+ set('guide','stroke-dasharray',(560*l)+' 900');
+ set('motion','transform','translate(0 '+(18*(1-m))+')');
+ const hA=120*m,hB=200*m,hC=320*m;
+ set('barA','height',hA);set('barA','y',1010-hA);set('barB','height',hB);set('barB','y',1010-hB);set('barC','height',hC);set('barC','y',1010-hC);
+ set('trendArrow','stroke-dashoffset',1000*(1-m));show('result',ease((m-.72)/.28));
 };
 </script></body></html>
