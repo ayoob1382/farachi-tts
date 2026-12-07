@@ -1,72 +1,41 @@
 # FARACHI Graphic Skills Validation — Art Direction
 
 ## Visual thesis
-Turn a noisy set of observations into one legible conclusion. The viewer should feel the progression, not merely read four separate slides: **scatter → filter → classify → connect → resolve**.
+Turn a noisy set of observations into one legible conclusion. The viewer should feel the progression, not merely read separate slides: **scatter → filter → classify → connect → resolve**.
 
-## Intended audience and format
-- Persian educational short-form video.
-- 9:16 vertical, 1080×1920, designed for phone viewing.
-- Narration is conversational; captions are short, RTL, and synchronized to the four spoken beats.
-- No characters, photorealism, 3D, or decorative stock footage.
+## Format and style
+- Persian educational short-form video, 9:16 vertical, 1080×1920, mobile-first.
+- Visual language: minimalist flat shapes + purposeful line art; no characters, photorealism, 3D, or decorative stock footage.
+- Palette: warm neutral background `#F4F1E9`; ink `#172B35`; teal `#2A9D8F`; amber `#E9B44C`; coral `#E07A5F`; support `#B8B2A6`; surface `#FFFEFA`.
+- Typography: Persian-capable Vazirmatn/Vazir fallback stack; RTL captions; 48 px bold; 1.55 line-height.
+- 1080 px canvas; central 820 px visual field; 76–80 px horizontal safe margins; captions fixed in a lower safe-area panel.
+- Flat fills, consistent 8–12 px structural strokes, round caps/joins, no bevels or heavy shadows.
+- One focal point per beat; semantic color is reinforced by shape and position, not color alone.
 
-## Style sheet
-| Role | Value | Use |
-|---|---|---|
-| Background | `#F4F1E9` | Warm neutral canvas |
-| Ink | `#172B35` | Contours, axes, primary text |
-| Primary | `#2A9D8F` | Main signal / positive path |
-| Accent | `#E9B44C` | Secondary category |
-| Coral | `#E07A5F` | Contrast category |
-| Support | `#B8B2A6` | Guides and quiet dividers |
-| Surface | `#FFFEFA` | Cards and diagram panels |
-
-- Typography: Vazirmatn/Vazir fallback stack; Persian RTL; 48 px bold captions, 1.55 line-height.
-- Grid: 1080 px canvas; central 820 px visual field; 76–80 px horizontal safe margins.
-- Shape vocabulary: circles, rounded rectangles, funnel polygon, bars, chart paths, check mark.
-- Stroke system: 8–12 px structural contours; 15–18 px primary paths; 4 px secondary guides; round caps and joins.
-- Depth policy: flat fills only; no bevels, texture, or heavy shadows.
-- One focal point per beat; accent color is always reinforced by shape or position, never color alone.
+## Narration and caption contract
+The test script is divided into eight phrase-sized TTS segments. Each phrase is generated as its own segment, so `build/timings.json` contains exact start/end boundaries for each cue. The scene displays only the currently spoken phrase and clears the caption during pauses.
+This verifies **phrase/segment-level synchronization**, not forced word-level alignment inside a TTS segment. The test must not claim word timestamps.
 
 ## Timed storyboard
-The renderer's fake-narration test produced a 19.007 s timeline. Visual phases are evenly divided by the timeline duration (4.752 s each); captions follow the actual sentence timings from `build/timings.json`.
+The four visual beats are tied to the narration timing data, not to equal quarters of total video duration:
 
-1. **0–4.752 s — Art direction / visual thesis.** Scatter small coral data points around a central field. A funnel gathers them; a teal focal mark resolves the noise. The metaphor establishes the whole video's argument.
-2. **4.752–9.504 s — Flat visual language.** Three equally weighted geometric cards (circle, triangle, diamond) sit inside one panel. Consistent spacing, semantic palette, and restrained geometry establish categories.
-3. **9.504–14.255 s — Line Art.** A chart frame and two distinct paths draw progressively. End nodes appear only after the paths reach their destinations. The lines encode relationships rather than decoration.
-4. **14.255–19.007 s — Graphic Motion.** Three bars grow upward from a common baseline; a trend arrow draws on; a check-mark result resolves beneath the chart.
+1. **Segments 1–2 — Storyboard / art direction:** scatter coral data points; progressively gather them through a funnel; resolve the teal focus mark last.
+2. **Segments 3–4 — Flat visual language / shot composition:** reveal three geometric category cards in a balanced panel; maintain focal hierarchy and negative space.
+3. **Segments 5–6 — Line art / diagram animation:** reveal axes, draw two meaningful routes, then reveal endpoint nodes only after the connectors arrive.
+4. **Segments 7–8 — Graphic motion / infographic:** grow three bars from a shared baseline, draw a trend arrow, and reveal the concluding check mark.
 
-## Scene action notes
-- Beat 1: reduce scatter opacity and scale while revealing the funnel; the focal mark resolves last.
-- Beat 2: reveal the card panel and settle it into the grid; no arbitrary bounce.
-- Beat 3: reveal axes first, then primary and secondary routes, then endpoint nodes.
-- Beat 4: grow bars from the shared baseline, draw the trend arrow, then reveal the final check.
-- All transforms are derived from absolute `setTime(t)`; no timers, random values, or CSS keyframe motion.
-- Hold the final result long enough to read.
+For each beat, start and end are read from the paired narration segment boundaries in `timings.json`. All object states are functions of absolute `setTime(t)`; the scene is deterministic at arbitrary seek times.
 
-## Renderer plan
-- Existing FARACHI `render.js`; no replacement renderer.
-- Chromium/Playwright frame capture, 1080×1920, 30 fps.
+## Renderer and validation
+- Existing FARACHI `render.js`; no replacement renderer or external animation framework.
+- Chromium/Playwright frame capture at 1080×1920 and 30 fps.
 - Local scene and generated timing JSON; no external assets.
-- Synthetic Persian narration and music are used for repeatable CI validation; this validates timing/mux, not the naturalness of the production TTS voice.
-- QA: scene contract, deterministic seek A→B→A, visible change between beats, output dimensions/fps, audio stream, duration agreement, freeze/black scan, and contact sheet.
+- Synthetic Persian speech and music make CI reproducible. They validate timeline/mux behavior, not the naturalness of production TTS.
+- Automated checks: eight non-overlapping phrase cues, caption replacement/clearing, RTL direction, safe-area bounds, stage-to-narration mapping, progressive connector reveal, endpoint order, visible chart pixels, A→B→A deterministic frames, browser errors/failed assets, output dimensions/fps/audio/duration, freeze/black scan, and contact sheet.
 
-## Preview review and defect log
-- First render passed the static audit, browser stage checks, seek determinism, media metadata, and freeze scan.
-- Manual contact-sheet inspection found a real design defect: the chart bars were outside their SVG clip rectangle, so the DOM geometry changed but the bars were invisible.
-- Corrective change: expanded the clip region to cover the graph and changed bars from overlapping width growth to separate upward-growing bars with a shared baseline.
-- A pixel-level browser assertion now checks that the first teal bar is visibly present in the rendered frame. The corrected render must pass this assertion and be inspected again before the skill is considered fully approved.
-
-## Acceptance rubric
-- Clear visual thesis and one focal point per beat.
-- Flat shapes have consistent geometry, spacing, and semantic color roles.
-- Line art reveals meaningful relationships progressively.
-- Graphic motion visibly changes the actual rendered pixels, not only DOM attributes.
-- Persian captions remain RTL and readable at phone size.
-- Deterministic A→B→A frame reproduction; no browser errors.
-- No prolonged freeze, missing audio, incorrect dimensions, or duration mismatch.
-
-## Status distinction
-- Planned: this document and storyboard.
-- Implemented: scene, timeline-driven animation, pixel assertions, and CI workflow.
-- Rendered: only when the latest corrected workflow artifact exists.
-- Visually inspected: first render inspected; corrected render remains pending until its new artifact is reviewed.
+## Acceptance and honest limits
+- Storyboard, flat/line-art language, shot composition, diagram sequence, timing/easing and phrase-level voice sync are exercised by the browser render.
+- Kinetic typography is only partially exercised: RTL phrase captions are verified, but a separate animated headline treatment is not yet rendered.
+- Infographic motion is exercised with a schematic bar chart; it is not a factual dataset and must not be presented as measured data.
+- Word-level forced alignment is not implemented by this test fixture.
+- Passing CI establishes technical correctness for this fixture, not a guarantee of artistic quality across arbitrary scripts. Human review of the final contact sheet/video remains required.
