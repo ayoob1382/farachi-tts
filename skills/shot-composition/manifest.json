@@ -1,0 +1,16 @@
+{
+  "id": "shot-composition",
+  "name": "FARACHI Shot Composition",
+  "version": "2.1.0",
+  "description": "Plans mobile-first focal hierarchy, spatial layout, negative space and safe areas.",
+  "entrypoint": "SKILL.md",
+  "status": "active",
+  "tags": [
+    "farachi",
+    "minimal-flat",
+    "line-art",
+    "composition",
+    "mobile-first",
+    "safe-area"
+  ]
+}
