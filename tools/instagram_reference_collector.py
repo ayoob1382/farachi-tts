@@ -3,7 +3,7 @@
 import argparse, json, re, subprocess, sys
 from pathlib import Path
 
-URL_RE = re.compile(r"^https?://(?:www\\.)?instagram\\.com/(?:reel|p|tv)/[A-Za-z0-9_-]+/?(?:\\?.*)?$")
+URL_RE = re.compile(r"^https?://(?:www\.)?instagram\.com/(?:reel|p|tv)/[A-Za-z0-9_-]+/?(?:\?.*)?$")
 
 def run(cmd):
     print("+", " ".join(map(str, cmd)), flush=True)
