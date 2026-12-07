@@ -1,8 +1,8 @@
 {
   "name": "FARACHI Minimal Flat + Line Art Skills",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "status": "active",
-  "description": "Focused motion-graphics skill set combining minimalist flat graphics and line art.",
+  "description": "Focused, renderer-compatible motion-graphics skill set for Persian educational videos using minimalist flat graphics and line art, with narration-led timing and visual QA.",
   "visual_style": {
     "primary": "minimalist-flat",
     "secondary": "line-art",
@@ -49,6 +49,48 @@
       "name": "FARACHI Video Rendering",
       "path": "skills/video-rendering/SKILL.md",
       "manifest": "skills/video-rendering/manifest.json",
+      "status": "active"
+    },
+    {
+      "id": "storyboard-direction",
+      "name": "FARACHI Storyboard Direction",
+      "path": "skills/storyboard-direction/SKILL.md",
+      "status": "active"
+    },
+    {
+      "id": "voice-motion-sync",
+      "name": "FARACHI Voice, Caption & Motion Synchronization",
+      "path": "skills/voice-motion-sync/SKILL.md",
+      "status": "active"
+    },
+    {
+      "id": "timing-easing",
+      "name": "FARACHI Timing & Easing",
+      "path": "skills/timing-easing/SKILL.md",
+      "status": "active"
+    },
+    {
+      "id": "kinetic-typography",
+      "name": "FARACHI Kinetic Typography",
+      "path": "skills/kinetic-typography/SKILL.md",
+      "status": "active"
+    },
+    {
+      "id": "shot-composition",
+      "name": "FARACHI Shot Composition",
+      "path": "skills/shot-composition/SKILL.md",
+      "status": "active"
+    },
+    {
+      "id": "diagram-animation",
+      "name": "FARACHI Diagram Animation",
+      "path": "skills/diagram-animation/SKILL.md",
+      "status": "active"
+    },
+    {
+      "id": "animated-infographics",
+      "name": "FARACHI Animated Infographics & Charts",
+      "path": "skills/animated-infographics/SKILL.md",
       "status": "active"
     }
   ]
