@@ -1,18 +1,141 @@
 {
   "title": "از داده‌های پراکنده تا یک نتیجه روشن",
-  "duration_seconds": 19.007,
-  "timebase": "absolute seconds; phase boundaries are duration_seconds / 4",
-  "easing": "cubic ease-in-out: x*x*(3-2*x), clamped to [0,1]",
+  "duration_seconds": null,
+  "duration_source": "build/timings.json:duration",
+  "timebase": "absolute seconds from generated TTS segment timing; frame conversion at renderer fps",
+  "narration_segments": 8,
+  "caption_granularity": "phrase-level; each phrase is a separately synthesized TTS segment with exact segment boundaries; not word-level forced alignment",
+  "beats": [
+    {
+      "id": "storyboard-art-direction",
+      "segments": [
+        0,
+        1
+      ],
+      "visual": "scatter → funnel → focus mark",
+      "start_ref": "timings.sentences[0].start",
+      "end_ref": "timings.sentences[1].end"
+    },
+    {
+      "id": "flat-language-composition",
+      "segments": [
+        2,
+        3
+      ],
+      "visual": "three category cards in balanced panel",
+      "start_ref": "timings.sentences[2].start",
+      "end_ref": "timings.sentences[3].end"
+    },
+    {
+      "id": "line-art-diagram",
+      "segments": [
+        4,
+        5
+      ],
+      "visual": "axes → progressive connectors → endpoint nodes",
+      "start_ref": "timings.sentences[4].start",
+      "end_ref": "timings.sentences[5].end"
+    },
+    {
+      "id": "graphic-motion-infographic",
+      "segments": [
+        6,
+        7
+      ],
+      "visual": "baseline bars → trend arrow → conclusion",
+      "start_ref": "timings.sentences[6].start",
+      "end_ref": "timings.sentences[7].end"
+    }
+  ],
   "elements": [
-    {"id":"noise","anchor":"visual field center (540,650)","start":0,"duration":4.752,"from":"10 coral points at full opacity, scale 1","to":"points faded to 5%, scale 0.55, translated (-100,40)","easing":"cubic","overlap":"filter begins during same beat","hold":"hidden after beat 1"},
-    {"id":"filter","anchor":"center (540,650)","start":0,"duration":4.752,"from":"opacity 0, scale 0.82, y -30","to":"opacity 1, scale 1, y 0","easing":"cubic","overlap":"overlaps scatter reduction","hold":"visible through beat 1"},
-    {"id":"focusMark","anchor":"center (540,650)","start":3.706,"duration":1.046,"from":"opacity 0","to":"opacity 1","easing":"cubic","overlap":"resolves after funnel appears","hold":"beat 1 end"},
-    {"id":"flat","anchor":"panel center (540,740)","start":4.752,"duration":4.752,"from":"opacity 0, y 24","to":"opacity 1, y 0","easing":"cubic","overlap":"three category cards appear together","hold":"beat 2"},
-    {"id":"lineart","anchor":"chart panel center (540,750)","start":9.504,"duration":4.752,"from":"axes visible; routes dash offset 1200/1000","to":"routes fully drawn; endpoint nodes visible","easing":"cubic","overlap":"primary and secondary paths draw in parallel","hold":"beat 3 end"},
-    {"id":"routeA","anchor":"path from (250,940) to (830,500)","start":9.504,"duration":4.752,"from":"stroke-dashoffset 1200","to":"stroke-dashoffset 0","easing":"cubic","overlap":"nodeA appears as path completes","hold":"beat 3"},
-    {"id":"routeB","anchor":"path from (250,980) to (830,790)","start":9.504,"duration":4.752,"from":"stroke-dashoffset 1000","to":"stroke-dashoffset 0","easing":"cubic","overlap":"nodeB appears as path completes","hold":"beat 3"},
-    {"id":"motion","anchor":"chart panel center (540,740)","start":14.255,"duration":4.752,"from":"opacity 0, y 18; bars height 0","to":"opacity 1, y 0; bars 110/200/320 px high","easing":"cubic","overlap":"trend arrow draws while bars grow","hold":"beat 4"},
-    {"id":"trendArrow","anchor":"from (260,870) to (820,480)","start":14.255,"duration":4.752,"from":"stroke-dashoffset 1000","to":"stroke-dashoffset 0","easing":"cubic","overlap":"parallel to bar growth","hold":"beat 4"},
-    {"id":"result","anchor":"center (540,1330)","start":17.676,"duration":1.331,"from":"opacity 0, scale 0.72","to":"opacity 1, scale 1","easing":"cubic","overlap":"reveals after chart is legible","hold":"final resolution"}
+    {
+      "id": "noise",
+      "beat": "storyboard-art-direction",
+      "from": "10 coral points at full opacity, scale 1",
+      "to": "points faded to 5%, scale 0.55, translated (-100,40)",
+      "easing": "cubic ease-in-out",
+      "hold": "hidden after beat"
+    },
+    {
+      "id": "filter",
+      "beat": "storyboard-art-direction",
+      "from": "opacity 0, scale .82, y -30",
+      "to": "opacity 1, scale 1, y 0",
+      "easing": "cubic ease-in-out",
+      "hold": "visible through beat"
+    },
+    {
+      "id": "focusMark",
+      "beat": "storyboard-art-direction",
+      "from": "opacity 0",
+      "to": "opacity 1 during final 22% of beat",
+      "easing": "cubic ease-out",
+      "hold": "beat end"
+    },
+    {
+      "id": "flat",
+      "beat": "flat-language-composition",
+      "from": "opacity 0, y 24",
+      "to": "opacity 1, y 0",
+      "easing": "cubic ease-in-out",
+      "hold": "beat"
+    },
+    {
+      "id": "routeA",
+      "beat": "line-art-diagram",
+      "from": "stroke-dashoffset 1200",
+      "to": "stroke-dashoffset 0",
+      "easing": "cubic ease-in-out",
+      "hold": "beat"
+    },
+    {
+      "id": "routeB",
+      "beat": "line-art-diagram",
+      "from": "stroke-dashoffset 1000",
+      "to": "stroke-dashoffset 0",
+      "easing": "cubic ease-in-out",
+      "hold": "beat"
+    },
+    {
+      "id": "nodeA-nodeB",
+      "beat": "line-art-diagram",
+      "from": "opacity 0",
+      "to": "opacity 1 after 95% connector progress",
+      "easing": "cubic ease-out",
+      "hold": "beat end"
+    },
+    {
+      "id": "bars",
+      "beat": "graphic-motion-infographic",
+      "from": "height 0 at shared baseline",
+      "to": "120/200/320 px",
+      "easing": "cubic ease-in-out",
+      "hold": "final result"
+    },
+    {
+      "id": "trendArrow",
+      "beat": "graphic-motion-infographic",
+      "from": "stroke-dashoffset 1000",
+      "to": "stroke-dashoffset 0",
+      "easing": "cubic ease-in-out",
+      "hold": "final result"
+    },
+    {
+      "id": "result",
+      "beat": "graphic-motion-infographic",
+      "from": "opacity 0, scale .72",
+      "to": "opacity 1, scale 1 during final 28% of beat",
+      "easing": "cubic ease-out",
+      "hold": "final read"
+    }
+  ],
+  "quality_gates": [
+    "caption cue boundaries follow actual TTS phrase segment boundaries",
+    "no full-script caption block",
+    "Persian RTL and safe-area bounds",
+    "A-B-A deterministic frame reproduction",
+    "visible connector and chart pixels",
+    "audio/video stream and duration verification",
+    "no prolonged freeze or blank output"
   ]
 }
