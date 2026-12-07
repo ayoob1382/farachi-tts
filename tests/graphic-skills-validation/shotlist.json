@@ -1,0 +1,79 @@
+{
+  "version": "1.0",
+  "project": "FARACHI graphic skills validation",
+  "aspect_ratio": "9:16",
+  "resolution": {
+    "width": 1080,
+    "height": 1920
+  },
+  "fps": 30,
+  "timebase": "absolute seconds from build/timings.json",
+  "timing_source": "TTS segment boundaries; phrase-level, not word-level forced alignment",
+  "scenes": [
+    {
+      "scene_id": "beat-01-gather-signal",
+      "narration_segments": [
+        0,
+        1
+      ],
+      "visual_thesis": "Scattered observations become one focused signal.",
+      "focal_element": "funnel and teal focus mark",
+      "composition": "centered funnel with dispersed coral points; caption-safe lower band",
+      "motion_events": [
+        "scatter-reduce-and-converge",
+        "funnel-reveal",
+        "focus-mark-resolve"
+      ],
+      "transition_out": "match composition into category panel"
+    },
+    {
+      "scene_id": "beat-02-classify",
+      "narration_segments": [
+        2,
+        3
+      ],
+      "visual_thesis": "Simple visual language makes differences easy to compare.",
+      "focal_element": "three geometric category cards",
+      "composition": "balanced three-card grid; equal visual weight and negative space",
+      "motion_events": [
+        "panel-reveal",
+        "card-settle",
+        "supporting-lines-reveal"
+      ],
+      "transition_out": "cut/shape transition to chart frame"
+    },
+    {
+      "scene_id": "beat-03-show-relationships",
+      "narration_segments": [
+        4,
+        5
+      ],
+      "visual_thesis": "Lines reveal how components relate.",
+      "focal_element": "two connected paths",
+      "composition": "stable chart frame with clear axes and endpoints",
+      "motion_events": [
+        "axes-hold",
+        "route-a-draw",
+        "route-b-draw",
+        "endpoint-nodes-reveal"
+      ],
+      "transition_out": "reuse graph baseline as bar-chart baseline"
+    },
+    {
+      "scene_id": "beat-04-reveal-result",
+      "narration_segments": [
+        6,
+        7
+      ],
+      "visual_thesis": "Purposeful motion makes the path to a conclusion visible.",
+      "focal_element": "growing bars and final check mark",
+      "composition": "three bars on common baseline; arrow and result centered; caption safe area",
+      "motion_events": [
+        "bars-grow",
+        "trend-arrow-draw",
+        "result-check-resolve"
+      ],
+      "transition_out": "hold final resolved state"
+    }
+  ]
+}
