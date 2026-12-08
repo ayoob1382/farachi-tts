@@ -71,6 +71,15 @@ jobs:
           npx givemotion analyze out/real-voice.mp4 --motion --strips 2 > analysis.txt
           ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,sample_rate,channels -of json out/real-voice.mp4 > media-metadata.json
           ffmpeg -v error -i out/real-voice.mp4 -f null -
+          python - <<'PY'
+          import json, wave
+          meta=json.load(open('media-metadata.json'))
+          video=float(meta['format']['duration'])
+          with wave.open('build/voice.wav','rb') as w: audio=w.getnframes()/w.getframerate()
+          print('final audio/video:',round(audio,3),round(video,3))
+          assert abs(video-audio) <= 0.12, (audio,video)
+          print('PASS: final MP4 duration matches real narration')
+          PY
       - name: Upload real voice evidence
         if: always()
         uses: actions/upload-artifact@v4
