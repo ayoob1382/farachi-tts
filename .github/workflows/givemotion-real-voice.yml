@@ -1,0 +1,95 @@
+name: Givemotion real Persian voice integration
+on:
+  push:
+    branches:
+      - eval/givemotion-2026-12-09
+    paths:
+      - tests/givemotion-evaluation/real-voice-script.json
+      - tests/givemotion-evaluation/build_real_voice.py
+      - .github/workflows/givemotion-real-voice.yml
+permissions:
+  contents: read
+env:
+  GIVEMOTION_NO_SANDBOX: "1"
+  FARACHI_SKIP_VOICE_OUTLIER_REGEN: "1"
+jobs:
+  real-voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-vazirmatn
+          pip install numpy
+      - name: Install Givemotion and caption block
+        run: |
+          npm init -y
+          npm install --no-audit --no-fund givemotion@0.1.8
+          npx givemotion install
+          npx givemotion skill
+          npx givemotion add captions
+          sed -i 's/letter-spacing:-.01em;//' blocks/captions.html
+          cp /usr/share/fonts/truetype/vazirmatn/Vazirmatn[wght].ttf ./Vazirmatn-VF.ttf || find /usr/share/fonts -iname '*Vazirmatn*.ttf' -print -quit | xargs -I{} cp '{}' ./Vazirmatn-VF.ttf
+      - name: Generate real Persian Gemini narration
+        env:
+          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+        run: |
+          python build_audio.py tests/givemotion-evaluation/real-voice-script.json --out build
+          test -s build/voice.wav
+          test -s build/timings.json
+      - name: Build voice-timed composition and captions
+        run: |
+          python tests/givemotion-evaluation/build_real_voice.py
+          python - <<'PY'
+          import json, wave
+          t=json.load(open('build/timings.json',encoding='utf-8'))
+          with wave.open('build/voice.wav','rb') as w: actual=w.getnframes()/w.getframerate()
+          assert abs(actual-t['duration']) < .06, (actual,t['duration'])
+          assert len(t['sentences']) == 4
+          for a,b in zip(t['sentences'],t['sentences'][1:]): assert a['end'] <= b['start']
+          print('audio seconds:',round(actual,3),'timing seconds:',t['duration'])
+          print('sentence boundaries:',[(round(x['start'],2),round(x['end'],2)) for x in t['sentences']])
+          PY
+      - name: Check, inspect and render
+        run: |
+          npx givemotion doctor
+          npx givemotion check real-voice.html --json
+          npx givemotion inspect real-voice.html --json > inspect.json
+          npx givemotion captions captions.srt --words 1 > captions-preview.txt
+          npx givemotion still real-voice.html -t 2 -o still-01.png
+          npx givemotion still real-voice.html -t 7 -o still-02.png
+          npx givemotion still real-voice.html -t 12 -o still-03.png
+          npx givemotion snapshot real-voice.html
+          npx givemotion review real-voice.html
+          npx givemotion render real-voice.html -o out/real-voice.mp4 --quality draft
+          npx givemotion analyze out/real-voice.mp4 --motion --strips 2 > analysis.txt
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,sample_rate,channels -of json out/real-voice.mp4 > media-metadata.json
+          ffmpeg -v error -i out/real-voice.mp4 -f null -
+      - name: Upload real voice evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: givemotion-real-persian-voice
+          path: |
+            real-voice.html
+            captions.srt
+            captions-preview.txt
+            build/voice.wav
+            build/timings.json
+            out/real-voice.mp4
+            still-*.png
+            snapshots/
+            review/
+            inspect.json
+            analysis.txt
+            media-metadata.json
+          retention-days: 30
