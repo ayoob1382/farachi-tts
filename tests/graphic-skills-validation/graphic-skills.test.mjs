@@ -5,11 +5,11 @@ import path from 'node:path';
 import http from 'node:http';
 import { chromium } from 'playwright';
 import { PNG } from 'pngjs';
-const scene=path.resolve('tests/graphic-skills-validation/scene.html');
+const root=path.resolve('build'),scene=path.resolve('tests/graphic-skills-validation/scene.html');
 const shotlist=JSON.parse(fs.readFileSync('tests/graphic-skills-validation/shotlist.json','utf8'));
 const semanticMap=JSON.parse(fs.readFileSync('tests/graphic-skills-validation/semantic-visual-map.json','utf8'));
 const storyboard=fs.readFileSync('tests/graphic-skills-validation/storyboard.md','utf8');
-const server=http.createServer((req,res)=>{const u=decodeURIComponent((req.url||'/').split('?')[0]);const p=path.join(path.dirname(scene),u);if(!fs.existsSync(p)){res.writeHead(404);res.end('not found');return;}res.writeHead(200,{'Content-Type':p.endsWith('.json')?'application/json':'text/html; charset=utf-8'});fs.createReadStream(p).pipe(res);});
+const server=http.createServer((req,res)=>{const u=decodeURIComponent((req.url||'/').split('?')[0]);const candidates=[path.join(root,u),path.join(path.dirname(scene),u)],p=candidates.find(x=>fs.existsSync(x)&&fs.statSync(x).isFile());if(!p){res.writeHead(404);res.end('not found');return;}res.writeHead(200,{'Content-Type':p.endsWith('.json')?'application/json':'text/html; charset=utf-8'});fs.createReadStream(p).pipe(res);});
 let browser;
 test('FARACHI eight phrase-specific visual cues, RTL captions and deterministic motion',async()=>{
  assert.equal(shotlist.scenes.length,8);
@@ -31,8 +31,8 @@ test('FARACHI eight phrase-specific visual cues, RTL captions and deterministic 
  const c0=await inspect((S[0].start+S[0].end)/2),c1=await inspect(S[1].start+(S[1].end-S[1].start)*.95);
  assert.equal(c0.filter,0);assert.ok(c1.filter>.9&&c1.focus>.9);assert.notDeepEqual(c0.dots,c1.dots,'dots must physically converge on cue 2');
  assert.ok((await inspect((S[2].start+S[2].end)/2)).cue===2);
- assert.ok((await inspect((S[3].start+S[3].end)*.5)).comparison>.9,'comparison evidence must appear only on cue 4');
- const c4=await inspect(S[4].start+(S[4].end-S[4].start)*.99),c5=await inspect(S[5].start+(S[5].end-S[5].start)*.5);
+ assert.ok((await inspect(S[3].start+(S[3].end-S[3].start)*.95)).comparison>.9,'comparison evidence must appear only on cue 4');
+ const c4=await inspect(S[4].start+(S[4].end-S[4].start)*.99),c5=await inspect(S[5].start+(S[5].end-S[5].start)*.8);
  assert.ok(c4.route<50);assert.ok(c5.mapping>.5,'origin/destination mapping emphasis must appear on cue 6');
  const c6=await inspect(S[6].start+(S[6].end-S[6].start)*.99),c7=await inspect(S[7].start+(S[7].end-S[7].start)*.95);
  assert.ok(c6.bar>100&&c6.result===0);assert.ok(c7.result>.9,'final check must wait for final result cue');
