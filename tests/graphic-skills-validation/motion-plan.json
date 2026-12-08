@@ -7,43 +7,75 @@
   "caption_granularity": "phrase-level; each phrase is a separately synthesized TTS segment with exact segment boundaries; not word-level forced alignment",
   "beats": [
     {
-      "id": "storyboard-art-direction",
+      "id": "cue-01",
       "segments": [
-        0,
+        0
+      ],
+      "visual": "scattered dots, no funnel yet",
+      "start_ref": "timings.sentences[0].start",
+      "end_ref": "timings.sentences[0].end"
+    },
+    {
+      "id": "cue-02",
+      "segments": [
         1
       ],
-      "visual": "scatter → funnel → focus mark",
-      "start_ref": "timings.sentences[0].start",
+      "visual": "funnel collects dots into one focal mark",
+      "start_ref": "timings.sentences[1].start",
       "end_ref": "timings.sentences[1].end"
     },
     {
-      "id": "flat-language-composition",
+      "id": "cue-03",
       "segments": [
-        2,
+        2
+      ],
+      "visual": "three distinct category cards side by side",
+      "start_ref": "timings.sentences[2].start",
+      "end_ref": "timings.sentences[2].end"
+    },
+    {
+      "id": "cue-04",
+      "segments": [
         3
       ],
-      "visual": "three category cards in balanced panel",
-      "start_ref": "timings.sentences[2].start",
+      "visual": "visible shared feature and differences across cards",
+      "start_ref": "timings.sentences[3].start",
       "end_ref": "timings.sentences[3].end"
     },
     {
-      "id": "line-art-diagram",
+      "id": "cue-05",
       "segments": [
-        4,
+        4
+      ],
+      "visual": "two separate colored routes draw to endpoints",
+      "start_ref": "timings.sentences[4].start",
+      "end_ref": "timings.sentences[4].end"
+    },
+    {
+      "id": "cue-06",
+      "segments": [
         5
       ],
-      "visual": "axes → progressive connectors → endpoint nodes",
-      "start_ref": "timings.sentences[4].start",
+      "visual": "both origin-to-destination mappings stay readable",
+      "start_ref": "timings.sentences[5].start",
       "end_ref": "timings.sentences[5].end"
     },
     {
-      "id": "graphic-motion-infographic",
+      "id": "cue-07",
       "segments": [
-        6,
+        6
+      ],
+      "visual": "three bars grow to different heights with trend arrow",
+      "start_ref": "timings.sentences[6].start",
+      "end_ref": "timings.sentences[6].end"
+    },
+    {
+      "id": "cue-08",
+      "segments": [
         7
       ],
-      "visual": "baseline bars → trend arrow → conclusion",
-      "start_ref": "timings.sentences[6].start",
+      "visual": "final check resolves after chart is established",
+      "start_ref": "timings.sentences[7].start",
       "end_ref": "timings.sentences[7].end"
     }
   ],
@@ -136,6 +168,7 @@
     "A-B-A deterministic frame reproduction",
     "visible connector and chart pixels",
     "audio/video stream and duration verification",
-    "no prolonged freeze or blank output"
+    "no prolonged freeze or blank output",
+    "one motion beat maps to each narration phrase segment, not a paired two-phrase scene"
   ]
 }
