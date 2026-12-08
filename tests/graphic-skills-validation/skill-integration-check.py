@@ -14,7 +14,7 @@ for sid in required:
     p = ROOT / active[sid]["path"]
     assert p.is_file() and p.stat().st_size > 100, f"Missing/empty skill guide: {p}"
 
-shotlist = json.loads((FIXTURE / "shotlist.json").read_text(encoding="utf-8"))
+semantic_map = json.loads((FIXTURE / "semantic-visual-map.json").read_text(encoding="utf-8"))\nshotlist = json.loads((FIXTURE / "shotlist.json").read_text(encoding="utf-8"))
 motion = json.loads((FIXTURE / "motion-plan.json").read_text(encoding="utf-8"))
 script_data = json.loads((FIXTURE / "script.json").read_text(encoding="utf-8"))
 storyboard = (FIXTURE / "storyboard.md").read_text(encoding="utf-8")
@@ -31,13 +31,13 @@ assert re.search(r"## Beat 1[\s\S]*## Beat 4", storyboard), "Storyboard should d
 assert "window.setTime" in scene and "window.ready=true" in scene.replace(" ", ""), "Renderer must expose deterministic setTime and ready contract"
 assert "T.sentences" in scene and "start" in scene and "end" in scene, "Caption and scene timing must use generated audio cues"
 assert "$('caption').textContent=active?active.text:''" in scene, "Only active phrase caption should be rendered, not whole script"
-assert script_data, "Narration fixture is empty"
+assert script_data, "Narration fixture is empty"\nassert len(semantic_map.get("checks", [])) == len(script_data.get("segments", [])), "Every narration phrase must have a semantic visual QA entry"\nassert all(c.get("must_show") and c.get("segment") == i for i, c in enumerate(semantic_map["checks"])), "Every phrase needs ordered, explicit visual evidence"\nassert "Semantic match gate" in (ROOT / active["storyboard-direction"]["path"]).read_text(encoding="utf-8"), "Storyboard skill must require semantic match gate"\nassert "Semantic synchronization gate" in (ROOT / active["voice-motion-sync"]["path"]).read_text(encoding="utf-8"), "Sync skill must separately validate semantic alignment"
 print(json.dumps({
   "result":"PASS",
   "activeSkillDocsVerified":sorted(required),
   "storyboardSceneCount":len(scenes),
   "motionBeatCount":len(motion.get("beats",[])),
-  "captionContract":"phrase-level TTS cue timing; not forced word alignment",
+  "captionContract":"phrase-level TTS cue timing; not forced word alignment",\n  "semanticAlignment":"each narration phrase has explicit must-show visual evidence",
   "timebase":"absolute generated audio timeline",
   "renderer":"existing deterministic window.setTime contract",
   "note":"Static integration contract only; browser/render QA is a separate workflow step."
