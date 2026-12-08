@@ -14,7 +14,8 @@ for sid in required:
     p = ROOT / active[sid]["path"]
     assert p.is_file() and p.stat().st_size > 100, f"Missing/empty skill guide: {p}"
 
-semantic_map = json.loads((FIXTURE / "semantic-visual-map.json").read_text(encoding="utf-8"))\nshotlist = json.loads((FIXTURE / "shotlist.json").read_text(encoding="utf-8"))
+semantic_map = json.loads((FIXTURE / "semantic-visual-map.json").read_text(encoding="utf-8"))
+shotlist = json.loads((FIXTURE / "shotlist.json").read_text(encoding="utf-8"))
 motion = json.loads((FIXTURE / "motion-plan.json").read_text(encoding="utf-8"))
 script_data = json.loads((FIXTURE / "script.json").read_text(encoding="utf-8"))
 storyboard = (FIXTURE / "storyboard.md").read_text(encoding="utf-8")
