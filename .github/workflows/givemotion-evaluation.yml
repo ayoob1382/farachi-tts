@@ -1,0 +1,182 @@
+name: Givemotion evaluation
+on:
+  push:
+    branches:
+      - eval/givemotion-2026-12-09
+permissions:
+  contents: read
+jobs:
+  render-evaluation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install Givemotion 0.1.8
+        run: |
+          npm init -y
+          npm install --no-audit --no-fund givemotion@0.1.8
+          npx givemotion install
+      - name: Clone and validate Persian Motion Director
+        run: |
+          git clone --depth 1 https://github.com/atmirrr/persian-motion-director.git /tmp/persian-motion-director
+          python3 -m pip install --break-system-packages uharfbuzz fonttools
+          printf '%s\n' 'خورشید آب دریاچه را گرم می‌کند.' 'بخار آب بالا می‌رود و سرد می‌شود.' 'بخار سردشده به قطره‌های آب تبدیل می‌شود.' 'قطره‌ها می‌بارند و آب دوباره جمع می‌شود.' > copy-fa.txt
+          python3 /tmp/persian-motion-director/scripts/lint_persian.py copy copy-fa.txt
+          python3 /tmp/persian-motion-director/scripts/shape_persian.py /tmp/persian-motion-director/assets/sketches/fonts/Vazirmatn-VF.ttf "چرخه آب" --wght 800
+      - name: Create deterministic narration proxy
+        run: |
+          ffmpeg -y -f lavfi -i "sine=frequency=180:duration=12.3" -af "volume=0.18,afade=t=in:st=0:d=0.3,afade=t=out:st=11.5:d=0.8" -ar 48000 -ac 2 narration-proxy.wav
+      - name: Create Persian explainer composition
+        run: |
+          cat > water-cycle.html <<'HTML'
+          <!doctype html>
+          <html lang="fa" dir="rtl" data-width="1080" data-height="1920" data-fps="30" data-duration="12.3" data-background="#071521">
+          <head>
+          <meta charset="utf-8">
+          <style>
+            * { box-sizing: border-box; }
+            body { margin:0; overflow:hidden; background:#071521; color:#f4f8fc; font-family:Vazirmatn,Inter,sans-serif; }
+            .scene { position:relative; width:1080px; height:1920px; overflow:hidden; }
+            .caption { position:absolute; z-index:20; left:70px; right:70px; bottom:105px; min-height:170px; display:grid; place-items:center; text-align:center; direction:rtl; font-size:56px; line-height:1.55; font-weight:700; color:#f7fbff; background:rgba(8,24,37,.92); border:2px solid rgba(255,255,255,.16); border-radius:28px; padding:24px 32px; }
+            .eyebrow { position:absolute; top:105px; right:76px; font-size:34px; color:#a8c1d3; letter-spacing:0; }
+            .title { position:absolute; top:175px; right:76px; left:76px; font-size:78px; line-height:1.3; font-weight:900; }
+            .sun { position:absolute; width:220px; height:220px; border-radius:50%; right:125px; top:380px; background:#ffcb65; box-shadow:0 0 0 30px rgba(255,203,101,.12),0 0 90px rgba(255,203,101,.3); animation:pulse 3s ease-in-out infinite alternate; }
+            .lake { position:absolute; left:-80px; right:-80px; bottom:400px; height:440px; border-radius:50% 50% 0 0; background:#147da0; border-top:12px solid #68d6e5; }
+            .wave { position:absolute; height:8px; border-radius:20px; background:#8be7ee; opacity:.8; animation:wave 2.4s ease-in-out infinite alternate; }
+            .vapour { position:absolute; width:18px; height:150px; border-radius:50%; border-left:9px solid #a6e8ed; opacity:.85; animation:rise 2.2s ease-in-out infinite; }
+            .vapour.v1 { left:310px; bottom:780px; transform:rotate(15deg); }
+            .vapour.v2 { left:490px; bottom:760px; animation-delay:.35s; }
+            .vapour.v3 { left:660px; bottom:790px; transform:rotate(-15deg); animation-delay:.7s; }
+            .cloud { position:absolute; top:560px; left:180px; width:720px; height:310px; }
+            .cloud i { position:absolute; display:block; border-radius:50%; background:#e9f4f6; box-shadow:inset 0 -12px 0 rgba(79,127,151,.12); }
+            .cloud i:nth-child(1){width:300px;height:220px;left:45px;top:80px}
+            .cloud i:nth-child(2){width:330px;height:300px;left:220px;top:0}
+            .cloud i:nth-child(3){width:300px;height:220px;left:400px;top:85px}
+            .cloud-base {position:absolute;left:65px;right:65px;bottom:15px;height:145px;border-radius:90px;background:#e9f4f6}
+            .drop { position:absolute; width:32px; height:48px; border-radius:55% 55% 55% 8%; transform:rotate(45deg); background:#59d5ec; box-shadow:inset -5px -5px 0 rgba(0,72,110,.12); }
+            .rain { position:absolute; top:930px; left:160px; right:160px; height:500px; }
+            .rain .drop { animation:fall 1.15s linear infinite; }
+            .rain .drop:nth-child(1){left:10%;animation-delay:0s}
+            .rain .drop:nth-child(2){left:29%;animation-delay:.3s}
+            .rain .drop:nth-child(3){left:49%;animation-delay:.6s}
+            .rain .drop:nth-child(4){left:69%;animation-delay:.15s}
+            .rain .drop:nth-child(5){left:89%;animation-delay:.8s}
+            .ground {position:absolute;left:-100px;right:-100px;bottom:360px;height:330px;background:#176d62;border-radius:48% 52% 0 0}
+            .river {position:absolute;left:90px;right:90px;bottom:520px;height:150px;border:18px solid #61d7e6;border-top:0;border-left:0;border-radius:0 0 90% 30%;transform:rotate(-8deg)}
+            .pool {position:absolute;left:150px;right:150px;bottom:390px;height:220px;background:#1485a6;border:12px solid #7be5ec;border-radius:50%;animation:fill 2s ease-in-out infinite alternate}
+            .sunray {position:absolute;right:235px;top:610px;width:9px;height:310px;background:#ffcf73;transform:rotate(25deg);transform-origin:top;opacity:.65}
+            .label {position:absolute;font-size:40px;font-weight:800;color:#bcecf0}
+            @keyframes pulse {to{transform:scale(1.08);box-shadow:0 0 0 48px rgba(255,203,101,.08),0 0 130px rgba(255,203,101,.4)}}
+            @keyframes wave {to{transform:translateX(65px) scaleX(.78);opacity:.4}}
+            @keyframes rise {0%{translate:0 70px;opacity:0}40%{opacity:1}100%{translate:22px -130px;opacity:0}}
+            @keyframes fall {0%{transform:translateY(-80px) rotate(45deg);opacity:0}15%{opacity:1}100%{transform:translateY(430px) rotate(45deg);opacity:0}}
+            @keyframes fill {to{transform:scaleY(1.13);filter:brightness(1.15)}}
+            @keyframes draw {to{stroke-dashoffset:0}}
+            .scene h2 {animation:rise .75s ease-out both}
+            .scene .caption {animation:captionIn .55s .25s cubic-bezier(.16,1,.3,1) both}
+            @keyframes captionIn {from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+            svg {overflow:visible}
+          </style>
+          </head>
+          <body>
+            <main data-sequence>
+              <section class="scene" data-duration="3.3" data-transition="push-left 0.3">
+                <div class="eyebrow">۱ از ۴ · آغاز چرخه</div>
+                <h1 class="title">چرخهٔ آب</h1>
+                <div class="sun"></div><div class="sunray"></div>
+                <div class="lake"></div>
+                <div class="wave" style="left:130px;right:230px;bottom:650px"></div>
+                <div class="wave" style="left:300px;right:100px;bottom:560px;animation-delay:.7s"></div>
+                <div class="vapour v1"></div><div class="vapour v2"></div><div class="vapour v3"></div>
+                <div class="label" style="left:120px;top:1030px">تبخیر</div>
+                <div class="caption">خورشید آب دریاچه را گرم می‌کند.</div>
+              </section>
+              <section class="scene" data-duration="3.3" data-transition="push-left 0.3">
+                <div class="eyebrow">۲ از ۴ · تغییر حالت</div>
+                <h2 class="title">بخار آب سرد می‌شود</h2>
+                <div class="cloud"><i></i><i></i><i></i><div class="cloud-base"></div></div>
+                <div class="drop" style="left:310px;top:1000px;animation:rise 1.5s ease-in-out infinite"></div>
+                <div class="drop" style="left:530px;top:1050px;animation:rise 1.8s .25s ease-in-out infinite"></div>
+                <svg style="position:absolute;left:110px;top:930px;width:860px;height:380px" viewBox="0 0 860 380">
+                  <path d="M100 300 C180 180 260 190 320 90 M430 320 C430 220 470 190 500 110 M650 300 C620 220 680 180 730 90" fill="none" stroke="#9de9ee" stroke-width="12" stroke-linecap="round" stroke-dasharray="600" stroke-dashoffset="600" style="animation:draw 1.4s .2s ease-out forwards"/>
+                </svg>
+                <div class="label" style="right:120px;top:1120px">میعان</div>
+                <div class="caption">بخار سردشده به قطره‌های آب تبدیل می‌شود.</div>
+              </section>
+              <section class="scene" data-duration="3.3" data-transition="push-left 0.3">
+                <div class="eyebrow">۳ از ۴ · بازگشت آب</div>
+                <h2 class="title">ابرها باران می‌سازند</h2>
+                <div class="cloud" style="top:490px;transform:scale(1.08)"><i></i><i></i><i></i><div class="cloud-base"></div></div>
+                <div class="rain"><i class="drop"></i><i class="drop"></i><i class="drop"></i><i class="drop"></i><i class="drop"></i></div>
+                <div class="ground"></div>
+                <div class="label" style="left:125px;top:1360px">بارش</div>
+                <div class="caption">قطره‌ها از ابرها به زمین می‌بارند.</div>
+              </section>
+              <section class="scene" data-duration="3.3">
+                <div class="eyebrow">۴ از ۴ · کامل‌شدن چرخه</div>
+                <h2 class="title">آب دوباره جمع می‌شود</h2>
+                <div class="sun" style="width:145px;height:145px;top:420px;right:160px"></div>
+                <div class="ground"></div>
+                <div class="river"></div><div class="pool"></div>
+                <svg style="position:absolute;left:110px;top:870px;width:860px;height:450px" viewBox="0 0 860 450">
+                  <path d="M80 80 C240 30 280 250 430 220 S650 140 780 320" fill="none" stroke="#8cebf0" stroke-width="20" stroke-linecap="round" stroke-dasharray="1200" stroke-dashoffset="1200" style="animation:draw 1.8s .2s ease-out forwards"/>
+                  <path d="M710 275 L780 320 L700 350" fill="none" stroke="#8cebf0" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div class="label" style="right:135px;top:1220px">جمع‌آوری</div>
+                <div class="caption">آب در رودخانه‌ها و دریاچه‌ها جمع می‌شود.</div>
+              </section>
+            </main>
+            <audio src="narration-proxy.wav" data-volume="0.35"></audio>
+          </body>
+          </html>
+          HTML
+          cat > brief.md <<'BRIEF'
+          # چرخه آب — آزمون موشن‌گرافیک فارسی
+          12.3-second vertical explainer, 1080x1920, four semantic beats.
+          - 0.0–3.0: solar heat causes evaporation; sun, lake, rising vapour.
+          - 3.0–6.0: cooling vapour condenses; cloud and water droplets.
+          - 6.0–9.0: precipitation; cloud, falling rain, ground.
+          - 9.0–12.3: collection/runoff; river feeds lake.
+          Each beat must have a distinct, semantically correct visual. Persian phrase captions must be separate, timed per beat, and RTL.
+          BRIEF
+      - name: Engine doctor and static checks
+        run: |
+          npx givemotion doctor
+          npx givemotion check water-cycle.html --json
+          npx givemotion inspect water-cycle.html --json > inspect.json
+      - name: Render and review
+        run: |
+          npx givemotion still water-cycle.html -t 1.5 -o still-01.png
+          npx givemotion still water-cycle.html -t 4.5 -o still-02.png
+          npx givemotion still water-cycle.html -t 7.5 -o still-03.png
+          npx givemotion still water-cycle.html -t 10.8 -o still-04.png
+          npx givemotion snapshot water-cycle.html
+          npx givemotion review water-cycle.html
+          npx givemotion render water-cycle.html -o out/water-cycle.mp4 --quality draft
+          npx givemotion analyze out/water-cycle.mp4 --motion --strips 2 > analysis.txt
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,sample_rate,channels -of json out/water-cycle.mp4 > media-metadata.json
+      - name: Upload evaluation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: givemotion-evaluation
+          path: |
+            water-cycle.html
+            brief.md
+            copy-fa.txt
+            still-*.png
+            snapshots/
+            review/
+            out/
+            inspect.json
+            analysis.txt
+            media-metadata.json
+            narration-proxy.wav
+          if-no-files-found: warn
