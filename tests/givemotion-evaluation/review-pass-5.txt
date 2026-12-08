@@ -1,0 +1,1 @@
+Fifth-pass trigger: review brief uses ASCII time ranges so beat-by-beat frame QA is generated.
