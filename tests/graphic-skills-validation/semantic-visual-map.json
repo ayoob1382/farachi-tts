@@ -4,19 +4,231 @@
   "review_status": "REQUIRES_RENDER_REVIEW",
   "automated_checks_are_not_semantic_approval": true,
   "cues": [
-    {"segment":0,"phrase":"اول، داده‌ها پراکنده‌اند و هرکدام گوشه‌ای افتاده‌اند.","visual_evidence":["10 separate coral dots, spatially scattered"],"scene_ids":["noise"],"reject_if":["dots already gathered","funnel or final result dominates frame"]},
-    {"segment":1,"phrase":"بعد، قیف آن‌ها را جمع می‌کند تا یک نکته اصلی باقی بماند.","visual_evidence":["funnel shape appears","dots visibly converge toward funnel","single teal focal mark resolves"],"scene_ids":["filter","focusMark"],"reject_if":["funnel shown without convergence","only generic check icon appears"]},
-    {"segment":2,"phrase":"حالا سه دسته را کنار هم می‌گذاریم تا تفاوتشان دیده شود.","visual_evidence":["three simultaneous side-by-side cards","three distinct category symbols"],"scene_ids":["flat"],"reject_if":["cards are not all visible together","three cards look identical"]},
-    {"segment":3,"phrase":"با مقایسه کارت‌ها، شباهت و تفاوت هر دسته روشن می‌شود.","visual_evidence":["shared card baseline or feature","different card symbols/features visible simultaneously"],"scene_ids":["flatPills"],"reject_if":["decorative blank pills only","no visible basis for comparison"]},
-    {"segment":4,"phrase":"خط‌ها دو مسیر جدا را به نقطه‌های مشخص وصل می‌کنند.","visual_evidence":["two distinct colored routes draw separately","route endpoints visible"],"scene_ids":["routeA","routeB","nodeA","nodeB"],"reject_if":["only one route visible","routes have no endpoints"]},
-    {"segment":5,"phrase":"پس می‌بینیم هر جزء به کدام بخش و نقطه مربوط است.","visual_evidence":["each route remains traceable from its origin to its endpoint","both destination nodes remain visible"],"scene_ids":["routeA","routeB","nodeA","nodeB"],"reject_if":["lines are decorative and do not connect readable components to targets"]},
-    {"segment":6,"phrase":"در پایان، ستون‌ها مرحله‌به‌مرحله بالا می‌روند و روند را نشان می‌دهند.","visual_evidence":["three bars visibly grow from shared baseline","different final heights","trend arrow draws"],"scene_ids":["barA","barB","barC","trendArrow"],"reject_if":["bars remain zero-height","trend arrow appears without chart"]},
-    {"segment":7,"phrase":"و علامت تیک، نتیجه نهایی را مشخص می‌کند.","visual_evidence":["check mark appears after chart and trend are established","final result remains held for reading"],"scene_ids":["result"],"reject_if":["check appears before trend","result cue is missing"]}
+    {
+      "segment": 0,
+      "phrase": "اول، داده‌ها پراکنده‌اند و هرکدام گوشه‌ای افتاده‌اند.",
+      "visual_evidence": [
+        "10 separate coral dots, spatially scattered"
+      ],
+      "scene_ids": [
+        "noise"
+      ],
+      "reject_if": [
+        "dots already gathered",
+        "funnel or final result dominates frame"
+      ]
+    },
+    {
+      "segment": 1,
+      "phrase": "بعد، قیف آن‌ها را جمع می‌کند تا یک نکته اصلی باقی بماند.",
+      "visual_evidence": [
+        "funnel shape appears",
+        "dots visibly converge toward funnel",
+        "single teal focal mark resolves"
+      ],
+      "scene_ids": [
+        "filter",
+        "focusMark"
+      ],
+      "reject_if": [
+        "funnel shown without convergence",
+        "only generic check icon appears"
+      ]
+    },
+    {
+      "segment": 2,
+      "phrase": "حالا سه دسته را کنار هم می‌گذاریم تا تفاوتشان دیده شود.",
+      "visual_evidence": [
+        "three simultaneous side-by-side cards",
+        "three distinct category symbols"
+      ],
+      "scene_ids": [
+        "flat"
+      ],
+      "reject_if": [
+        "cards are not all visible together",
+        "three cards look identical"
+      ]
+    },
+    {
+      "segment": 3,
+      "phrase": "با مقایسه کارت‌ها، شباهت و تفاوت هر دسته روشن می‌شود.",
+      "visual_evidence": [
+        "shared card baseline or feature",
+        "different card symbols/features visible simultaneously"
+      ],
+      "scene_ids": [
+        "flatPills"
+      ],
+      "reject_if": [
+        "decorative blank pills only",
+        "no visible basis for comparison"
+      ]
+    },
+    {
+      "segment": 4,
+      "phrase": "خط‌ها دو مسیر جدا را به نقطه‌های مشخص وصل می‌کنند.",
+      "visual_evidence": [
+        "two distinct colored routes draw separately",
+        "route endpoints visible"
+      ],
+      "scene_ids": [
+        "routeA",
+        "routeB",
+        "nodeA",
+        "nodeB"
+      ],
+      "reject_if": [
+        "only one route visible",
+        "routes have no endpoints"
+      ]
+    },
+    {
+      "segment": 5,
+      "phrase": "پس می‌بینیم هر جزء به کدام بخش و نقطه مربوط است.",
+      "visual_evidence": [
+        "each route remains traceable from its origin to its endpoint",
+        "both destination nodes remain visible"
+      ],
+      "scene_ids": [
+        "routeA",
+        "routeB",
+        "nodeA",
+        "nodeB"
+      ],
+      "reject_if": [
+        "lines are decorative and do not connect readable components to targets"
+      ]
+    },
+    {
+      "segment": 6,
+      "phrase": "در پایان، ستون‌ها مرحله‌به‌مرحله بالا می‌روند و روند را نشان می‌دهند.",
+      "visual_evidence": [
+        "three bars visibly grow from shared baseline",
+        "different final heights",
+        "trend arrow draws"
+      ],
+      "scene_ids": [
+        "barA",
+        "barB",
+        "barC",
+        "trendArrow"
+      ],
+      "reject_if": [
+        "bars remain zero-height",
+        "trend arrow appears without chart"
+      ]
+    },
+    {
+      "segment": 7,
+      "phrase": "و علامت تیک، نتیجه نهایی را مشخص می‌کند.",
+      "visual_evidence": [
+        "check mark appears after chart and trend are established",
+        "final result remains held for reading"
+      ],
+      "scene_ids": [
+        "result"
+      ],
+      "reject_if": [
+        "check appears before trend",
+        "result cue is missing"
+      ]
+    }
   ],
   "human_review": [
     "Render each phrase midpoint and inspect the frame with audio muted.",
     "Ask whether the image directly communicates that exact phrase, not just its general topic.",
     "Inspect phrase transitions: new object/action must appear at its own cue, not earlier or later.",
     "If the answer is no, mark semantic review FAIL even if CI and rendering pass."
+  ],
+  "checks": [
+    {
+      "segment": 0,
+      "must_show": [
+        "10 separate coral dots, spatially scattered"
+      ],
+      "forbidden": [
+        "dots already gathered",
+        "funnel or final result dominates frame"
+      ]
+    },
+    {
+      "segment": 1,
+      "must_show": [
+        "funnel shape appears",
+        "dots visibly converge toward funnel",
+        "single teal focal mark resolves"
+      ],
+      "forbidden": [
+        "funnel shown without convergence",
+        "only generic check icon appears"
+      ]
+    },
+    {
+      "segment": 2,
+      "must_show": [
+        "three simultaneous side-by-side cards",
+        "three distinct category symbols"
+      ],
+      "forbidden": [
+        "cards are not all visible together",
+        "three cards look identical"
+      ]
+    },
+    {
+      "segment": 3,
+      "must_show": [
+        "shared card baseline or feature",
+        "different card symbols/features visible simultaneously"
+      ],
+      "forbidden": [
+        "decorative blank pills only",
+        "no visible basis for comparison"
+      ]
+    },
+    {
+      "segment": 4,
+      "must_show": [
+        "two distinct colored routes draw separately",
+        "route endpoints visible"
+      ],
+      "forbidden": [
+        "only one route visible",
+        "routes have no endpoints"
+      ]
+    },
+    {
+      "segment": 5,
+      "must_show": [
+        "each route remains traceable from its origin to its endpoint",
+        "both destination nodes remain visible"
+      ],
+      "forbidden": [
+        "lines are decorative and do not connect readable components to targets"
+      ]
+    },
+    {
+      "segment": 6,
+      "must_show": [
+        "three bars visibly grow from shared baseline",
+        "different final heights",
+        "trend arrow draws"
+      ],
+      "forbidden": [
+        "bars remain zero-height",
+        "trend arrow appears without chart"
+      ]
+    },
+    {
+      "segment": 7,
+      "must_show": [
+        "check mark appears after chart and trend are established",
+        "final result remains held for reading"
+      ],
+      "forbidden": [
+        "check appears before trend",
+        "result cue is missing"
+      ]
+    }
   ]
 }
