@@ -40,6 +40,8 @@ jobs:
           test -s tests/graphic-skills-validation/motion-plan.json
           python -m json.tool tests/graphic-skills-validation/shotlist.json >/dev/null
           python -m json.tool tests/graphic-skills-validation/motion-plan.json >/dev/null
+      - name: Verify selected skills are applied to storyboard, timeline and renderer fixture
+        run: python tests/graphic-skills-validation/skill-integration-check.py
       - name: Static scene and asset audit
         run: |
           node scripts/farachi-qa.mjs --scene tests/graphic-skills-validation/scene.html --root tests/graphic-skills-validation
