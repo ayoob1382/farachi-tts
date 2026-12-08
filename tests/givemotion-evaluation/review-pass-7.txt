@@ -1,0 +1,1 @@
+Final caption hold adjustment: preserve phrase captions through pauses and final frame.
