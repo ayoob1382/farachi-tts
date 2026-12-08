@@ -1,0 +1,13 @@
+{
+  "description": "Manual semantic traceability fixture. Each spoken phrase has an explicit visual proof, not merely a scene label.",
+  "checks": [
+    {"segment":0,"must_show":["scattered coral dots"],"must_not_claim":["funnel already collected all dots"]},
+    {"segment":1,"must_show":["funnel reveal","dots converge","single teal focus mark"]},
+    {"segment":2,"must_show":["three cards","distinct category symbols","side-by-side comparison"]},
+    {"segment":3,"must_show":["different card features","visible comparison of differences"]},
+    {"segment":4,"must_show":["two distinct colored paths","visible endpoints"]},
+    {"segment":5,"must_show":["paths connect components to destination points"]},
+    {"segment":6,"must_show":["bars grow upward at different heights","trend arrow"]},
+    {"segment":7,"must_show":["final check mark appears after trend"] }
+  ]
+}
