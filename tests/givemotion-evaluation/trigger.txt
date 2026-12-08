@@ -1,0 +1,1 @@
+Temporary isolated trigger for Givemotion 0.1.8 evaluation. Not part of production pipeline.
