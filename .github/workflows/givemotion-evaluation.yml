@@ -153,7 +153,7 @@ jobs:
                 <div class="label" style="left:135px;top:1220px">جمع‌آوری</div>
               </section>
             </main>
-            <gm-include src="blocks/captions.html" file="words.json" words="5" position="bottom" offset="105" size="54" accent="#ffcb65" hold="0.15"></gm-include>
+            <gm-include src="blocks/captions.html" file="words.json" words="5" position="bottom" offset="105" size="54" accent="#ffcb65" hold="0.6"></gm-include>
             <audio src="narration-proxy.wav" data-volume="0.35"></audio>
           </body>
           </html>
