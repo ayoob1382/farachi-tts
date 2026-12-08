@@ -32,6 +32,14 @@ Every scene must include:
 - assets/data required and their provenance
 - verification frames and expected visual state
 
+## Semantic match gate (mandatory before rendering)
+- Build a phrase-to-visual traceability table: exact narration phrase → visible object/action → intended viewer takeaway.
+- Ask whether the frame communicates that phrase if audio is muted. If not, it is not an adequate match.
+- Do not use a scene-level broad theme to excuse individual phrase/image mismatch; the image must evolve as the narration introduces new ideas.
+- The caption repeats the spoken phrase, while the graphic must illustrate or demonstrate its meaning. Caption presence alone does not count as visual alignment.
+- When a metaphor is used, make the mapping legible and avoid symbols that suggest a different meaning (e.g. a funnel/checkmark for a phrase about difficulty finding a point).
+- If script and renderer disagree, revise the storyboard/script or implement the missing visual event before render. Do not pass an output based on timing-only checks.
+
 ## Directing rules
 - Show the concept being spoken about; decorative motion is not a substitute.
 - Prefer one clear visual idea per beat. Split overloaded beats.
