@@ -27,6 +27,8 @@ jobs:
           npx givemotion install
           npx givemotion skill
           test -f .agents/skills/givemotion/SKILL.md
+          npx givemotion add captions
+          test -f blocks/captions.html
       - name: Clone and validate Persian Motion Director
         run: |
           git clone --depth 1 https://github.com/atmirrr/persian-motion-director.git /tmp/persian-motion-director
@@ -56,7 +58,9 @@ jobs:
             .title { position:absolute; top:175px; right:76px; left:76px; font-size:78px; line-height:1.3; font-weight:900; }
             .sun { position:absolute; width:220px; height:220px; border-radius:50%; right:125px; top:380px; background:#ffcb65; box-shadow:0 0 0 30px rgba(255,203,101,.12),0 0 90px rgba(255,203,101,.3); animation:pulse 3s ease-in-out infinite alternate; }
             .lake { position:absolute; left:-80px; right:-80px; bottom:400px; height:440px; border-radius:50% 50% 0 0; background:#147da0; border-top:12px solid #68d6e5; }
-            .wave { position:absolute; height:8px; border-radius:20px; background:#8be7ee; opacity:.8; animation:wave 2.4s ease-in-out infinite alternate; }
+            .wave { position:absolute; height:12px; border-radius:20px; background:#8be7ee; opacity:.85; animation:wave 1.35s ease-in-out infinite alternate; }
+            .sun-rays { position:absolute; width:360px; height:360px; right:55px; top:310px; border-radius:50%; background:repeating-conic-gradient(from 0deg,rgba(255,203,101,.0) 0deg 12deg,rgba(255,203,101,.38) 13deg 15deg,rgba(255,203,101,.0) 16deg 30deg); animation:rayTurn 9s linear infinite; }
+            .lake { animation:lakeBreath 2.4s ease-in-out infinite alternate; transform-origin:50% 100%; }
             .vapour { position:absolute; width:18px; height:150px; border-radius:50%; border-left:9px solid #a6e8ed; opacity:.85; animation:rise 2.2s ease-in-out infinite; }
             .vapour.v1 { left:310px; bottom:780px; transform:rotate(15deg); }
             .vapour.v2 { left:490px; bottom:760px; animation-delay:.35s; }
@@ -86,8 +90,10 @@ jobs:
             .pool {position:absolute;left:150px;right:150px;bottom:390px;height:220px;background:#1485a6;border:12px solid #7be5ec;border-radius:50%;transform-origin:50% 100%;animation:fill 2s ease-in-out infinite alternate}
             .sunray {position:absolute;right:235px;top:610px;width:9px;height:310px;background:#ffcf73;transform:rotate(25deg);transform-origin:top;opacity:.65}
             .label {position:absolute;font-size:40px;font-weight:800;color:#bcecf0}
-            @keyframes pulse {to{transform:scale(1.08);box-shadow:0 0 0 48px rgba(255,203,101,.08),0 0 130px rgba(255,203,101,.4)}}
-            @keyframes wave {to{transform:translateX(65px) scaleX(.78);opacity:.4}}
+            @keyframes pulse {to{transform:scale(1.14);box-shadow:0 0 0 58px rgba(255,203,101,.08),0 0 150px rgba(255,203,101,.45)}}
+            @keyframes wave {to{transform:translateX(150px) scaleX(.72);opacity:.35}}
+            @keyframes rayTurn {to{transform:rotate(28deg)}}
+            @keyframes lakeBreath {to{transform:scaleY(1.06);filter:brightness(1.08)}}
             @keyframes rise {0%{translate:0 70px;opacity:0}40%{opacity:1}100%{translate:22px -130px;opacity:0}}
             @keyframes fall {0%{transform:translateY(-80px) rotate(45deg);opacity:0}15%{opacity:1}100%{transform:translateY(430px) rotate(45deg);opacity:0}}
             @keyframes fill {to{transform:scaleY(1.13);filter:brightness(1.15)}}
@@ -102,17 +108,18 @@ jobs:
           </head>
           <body>
             <main data-sequence>
-              <section class="scene" data-duration="3.45" data-camera="push 1.035">
+              <section class="scene" data-duration="3.45" data-camera="push 1.08">
                 <div class="eyebrow">۱ از ۴ · آغاز چرخه</div>
                 <h1 class="title">چرخهٔ آب</h1>
-                <div class="sun"></div><div class="sunray"></div>
+                <div class="sun-rays"></div><div class="sun"></div><div class="sunray"></div>
                 <div class="lake"></div>
                 <div class="wave" style="left:130px;right:230px;bottom:650px"></div>
                 <div class="wave" style="left:300px;right:100px;bottom:560px;animation-delay:.7s"></div>
+                <div class="wave" style="left:190px;right:320px;bottom:720px;animation-delay:1.0s"></div>
                 <div class="vapour v1"></div><div class="vapour v2"></div><div class="vapour v3"></div>
                 <div class="label" style="left:120px;top:1030px">تبخیر</div>
               </section>
-              <section class="scene" data-duration="3.45" data-transition="push-left 0.5" data-camera="push 1.04">
+              <section class="scene" data-duration="3.45" data-transition="wipe-left 0.5" data-camera="push 1.06">
                 <div class="eyebrow">۲ از ۴ · تغییر حالت</div>
                 <h2 class="title">بخار آب سرد می‌شود</h2>
                 <div class="cloud"><i></i><i></i><i></i><div class="cloud-base"></div></div>
@@ -124,7 +131,7 @@ jobs:
                 </svg>
                 <div class="label" style="right:120px;top:1120px">میعان</div>
               </section>
-              <section class="scene" data-duration="3.45" data-transition="push-left 0.5" data-camera="push 1.03">
+              <section class="scene" data-duration="3.45" data-transition="wipe-left 0.5" data-camera="push 1.06">
                 <div class="eyebrow">۳ از ۴ · بازگشت آب</div>
                 <h2 class="title">ابرها باران می‌سازند</h2>
                 <div class="cloud" style="top:490px;transform:scale(1.08)"><i></i><i></i><i></i><div class="cloud-base"></div></div>
@@ -132,7 +139,7 @@ jobs:
                 <div class="ground"></div>
                 <div class="label" style="left:125px;top:1360px">بارش</div>
               </section>
-              <section class="scene" data-duration="3.45" data-transition="push-left 0.5" data-camera="push 1.04">
+              <section class="scene" data-duration="3.45" data-transition="wipe-left 0.5" data-camera="push 1.04">
                 <div class="eyebrow">۴ از ۴ · کامل‌شدن چرخه</div>
                 <h2 class="title">آب دوباره جمع می‌شود</h2>
                 <div class="sun" style="width:145px;height:145px;top:420px;right:160px"></div>
@@ -182,6 +189,7 @@ jobs:
           npx givemotion still water-cycle.html -t 10.8 -o still-04.png
           npx givemotion snapshot water-cycle.html
           npx givemotion review water-cycle.html --brief brief.md
+          test -f review/beats.png
           npx givemotion render water-cycle.html -o out/water-cycle.mp4 --quality draft --motion-blur auto
           npx givemotion analyze out/water-cycle.mp4 --motion --strips 2 > analysis.txt
           ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,sample_rate,channels -of json out/water-cycle.mp4 > media-metadata.json
