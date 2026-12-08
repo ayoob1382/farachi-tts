@@ -1,47 +1,40 @@
-# FARACHI Storyboard — From scattered data to one clear conclusion
+# FARACHI Storyboard — Narration and visual meaning aligned
 
 **Format:** 9:16 · 1080×1920 · Persian RTL · minimalist flat + line art  
-**Narration:** eight separately timed phrase segments in `script.json`  
-**Timing master:** generated `build/timings.json`; scene boundaries are not divided evenly by total duration.
+**Timing master:** generated TTS segment boundaries. Eight phrase cues map to four visual beats.
 
-## Beat 1 — Gather the signal
-- **Narration:** segments 1–2.
-- **Visual thesis:** scattered observations become one focused signal.
-- **Composition:** centered funnel; coral points start dispersed; teal focus mark is the final focal point.
-- **Motion:** points reduce and converge while funnel is revealed; focus mark resolves during the final part of the beat.
-- **Transition:** the funnel's centered composition gives way to the three-card classification panel.
+## Beat 1 — Scatter, then focus
+- **Narration 1:** «اول، داده‌ها پراکنده‌اند و هرکدام گوشه‌ای افتاده‌اند.»
+- **Narration 2:** «بعد، قیف آن‌ها را جمع می‌کند تا یک نکته اصلی باقی بماند.»
+- **Visible meaning:** first show the same scattered coral dots described by line 1; during line 2 reveal the funnel, guide dots inward, and resolve the teal focus mark. The funnel must not appear before its spoken introduction except as intentional foreshadowing.
+- **Composition:** centered funnel and dots; one focal point at a time.
+- **Motion:** scatter → converge into funnel → one clear focus mark.
 
-## Beat 2 — Classify
-- **Narration:** segments 3–4.
-- **Visual thesis:** a simple visual language makes differences easy to compare.
-- **Composition:** three equal cards with distinct geometric symbols, consistent spacing and semantic colors.
-- **Motion:** panel and cards settle into a balanced grid; supporting bars reveal without distracting bounce.
-- **Transition:** the panel gives way to a chart frame and connected paths.
+## Beat 2 — Compare categories
+- **Narration 3:** «حالا سه دسته را کنار هم می‌گذاریم تا تفاوتشان دیده شود.»
+- **Narration 4:** «با مقایسه کارت‌ها، شباهت و تفاوت هر دسته روشن می‌شود.»
+- **Visible meaning:** three distinct cards are introduced as categories; compare their different symbols and bars visibly. Do not use generic decorative cards or imply comparison without showing what differs.
+- **Composition:** equal three-card grid, distinctive symbols, common baseline.
+- **Motion:** cards enter → distinguishing features reveal → visual comparison holds.
 
-## Beat 3 — Show relationships
-- **Narration:** segments 5–6.
-- **Visual thesis:** lines make relationships between components visible.
-- **Composition:** chart frame with a clear baseline and two distinct paths.
-- **Motion:** axes remain stable; connectors draw progressively; endpoint nodes appear only after paths reach them.
-- **Transition:** the connected graph becomes a shared baseline for the final bars.
+## Beat 3 — Show connections
+- **Narration 5:** «خط‌ها دو مسیر جدا را به نقطه‌های مشخص وصل می‌کنند.»
+- **Narration 6:** «پس می‌بینیم هر جزء به کدام بخش و نقطه مربوط است.»
+- **Visible meaning:** animate the two differently colored paths and their endpoints; make the connections traceable from component to destination.
+- **Composition:** stable chart frame, two paths, visible endpoints.
+- **Motion:** paths draw on → endpoints reveal → relationships hold for reading.
 
-## Beat 4 — Reveal the result
-- **Narration:** segments 7–8.
-- **Visual thesis:** purposeful motion makes the path to a conclusion visible.
-- **Composition:** three bars on a common baseline, one rising arrow, then a centered check mark.
-- **Motion:** bars grow from zero, arrow draws on, conclusion resolves last and holds for reading.
-- **Transition:** no exit animation is required; retain the final resolved state through the end.
+## Beat 4 — Trend and conclusion
+- **Narration 7:** «در پایان، ستون‌ها مرحله‌به‌مرحله بالا می‌روند و روند را نشان می‌دهند.»
+- **Narration 8:** «و علامت تیک، نتیجه نهایی را مشخص می‌کند.»
+- **Visible meaning:** bars grow upward at different heights, an arrow reinforces the trend, then the check mark appears as the explicit final-result cue.
+- **Composition:** shared baseline, bars and arrow, check mark centered below.
+- **Motion:** bars grow → trend arrow draws → check resolves last → final state holds.
 
-## Caption and timing direction
-- Display only the phrase whose TTS segment is currently active.
-- Clear captions during the generated pauses.
-- Phrase cue start/end values are taken from the actual audio segment timing output.
-- This fixture verifies phrase-level segment synchronization, not word-level forced alignment.
-- Keep RTL direction, Persian shaping, fixed caption safe area, and no collision with the primary visual.
-
-## Review checklist
-- Each beat communicates a different visual idea, not a repeated loop.
-- The active scene corresponds to the spoken beat.
-- The focal point remains singular and legible at phone size.
-- Every motion is seekable from absolute time.
-- Final contact sheet and MP4 must be inspected; CI success alone is not an artistic approval.
+## Semantic and timing QA
+- For every narration cue, ask: **if the audio were muted, would the current image communicate that exact phrase?**
+- No generic icon or visual filler may stand in for the spoken idea.
+- Caption text must be the exact active narration phrase; scene visuals must support—not contradict—it.
+- Check every cue at start, midpoint and end. If a cue describes a new object/action, its reveal must occur on or just after that phrase begins.
+- If the visuals cannot directly express the script, revise the script or storyboard before rendering; never accept a mismatched render as “close enough.”
+- This fixture tests phrase-level timing, not word-level forced alignment.
