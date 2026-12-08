@@ -26,6 +26,7 @@ jobs:
       - name: Clone and validate Persian Motion Director
         run: |
           git clone --depth 1 https://github.com/atmirrr/persian-motion-director.git /tmp/persian-motion-director
+          cp /tmp/persian-motion-director/assets/sketches/fonts/Vazirmatn-VF.ttf ./Vazirmatn-VF.ttf
           python3 -m pip install --break-system-packages uharfbuzz fonttools
           printf '%s\n' 'خورشید آب دریاچه را گرم می‌کند.' 'بخار آب بالا می‌رود و سرد می‌شود.' 'بخار سردشده به قطره‌های آب تبدیل می‌شود.' 'قطره‌ها می‌بارند و آب دوباره جمع می‌شود.' > copy-fa.txt
           python3 /tmp/persian-motion-director/scripts/lint_persian.py copy copy-fa.txt
@@ -41,6 +42,7 @@ jobs:
           <head>
           <meta charset="utf-8">
           <style>
+            @font-face { font-family: Vazirmatn; src: url('./Vazirmatn-VF.ttf') format('truetype'); font-weight: 100 900; }
             * { box-sizing: border-box; }
             body { margin:0; overflow:hidden; background:#071521; color:#f4f8fc; font-family:Vazirmatn,Inter,sans-serif; }
             .scene { position:relative; width:1080px; height:1920px; overflow:hidden; }
@@ -151,6 +153,7 @@ jobs:
           npx givemotion doctor
           npx givemotion check water-cycle.html --json
           npx givemotion inspect water-cycle.html --json > inspect.json
+          python3 /tmp/persian-motion-director/scripts/lint_persian.py code water-cycle.html
       - name: Render and review
         run: |
           npx givemotion still water-cycle.html -t 1.5 -o still-01.png
