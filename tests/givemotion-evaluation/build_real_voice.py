@@ -18,7 +18,7 @@ with open("captions.srt","w",encoding="utf-8") as f:
 
 starts=[0.0]+[float(s["start"]) for s in sentences[1:]]
 ends=[float(s["start"]) for s in sentences[1:]]+[duration]
-durations=[max(.25,e-st) for st,e in zip(starts,ends)]
+durations=[max(.25,e-st)+(0 if i==0 else .45) for i,(st,e) in enumerate(zip(starts,ends))]
 scene_data=[
  ("۱ · تبخیر","گرما، آبِ مایع را به بخار تبدیل می‌کند","sun","تبخیر"),
  ("۲ · میعان","بخار در ارتفاع سرد می‌شود و قطره می‌سازد","cloud","میعان"),
@@ -36,8 +36,8 @@ html='''<!doctype html>
 @font-face{font-family:Vazirmatn;src:url('./Vazirmatn-VF.ttf')}*{box-sizing:border-box}
 html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#071521;color:#f5f8fc;font-family:Vazirmatn,sans-serif}
 .scene{position:relative;width:1080px;height:1920px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#173b50,#071521 70%)}
-.eyebrow{position:absolute;top:125px;right:75px;font-size:36px;color:#a8c7d7}
-h1{position:absolute;top:235px;right:75px;left:75px;font-size:72px;line-height:1.45;font-weight:900;text-align:right}
+ .eyebrow{position:absolute;top:125px;right:75px;font-size:36px;color:#fff;background:#071521;border:2px solid #477184;border-radius:16px;padding:12px 24px}
+h1{position:absolute;top:235px;right:75px;left:75px;font-size:64px;line-height:1.4;font-weight:900;text-align:right;text-wrap:balance}
 .art{position:absolute;inset:570px 70px 420px}
 .sun{position:absolute;top:0;right:160px;width:210px;height:210px;border-radius:50%;background:#ffc96b;box-shadow:0 0 0 28px #ffc96b22,0 0 100px #ffc96b66}
 .water{position:absolute;bottom:40px;left:-80px;right:-80px;height:300px;border-radius:50% 50% 0 0;background:#137da0;border-top:12px solid #6de0e9}
@@ -52,14 +52,14 @@ svg{position:absolute;inset:80px;width:100%;height:100%}.path{fill:none;stroke:#
 .sun{animation:pulse 3s ease-in-out infinite alternate}.water{animation:wave 2.5s ease-in-out infinite alternate}
 .sun .x{display:none}
 .sun .x{display:none}
-.scene.cloud .cloud{opacity:1;animation:drift 4s ease-in-out infinite alternate}.scene.cloud .vapour{opacity:.3}
+.scene.cloud .cloud{opacity:1;animation:drift 2.6s ease-in-out infinite alternate}.scene.cloud .vapour{opacity:.3}.scene.cloud .drops{opacity:1;animation:cloudDrops 1.4s ease-in-out infinite alternate}.scene.cloud .sun{animation:pulse 1.4s ease-in-out infinite alternate}.scene.cloud .water{opacity:.25}
 .scene.rain .cloud{opacity:1}.scene.rain .drops{opacity:1;animation:rain 1s linear infinite}
 .scene.rain .vapour{opacity:0}.scene.river .water{height:220px}.scene.river .path{animation:draw 2s .3s ease-out forwards}
 .scene.river .sun{width:140px;height:140px;top:40px}
 @keyframes pulse{to{transform:scale(1.12)}}@keyframes wave{to{transform:scaleY(1.08);filter:brightness(1.2)}}
 @keyframes rise{0%{transform:translateY(60px);opacity:0}35%{opacity:1}100%{transform:translateY(-120px);opacity:0}}
 @keyframes drift{to{transform:translateX(20px)}}@keyframes rain{to{transform:translateY(80px)}}
-@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes cloudDrops{from{transform:translateY(-24px) scale(.8);opacity:.25}to{transform:translateY(38px) scale(1.15);opacity:1}}
 </style></head><body><main data-sequence>''' + "".join(sections) + '''</main>
 <gm-include src="blocks/captions.html" file="captions.srt" position="bottom" offset="105" size="48" accent="#ffc96b" hold="0.35"/>
 <audio src="build/voice.wav" data-volume="1"/>
