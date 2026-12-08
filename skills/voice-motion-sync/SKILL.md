@@ -38,6 +38,12 @@ Required types include narration_segment, caption, scene_enter, scene_exit, elem
 - Avoid showing a new cue before the corresponding words are spoken. A small lead/lag is allowed only if deliberate and consistent.
 - Keep captions clear of the main focal element and platform UI safe areas.
 
+## Semantic synchronization gate (mandatory)
+- Timing alignment and semantic alignment are separate pass/fail criteria. Correct timestamps cannot rescue an unrelated visual.
+- Every caption cue must map to a specific visual state or event that expresses the phrase being spoken.
+- Review frames with audio muted and captions hidden; a reviewer should still infer the spoken idea from the image, then compare that inference with the actual line.
+- Mark a cue FAIL when the graphic contradicts, distracts from, or merely decorates the narration. Revise before rendering.
+
 ## Motion pacing
 - Match the semantic density of speech: a simple claim may need one reveal and a hold; a process explanation may need multiple progressive stages.
 - Avoid filling every pause with movement. A pause can be a meaningful visual hold.
