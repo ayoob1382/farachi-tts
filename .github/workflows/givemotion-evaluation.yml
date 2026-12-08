@@ -169,10 +169,10 @@ jobs:
           cat > brief.md <<'BRIEF'
           # چرخه آب — آزمون موشن‌گرافیک فارسی
           12.3-second vertical explainer, 1080x1920, four semantic beats.
-          - 0.0-2.95: solar heat causes evaporation; sun, lake, rising vapour.
-          - 2.95-5.9: cooling vapour condenses; cloud, temperature drop and droplets.
-          - 5.9-8.85: precipitation; cloud, falling rain, ground.
-          - 8.85-12.3: collection/runoff; river feeds lake.
+          - 0.0-2.95 s: solar heat causes evaporation; sun, lake, rising vapour.
+          - 2.95-5.9 s: cooling vapour condenses; cloud, temperature drop and droplets.
+          - 5.9-8.85 s: precipitation; cloud, falling rain, ground.
+          - 8.85-12.3 s: collection/runoff; river feeds lake.
           Each beat must have a distinct, semantically correct visual. Word-timed Persian captions must follow the shared timeline, remain RTL, and never appear as one transcript block.
           BRIEF
       - name: Engine doctor and static checks
