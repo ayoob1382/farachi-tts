@@ -1,0 +1,1 @@
+Fourth-pass trigger: patch built-in captions typography to preserve Persian shaping; rerun render and visual QA.
