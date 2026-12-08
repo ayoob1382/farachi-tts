@@ -42,7 +42,8 @@ print(json.dumps({
   "activeSkillDocsVerified":sorted(required),
   "storyboardSceneCount":len(scenes),
   "motionBeatCount":len(motion.get("beats",[])),
-  "captionContract":"phrase-level TTS cue timing; not forced word alignment",\n  "semanticAlignment":"each narration phrase has explicit must-show visual evidence",
+  "captionContract":"phrase-level TTS cue timing; not forced word alignment",
+  "semanticAlignment":"each narration phrase has explicit must-show visual evidence",
   "timebase":"absolute generated audio timeline",
   "renderer":"existing deterministic window.setTime contract",
   "note":"Static integration contract only; browser/render QA is a separate workflow step."
