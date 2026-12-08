@@ -18,7 +18,8 @@ test('FARACHI storyboard, voice-sync, composition, diagram, infographic and dete
  assert.ok(semanticMap.cues.every((c,i)=>c.segment===i&&c.visual_evidence.length>0&&c.reject_if.length>0),'every phrase must define positive visual evidence and explicit rejection criteria');
  assert.equal(semanticMap.automated_checks_are_not_semantic_approval,true,'CI must not misrepresent structural checks as semantic approval');
  assert.equal(semanticMap.review_status,'REQUIRES_RENDER_REVIEW','semantic review status must remain explicit until actual frame review');
- assert.match(storyboard,/## Beat 1[\s\S]*## Beat 4/,'human-readable storyboard must contain all four beats');
+ assert.ok(shotlist.scenes.every((s,i)=>storyboard.includes(`| ${i+1} |`)),'human-readable storyboard must contain all eight phrase cues');
+ assert.match(storyboard,/## Semantic review gate/,'storyboard must require human semantic review');
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));browser=await chromium.launch({headless:true});
  const page=await browser.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1}),errors=[],failed=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});page.on('requestfailed',r=>failed.push(r.url()+': '+r.failure()?.errorText));
