@@ -32,7 +32,11 @@ assert re.search(r"## Beat 1[\s\S]*## Beat 4", storyboard), "Storyboard should d
 assert "window.setTime" in scene and "window.ready=true" in scene.replace(" ", ""), "Renderer must expose deterministic setTime and ready contract"
 assert "T.sentences" in scene and "start" in scene and "end" in scene, "Caption and scene timing must use generated audio cues"
 assert "$('caption').textContent=active?active.text:''" in scene, "Only active phrase caption should be rendered, not whole script"
-assert script_data, "Narration fixture is empty"\nassert len(semantic_map.get("checks", [])) == len(script_data.get("segments", [])), "Every narration phrase must have a semantic visual QA entry"\nassert all(c.get("must_show") and c.get("segment") == i for i, c in enumerate(semantic_map["checks"])), "Every phrase needs ordered, explicit visual evidence"\nassert "Semantic match gate" in (ROOT / active["storyboard-direction"]["path"]).read_text(encoding="utf-8"), "Storyboard skill must require semantic match gate"\nassert "Semantic synchronization gate" in (ROOT / active["voice-motion-sync"]["path"]).read_text(encoding="utf-8"), "Sync skill must separately validate semantic alignment"
+assert script_data, "Narration fixture is empty"
+assert len(semantic_map.get("checks", [])) == len(script_data.get("segments", [])), "Every narration phrase must have a semantic visual QA entry"
+assert all(c.get("must_show") and c.get("segment") == i for i, c in enumerate(semantic_map["checks"])), "Every phrase needs ordered, explicit visual evidence"
+assert "Semantic match gate" in (ROOT / active["storyboard-direction"]["path"]).read_text(encoding="utf-8"), "Storyboard skill must require semantic match gate"
+assert "Semantic synchronization gate" in (ROOT / active["voice-motion-sync"]["path"]).read_text(encoding="utf-8"), "Sync skill must separately validate semantic alignment"
 print(json.dumps({
   "result":"PASS",
   "activeSkillDocsVerified":sorted(required),
