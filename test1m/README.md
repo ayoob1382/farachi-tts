@@ -1,0 +1,1 @@
+Temporary branch test: launch workflow on push to validate real Persian neural narration, one-minute duration, timed captions, visual scene transitions, MP4 render and audio mux.
