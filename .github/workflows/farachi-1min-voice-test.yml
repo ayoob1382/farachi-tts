@@ -64,7 +64,7 @@ jobs:
           set -o pipefail
           cat > test1m/water-cycle.html <<'HTML'
           <!doctype html><html lang="fa" data-width="1080" data-height="1920" data-fps="30" data-duration="__DURATION__"><head><meta charset="utf-8"><meta name="viewport" content="width=1080,height=1920"><style>
-          *{box-sizing:border-box}html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f4f8fc;font-family:"Noto Sans Arabic","Noto Sans",sans-serif}#stage{position:relative;width:1080px;height:1920px;background:linear-gradient(#e8f4ff,#f7fbff);overflow:hidden;color:#16324c}.scene{position:absolute;inset:0;opacity:0;transition:none}.scene.active{opacity:1}.sun{position:absolute;left:770px;top:230px;width:170px;height:170px;border-radius:50%;background:#ffcb54;box-shadow:0 0 0 35px #ffe6a5}.water{position:absolute;left:0;right:0;bottom:250px;height:440px;background:#55b9e8;border-radius:50% 50% 0 0/14% 14% 0 0}.land{position:absolute;left:0;right:0;bottom:250px;height:280px;background:#72c78a;border-radius:48% 55% 0 0/20% 20% 0 0}.cloud{position:absolute;left:260px;top:450px;width:520px;height:170px;background:#fff;border-radius:100px;box-shadow:90px -80px 0 0 #fff,-90px -40px 0 0 #fff;filter:drop-shadow(0 15px 20px #bdd4e8)}.vapor{position:absolute;left:430px;bottom:700px;width:25px;height:230px;border-radius:40px;background:#fff;opacity:.8;transform:rotate(-8deg)}.drop{position:absolute;width:24px;height:40px;background:#2699d4;border-radius:50% 50% 55% 0;transform:rotate(-45deg)}.river{position:absolute;bottom:250px;left:0;width:100%;height:130px;background:#3caae2;clip-path:polygon(0 25%,20% 70%,40% 15%,60% 75%,80% 25%,100% 60%,100% 100%,0 100%)}.plant{position:absolute;bottom:520px;left:250px;width:30px;height:250px;background:#328b52;border-radius:20px}.leaf{position:absolute;width:130px;height:70px;background:#54ad67;border-radius:100% 0 100% 0}.title{position:absolute;top:110px;width:100%;text-align:center;font-size:58px;font-weight:800;color:#143b5a}.label{position:absolute;top:300px;width:100%;text-align:center;font-size:42px;font-weight:700;color:#276082}.caption{position:absolute;bottom:100px;left:90px;right:90px;min-height:180px;padding:35px 45px;background:#fff;border:4px solid #d5e8f5;border-radius:34px;text-align:center;direction:rtl;font-size:38px;line-height:1.6;font-weight:700;color:#183d5a;box-shadow:0 12px 30px #a8c8dd55}.bubble{position:absolute;width:50px;height:50px;border:6px solid #fff;border-radius:50%;animation:rise 2s infinite ease-in}@keyframes rise{from{transform:translateY(60px);opacity:0}to{transform:translateY(-120px);opacity:1}}.snow{position:absolute;width:18px;height:18px;background:white;border-radius:50%}.ground{position:absolute;bottom:250px;height:120px;width:100%;background:#b88a5a}.scene.active .water{animation:waterPulse 3.2s ease-in-out infinite;transform-origin:center bottom}.scene.active .plant{animation:plantSway 3.6s ease-in-out infinite;transform-origin:bottom center}.scene.active .vapor{animation:vaporDrift 2.8s ease-in-out infinite alternate}@keyframes waterPulse{0%,100%{filter:brightness(1);transform:scaleY(1)}50%{filter:brightness(1.12);transform:scaleY(1.035)}}@keyframes plantSway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(2deg)}}@keyframes vaporDrift{from{opacity:.45}to{opacity:.95}}
+          *{box-sizing:border-box}html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f4f8fc;font-family:"Noto Sans Arabic","Noto Sans",sans-serif}#stage{position:relative;width:1080px;height:1920px;background:linear-gradient(#e8f4ff,#f7fbff);overflow:hidden;color:#16324c}.scene{position:absolute;inset:0;opacity:0;transition:none}.scene.active{opacity:1}.sun{position:absolute;left:770px;top:230px;width:170px;height:170px;border-radius:50%;background:#ffcb54;box-shadow:0 0 0 35px #ffe6a5}.water{position:absolute;left:0;right:0;bottom:250px;height:440px;background:#55b9e8;border-radius:50% 50% 0 0/14% 14% 0 0}.land{position:absolute;left:0;right:0;bottom:250px;height:280px;background:#72c78a;border-radius:48% 55% 0 0/20% 20% 0 0}.cloud{position:absolute;left:260px;top:450px;width:520px;height:170px;background:#fff;border-radius:100px;box-shadow:90px -80px 0 0 #fff,-90px -40px 0 0 #fff;filter:drop-shadow(0 15px 20px #bdd4e8)}.vapor{position:absolute;left:430px;bottom:700px;width:25px;height:230px;border-radius:40px;background:#fff;opacity:.8;transform:rotate(-8deg)}.drop{position:absolute;width:24px;height:40px;background:#2699d4;border-radius:50% 50% 55% 0;transform:rotate(-45deg)}.river{position:absolute;bottom:250px;left:0;width:100%;height:130px;background:#3caae2;clip-path:polygon(0 25%,20% 70%,40% 15%,60% 75%,80% 25%,100% 60%,100% 100%,0 100%)}.plant{position:absolute;bottom:520px;left:250px;width:30px;height:250px;background:#328b52;border-radius:20px}.leaf{position:absolute;width:130px;height:70px;background:#54ad67;border-radius:100% 0 100% 0}.title{position:absolute;top:110px;width:100%;text-align:center;font-size:58px;font-weight:800;color:#143b5a}.label{position:absolute;top:300px;width:100%;text-align:center;font-size:42px;font-weight:700;color:#276082}.caption{position:absolute;bottom:100px;left:90px;right:90px;min-height:180px;padding:35px 45px;background:#fff;border:4px solid #d5e8f5;border-radius:34px;text-align:center;direction:rtl;font-size:38px;line-height:1.6;font-weight:700;color:#183d5a;box-shadow:0 12px 30px #a8c8dd55}.bubble{position:absolute;width:50px;height:50px;border:6px solid #fff;border-radius:50%}.snow{position:absolute;width:18px;height:18px;background:white;border-radius:50%}.ground{position:absolute;bottom:250px;height:120px;width:100%;background:#b88a5a}
           </style></head><body><div id="stage"><div class="title">چرخه شگفت‌انگیز آب</div>
           <div class="scene" id="s0"><div class="sun"></div><div class="water"></div><div class="label">گرمای خورشید و تبخیر</div><div class="vapor"></div><div class="vapor" style="left:520px;transform:rotate(12deg);height:300px"></div><div class="vapor" style="left:600px;transform:rotate(-15deg);height:260px"></div></div>
           <div class="scene" id="s1"><div class="sun" style="opacity:.45"></div><div class="cloud"></div><div class="label">سرد شدن و تشکیل ابر</div><div class="bubble" style="left:400px;top:650px"></div><div class="bubble" style="left:520px;top:720px"></div><div class="bubble" style="left:650px;top:640px"></div></div>
@@ -72,35 +72,59 @@ jobs:
           <div class="scene" id="s3"><div class="cloud"></div><div class="label">باران و برف</div><div class="drop" style="left:250px;top:720px"></div><div class="drop" style="left:400px;top:880px"></div><div class="drop" style="left:560px;top:750px"></div><div class="drop" style="left:700px;top:920px"></div><div class="land"></div></div>
           <div class="scene" id="s4"><div class="land"></div><div class="river"></div><div class="water"></div><div class="label">جریان آب به رودخانه و دریا</div></div>
           <div class="scene" id="s5"><div class="land"></div><div class="plant"></div><div class="leaf" style="left:150px;bottom:650px"></div><div class="leaf" style="left:260px;bottom:760px;transform:scaleX(-1)"></div><div class="water"></div><div class="label">نفوذ آب و بازگشت به هوا</div><div class="vapor" style="left:300px;bottom:700px"></div><div class="vapor" style="left:370px;bottom:760px"></div></div>
+          <div class="scene" id="s6"><div class="sun"></div><div class="cloud"></div><div class="water"></div><div class="label">چرخه آب ادامه دارد</div><div class="drop" style="left:350px;top:720px"></div><div class="drop" style="left:520px;top:820px"></div><div class="drop" style="left:690px;top:760px"></div></div>
           <div class="caption" id="caption"></div></div>
           <script>
           const cues=__TIMELINE__, scenes=[...document.querySelectorAll('.scene')], cap=document.querySelector('#caption');
-          const initial=new WeakMap();
-          document.querySelectorAll('.drop').forEach(el=>initial.set(el,{top:parseFloat(el.style.top)||700,left:parseFloat(el.style.left)||0}));
-          window.setTime=t=>{
+          const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+          const smooth=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
+          const base=new WeakMap();
+          document.querySelectorAll('.drop').forEach(el=>base.set(el,{top:parseFloat(el.style.top)||700,left:parseFloat(el.style.left)||0}));
+          gm.onFrame(t=>{
             let i=cues.cues.findIndex(c=>t>=c.start&&t<c.end);
             if(i<0)i=t<cues.cues[0].start?0:cues.cues.length-1;
-            scenes.forEach((s,j)=>s.classList.toggle('active',j===cues.cues[i].scene));
-            cap.textContent=cues.cues[i].text;
+            const cue=cues.cues[i], sceneIndex=clamp(cue.scene,0,scenes.length-1);
+            cap.textContent=cue.text;
+            scenes.forEach((s,j)=>{
+              const fade=smooth((t-cue.start)/.28);
+              s.style.opacity=j===sceneIndex?String(fade):'0';
+              s.style.pointerEvents='none';
+            });
             const phase=t*2*Math.PI;
             scenes.forEach((s,si)=>{
               const cloud=s.querySelector('.cloud');
-              if(cloud) cloud.style.transform='translateX('+Math.sin(phase*.22+si)*34+'px) translateY('+Math.sin(phase*.35)*9+'px)';
+              if(cloud) cloud.style.transform='translate3d('+Math.sin(phase*.12+si)*62+'px,'+Math.sin(phase*.21+si)*14+'px,0)';
               const water=s.querySelector('.water');
-              if(water) water.style.transform='scaleY('+(1+.045*Math.sin(phase*.7+si))+')';
-              s.querySelectorAll('.vapor').forEach((el,k)=>{el.style.translate=(Math.sin(phase*.65+k)*22)+'px '+(-18-32*(.5+.5*Math.sin(phase*.8+k)))+'px';el.style.opacity=String(.5+.45*(.5+.5*Math.sin(phase+k)));});
-              s.querySelectorAll('.drop').forEach((el,k)=>{const b=initial.get(el);const y=((t*115+k*137)%540)-80;el.style.translate='0px '+y+'px';});
-              const plant=s.querySelector('.plant');if(plant)plant.style.rotate=(Math.sin(phase*.45)*5)+'deg';
-              const sun=s.querySelector('.sun');if(sun)sun.style.scale=String(1+.035*Math.sin(phase*.5));
-              s.querySelectorAll('.bubble').forEach((el,k)=>{el.style.translate='0px '+(-((t*75+k*95)%180))+'px';el.style.opacity=String(.25+.7*(.5+.5*Math.sin(phase+k)));});
+              if(water){water.style.transformOrigin='center bottom';water.style.transform='scaleY('+(1+.075*Math.sin(phase*.34+si))+')';water.style.filter='brightness('+(1+.10*(.5+.5*Math.sin(phase*.25+si)))+')';}
+              s.querySelectorAll('.vapor').forEach((el,k)=>{
+                const p=(t*.16+k*.31)%1;
+                el.style.transform='translate3d('+Math.sin(phase*.18+k)*24+'px,'+(-p*150)+'px,0) rotate('+(Math.sin(phase*.12+k)*9)+'deg)';
+                el.style.opacity=String(.25+.7*(1-p));
+              });
+              s.querySelectorAll('.drop').forEach((el,k)=>{
+                const travel=(t*170+k*133)%620;
+                el.style.transform='translate3d(0,'+(travel-40)+'px,0) rotate(-45deg)';
+                el.style.opacity=String(.35+.65*Math.sin(Math.PI*clamp(travel/620,0,1)));
+              });
+              const plant=s.querySelector('.plant');
+              if(plant){plant.style.transformOrigin='center bottom';plant.style.transform='rotate('+Math.sin(phase*.14)*7+'deg)';}
+              const sun=s.querySelector('.sun');
+              if(sun)sun.style.transform='scale('+(1+.055*Math.sin(phase*.16+si))+')';
+              s.querySelectorAll('.bubble').forEach((el,k)=>{
+                const rise=(t*95+k*87)%260;
+                el.style.transform='translate3d(0,'+(-rise)+'px,0)';
+                el.style.opacity=String(.2+.75*(1-rise/260));
+              });
+              const river=s.querySelector('.river');
+              if(river)river.style.transform='translateX('+Math.sin(phase*.1+si)*26+'px)';
+              s.querySelectorAll('.leaf').forEach((el,k)=>el.style.transform='rotate('+(Math.sin(phase*.13+k)*8)+'deg)');
             });
-          };
-          window.ready=true;window.setTime(0);
+          });
           </script></body></html>
           HTML
           python3 - <<'PY'
           import json
-          p='test1m/water-cycle.html';t=json.load(open('test1m/timeline.json'));t['cues'][0]['scene']=0;t['cues'][1]['scene']=0;t['cues'][2]['scene']=1;t['cues'][3]['scene']=2;t['cues'][4]['scene']=3;t['cues'][5]['scene']=4;t['cues'][6]['scene']=5;s=open(p).read().replace('__TIMELINE__',json.dumps(t,ensure_ascii=False)).replace('__DURATION__',str(t['duration']));open(p,'w').write(s)
+          p='test1m/water-cycle.html';t=json.load(open('test1m/timeline.json'));s=open(p).read().replace('__TIMELINE__',json.dumps(t,ensure_ascii=False)).replace('__DURATION__',str(t['duration']));open(p,'w').write(s)
           PY
           npx givemotion check test1m/water-cycle.html --json | tee review/givemotion-check.json
           npx givemotion render test1m/water-cycle.html -o out/farachi-1min-persian-voice.mp4 --quality draft
