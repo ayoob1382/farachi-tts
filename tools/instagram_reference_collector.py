@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Download supplied public Instagram reels and build frame contact sheets for style review."""
+"""Download supplied public Instagram reels and build frame contact sheets for style review.
+
+The collector is intentionally run in GitHub Actions so the reference clips and
+contact sheets can be inspected without requiring a local desktop environment.
+"""
 import argparse, json, re, subprocess, sys
 from pathlib import Path
 
@@ -28,7 +32,6 @@ def main():
         if rc or not video:
             results.append({"index": i, "url": url, "status": "download-failed", "exit_code": rc}); continue
         frame_dir = frames / f"reel_{i:02d}"; frame_dir.mkdir(exist_ok=True)
-        # Extract 6 representative frames spread through each clip, using ffprobe duration.
         probe = subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(video)],capture_output=True,text=True)
         try: duration = max(1.0, float(probe.stdout.strip()))
         except Exception: duration = 10.0
@@ -41,8 +44,7 @@ def main():
     if not any(x["status"] == "downloaded" for x in results):
         print("No reels downloaded. Instagram may require authentication/cookies or be rate-limiting this runner.", file=sys.stderr)
         return 2
-    # Contact sheet for quick visual inspection (Pillow is installed in workflow).
-    from PIL import Image, ImageOps, ImageDraw
+    from PIL import Image, ImageDraw
     thumbs=[]
     for p in sorted(frames.glob("reel_*/frame_*.jpg")):
         im=Image.open(p).convert("RGB"); im.thumbnail((320,570))
