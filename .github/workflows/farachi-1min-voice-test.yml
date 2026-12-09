@@ -75,7 +75,26 @@ jobs:
           <div class="caption" id="caption"></div></div>
           <script>
           const cues=__TIMELINE__, scenes=[...document.querySelectorAll('.scene')], cap=document.querySelector('#caption');
-          window.setTime=t=>{let i=cues.cues.findIndex(c=>t>=c.start&&t<c.end);if(i<0)i=t<cues.cues[0].start?0:cues.cues.length-1;scenes.forEach((s,j)=>s.classList.toggle('active',j===cues.cues[i].scene));cap.textContent=cues.cues[i].text;};
+          const initial=new WeakMap();
+          document.querySelectorAll('.drop').forEach(el=>initial.set(el,{top:parseFloat(el.style.top)||700,left:parseFloat(el.style.left)||0}));
+          window.setTime=t=>{
+            let i=cues.cues.findIndex(c=>t>=c.start&&t<c.end);
+            if(i<0)i=t<cues.cues[0].start?0:cues.cues.length-1;
+            scenes.forEach((s,j)=>s.classList.toggle('active',j===cues.cues[i].scene));
+            cap.textContent=cues.cues[i].text;
+            const phase=t*2*Math.PI;
+            scenes.forEach((s,si)=>{
+              const cloud=s.querySelector('.cloud');
+              if(cloud) cloud.style.transform='translateX('+Math.sin(phase*.22+si)*34+'px) translateY('+Math.sin(phase*.35)*9+'px)';
+              const water=s.querySelector('.water');
+              if(water) water.style.transform='scaleY('+(1+.045*Math.sin(phase*.7+si))+')';
+              s.querySelectorAll('.vapor').forEach((el,k)=>{el.style.translate=(Math.sin(phase*.65+k)*22)+'px '+(-18-32*(.5+.5*Math.sin(phase*.8+k)))+'px';el.style.opacity=String(.5+.45*(.5+.5*Math.sin(phase+k)));});
+              s.querySelectorAll('.drop').forEach((el,k)=>{const b=initial.get(el);const y=((t*115+k*137)%540)-80;el.style.translate='0px '+y+'px';});
+              const plant=s.querySelector('.plant');if(plant)plant.style.rotate=(Math.sin(phase*.45)*5)+'deg';
+              const sun=s.querySelector('.sun');if(sun)sun.style.scale=String(1+.035*Math.sin(phase*.5));
+              s.querySelectorAll('.bubble').forEach((el,k)=>{el.style.translate='0px '+(-((t*75+k*95)%180))+'px';el.style.opacity=String(.25+.7*(.5+.5*Math.sin(phase+k)));});
+            });
+          };
           window.ready=true;window.setTime(0);
           </script></body></html>
           HTML
