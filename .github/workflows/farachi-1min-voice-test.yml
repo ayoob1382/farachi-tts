@@ -1,0 +1,107 @@
+name: FARACHI 1-minute Persian voice-sync test
+on:
+  push:
+    branches:
+      - eval/givemotion-1min-voice-2026-12-09
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Givemotion, FFmpeg and Persian neural TTS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg python3-pip
+          python3 -m pip install --break-system-packages edge-tts
+          npx givemotion@0.1.8 install
+          npx givemotion@0.1.8 skill
+      - name: Generate authentic Persian narration in phrase segments and shared timing
+        run: |
+          mkdir -p test1m/audio out review
+          cat > test1m/phrases.txt <<'TXT'
+          هر روز آب در طبیعت سفری شگفت‌انگیز را آغاز می‌کند؛ سفری که به آن چرخه آب می‌گوییم.
+          خورشید سطح دریاچه‌ها و رودخانه‌ها را گرم می‌کند. بخشی از آب به بخار تبدیل می‌شود و به سوی آسمان بالا می‌رود.
+          هرچه بخار آب بالاتر می‌رود، هوا سردتر می‌شود. بخار سرد شده به قطره‌های بسیار ریز تبدیل می‌شود و ابرها را می‌سازد.
+          وقتی قطره‌های داخل ابر به اندازه کافی بزرگ و سنگین شوند، دیگر نمی‌توانند در هوا معلق بمانند؛ پس باران یا برف به زمین می‌بارد.
+          آب باران روی زمین جاری می‌شود، به جوی‌ها و رودخانه‌ها می‌پیوندد و دوباره به دریاچه‌ها و دریاها می‌رسد.
+          بخشی از آب هم در خاک نفوذ می‌کند و به آب‌های زیرزمینی می‌پیوندد. گیاهان این آب را جذب می‌کنند و دوباره آن را به هوا بازمی‌گردانند.
+          این چرخه بارها تکرار می‌شود؛ بدون آن، آب شیرین و زندگی روی زمین در خطر می‌افتند. حالا اگر به آسمان نگاه کنی، شاید بتوانی مسیر قطره بعدی را حدس بزنی.
+          TXT
+          cat > test1m/generate.py <<'PY'
+          import asyncio, json, subprocess
+          from pathlib import Path
+          import edge_tts
+          phrases=[x.strip() for x in Path('test1m/phrases.txt').read_text().splitlines() if x.strip()]
+          voice='fa-IR-DilaraNeural'
+          cues=[]; pieces=[]; t=0.0
+          async def main():
+            global t
+            for i,phrase in enumerate(phrases):
+              mp3=f'test1m/audio/p{i:02}.mp3'; wav=f'test1m/audio/p{i:02}.wav'
+              await edge_tts.Communicate(phrase,voice,rate='+0%',volume='+0%').save(mp3)
+              subprocess.run(['ffmpeg','-y','-i',mp3,'-ar','48000','-ac','2',wav],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+              d=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',wav]).decode().strip())
+              cues.append({'text':phrase,'start':round(t,3),'end':round(t+d,3),'scene':i})
+              pieces.append(wav); t+=d
+            subprocess.run(['ffmpeg','-y',*sum((['-i',p] for p in pieces),[]),'-filter_complex','concat=n=%d:v=0:a=1[out]'%len(pieces),'-map','[out]','-c:a','aac','-b:a','192k','test1m/narration.m4a'],check=True)
+            Path('test1m/timeline.json').write_text(json.dumps({'voice':voice,'duration':round(t,3),'cues':cues},ensure_ascii=False,indent=2))
+            print('VOICE',voice,'DURATION',t,'CUES',len(cues))
+          asyncio.run(main())
+          PY
+          python3 test1m/generate.py
+      - name: Create one-minute animated Persian explainer with narration-locked captions
+        run: |
+          cat > test1m/water-cycle.html <<'HTML'
+          <!doctype html><html lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=1080,height=1920"><style>
+          *{box-sizing:border-box}html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f4f8fc;font-family:Vazirmatn,"Noto Sans Arabic",sans-serif}#stage{position:relative;width:1080px;height:1920px;background:linear-gradient(#e8f4ff,#f7fbff);overflow:hidden;color:#16324c}.scene{position:absolute;inset:0;opacity:0;transition:none}.scene.active{opacity:1}.sun{position:absolute;left:770px;top:230px;width:170px;height:170px;border-radius:50%;background:#ffcb54;box-shadow:0 0 0 35px #ffe6a5}.water{position:absolute;left:0;right:0;bottom:250px;height:440px;background:#55b9e8;border-radius:50% 50% 0 0/14% 14% 0 0}.land{position:absolute;left:0;right:0;bottom:250px;height:280px;background:#72c78a;border-radius:48% 55% 0 0/20% 20% 0 0}.cloud{position:absolute;left:260px;top:450px;width:520px;height:170px;background:#fff;border-radius:100px;box-shadow:90px -80px 0 0 #fff,-90px -40px 0 0 #fff;filter:drop-shadow(0 15px 20px #bdd4e8)}.vapor{position:absolute;left:430px;bottom:700px;width:25px;height:230px;border-radius:40px;background:#fff;opacity:.8;transform:rotate(-8deg)}.drop{position:absolute;width:24px;height:40px;background:#2699d4;border-radius:50% 50% 55% 0;transform:rotate(-45deg)}.river{position:absolute;bottom:250px;left:0;width:100%;height:130px;background:#3caae2;clip-path:polygon(0 25%,20% 70%,40% 15%,60% 75%,80% 25%,100% 60%,100% 100%,0 100%)}.plant{position:absolute;bottom:520px;left:250px;width:30px;height:250px;background:#328b52;border-radius:20px}.leaf{position:absolute;width:130px;height:70px;background:#54ad67;border-radius:100% 0 100% 0}.title{position:absolute;top:110px;width:100%;text-align:center;font-size:58px;font-weight:800;color:#143b5a}.label{position:absolute;top:300px;width:100%;text-align:center;font-size:42px;font-weight:700;color:#276082}.caption{position:absolute;bottom:100px;left:90px;right:90px;min-height:180px;padding:35px 45px;background:#fff;border:4px solid #d5e8f5;border-radius:34px;text-align:center;direction:rtl;font-size:38px;line-height:1.6;font-weight:700;color:#183d5a;box-shadow:0 12px 30px #a8c8dd55}.bubble{position:absolute;width:50px;height:50px;border:6px solid #fff;border-radius:50%;animation:rise 2s infinite ease-in}@keyframes rise{from{transform:translateY(60px);opacity:0}to{transform:translateY(-120px);opacity:1}}.snow{position:absolute;width:18px;height:18px;background:white;border-radius:50%}.ground{position:absolute;bottom:250px;height:120px;width:100%;background:#b88a5a}
+          </style></head><body><div id="stage"><div class="title">چرخه شگفت‌انگیز آب</div>
+          <div class="scene" id="s0"><div class="sun"></div><div class="water"></div><div class="label">گرمای خورشید و تبخیر</div><div class="vapor"></div><div class="vapor" style="left:520px;transform:rotate(12deg);height:300px"></div><div class="vapor" style="left:600px;transform:rotate(-15deg);height:260px"></div></div>
+          <div class="scene" id="s1"><div class="sun" style="opacity:.45"></div><div class="cloud"></div><div class="label">سرد شدن و تشکیل ابر</div><div class="bubble" style="left:400px;top:650px"></div><div class="bubble" style="left:520px;top:720px"></div><div class="bubble" style="left:650px;top:640px"></div></div>
+          <div class="scene" id="s2"><div class="cloud"></div><div class="label">قطره‌ها سنگین می‌شوند</div><div class="drop" style="left:350px;top:700px"></div><div class="drop" style="left:500px;top:760px"></div><div class="drop" style="left:650px;top:680px"></div><div class="drop" style="left:740px;top:800px"></div></div>
+          <div class="scene" id="s3"><div class="cloud"></div><div class="label">باران و برف</div><div class="drop" style="left:250px;top:720px"></div><div class="drop" style="left:400px;top:880px"></div><div class="drop" style="left:560px;top:750px"></div><div class="drop" style="left:700px;top:920px"></div><div class="land"></div></div>
+          <div class="scene" id="s4"><div class="land"></div><div class="river"></div><div class="water"></div><div class="label">جریان آب به رودخانه و دریا</div></div>
+          <div class="scene" id="s5"><div class="land"></div><div class="plant"></div><div class="leaf" style="left:150px;bottom:650px"></div><div class="leaf" style="left:260px;bottom:760px;transform:scaleX(-1)"></div><div class="water"></div><div class="label">نفوذ آب و بازگشت به هوا</div><div class="vapor" style="left:300px;bottom:700px"></div><div class="vapor" style="left:370px;bottom:760px"></div></div>
+          <div class="caption" id="caption"></div></div>
+          <script>
+          const cues=__TIMELINE__, scenes=[...document.querySelectorAll('.scene')], cap=document.querySelector('#caption');
+          window.setTime=t=>{let i=cues.cues.findIndex(c=>t>=c.start&&t<c.end);if(i<0)i=t<cues.cues[0].start?0:cues.cues.length-1;scenes.forEach((s,j)=>s.classList.toggle('active',j===cues.cues[i].scene));cap.textContent=cues.cues[i].text;};
+          window.ready=true;window.setTime(0);
+          </script></body></html>
+          HTML
+          python3 - <<'PY'
+          import json
+          p='test1m/water-cycle.html';s=open(p).read().replace('__TIMELINE__',json.dumps(json.load(open('test1m/timeline.json')),ensure_ascii=False));open(p,'w').write(s)
+          PY
+          npx givemotion check test1m/water-cycle.html --json
+          npx givemotion render test1m/water-cycle.html -o out/farachi-1min-persian-voice.mp4 --quality draft
+          ffmpeg -y -i out/farachi-1min-persian-voice.mp4 -i test1m/narration.m4a -map 0:v -map 1:a -c:v copy -c:a aac -shortest out/farachi-1min-final.mp4
+          ffmpeg -v error -i out/farachi-1min-final.mp4 -f null -
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,sample_rate,channels -of json out/farachi-1min-final.mp4 > review/metadata.json
+          npx givemotion snapshot test1m/water-cycle.html
+          cp snapshots/sheet.png review/contact-sheet.png
+          python3 - <<'PY'
+          import json
+          t=json.load(open('test1m/timeline.json'));print('FINAL VOICE LENGTH:',t['duration']);print('TIMED CAPTION CUES:',len(t['cues']));print('LAST CUE ENDS:',t['cues'][-1]['end'])
+          assert t['duration']>=50,'Narration shorter than 50 seconds'
+          assert t['duration']<=75,'Narration longer than 75 seconds'
+          assert len(t['cues'])>=6
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: farachi-one-minute-real-persian-voice-test
+          path: |
+            out/farachi-1min-final.mp4
+            review/metadata.json
+            review/contact-sheet.png
+            test1m/timeline.json
+            test1m/phrases.txt
+            test1m/water-cycle.html
+            test1m/narration.m4a
+          retention-days: 14
