@@ -1,0 +1,17 @@
+{
+  "id": "semantic-visual-translator",
+  "name": "FARACHI Semantic Visual Translator",
+  "version": "1.0.0",
+  "description": "Learns evidence-backed visual explanation patterns from reference videos and maps narration meaning to timed, semantically aligned motion graphics.",
+  "entrypoint": "SKILL.md",
+  "status": "active",
+  "tags": [
+    "farachi",
+    "video-understanding",
+    "semantic-grounding",
+    "visual-storytelling",
+    "motion-graphics",
+    "narration",
+    "reference-analysis"
+  ]
+}
