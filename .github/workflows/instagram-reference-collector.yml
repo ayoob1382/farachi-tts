@@ -19,6 +19,7 @@ on:
           https://www.instagram.com/reel/DfUfW8csFn_/
           https://www.instagram.com/reel/DfUOkx_MkC-/
           https://www.instagram.com/reel/DeunkyRMk1C/
+          https://www.instagram.com/reel/Dgw1r_mNPCD/
 permissions:
   contents: read
 jobs:
@@ -52,6 +53,7 @@ jobs:
           https://www.instagram.com/reel/DfUfW8csFn_/
           https://www.instagram.com/reel/DfUOkx_MkC-/
           https://www.instagram.com/reel/DeunkyRMk1C/
+          https://www.instagram.com/reel/Dgw1r_mNPCD/
           URLS
           fi
           echo "Prepared $(grep -c '^https://' reel_urls.txt) reel URLs."
