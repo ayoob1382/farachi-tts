@@ -99,6 +99,13 @@
       "path": "skills/animated-infographics/SKILL.md",
       "status": "active",
       "manifest": "skills/animated-infographics/manifest.json"
+    },
+    {
+      "id": "semantic-visual-translator",
+      "name": "FARACHI Semantic Visual Translator",
+      "path": "skills/semantic-visual-translator/SKILL.md",
+      "manifest": "skills/semantic-visual-translator/manifest.json",
+      "status": "active"
     }
   ]
 }
