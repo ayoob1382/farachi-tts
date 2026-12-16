@@ -1,0 +1,117 @@
+name: gemini-tts-generate
+
+on:
+  workflow_dispatch:
+    inputs:
+      script_json:
+        description: "متن ورودی به‌صورت JSON؛ باید شامل آرایه segments و متن هر جمله باشد"
+        required: true
+        type: string
+      tts_model:
+        description: "مدل Gemini TTS"
+        required: false
+        default: "gemini-3.8-flash-tts"
+        type: string
+      skip_voice_outlier_regen:
+        description: "برای صرفه‌جویی در سهمیه، تولید مجدد خودکار جملات با اختلاف زیر و بمی را غیرفعال کن"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gemini-tts-generate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: دریافت مخزن
+        uses: actions/checkout@v4
+
+      - name: آماده‌سازی Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: نصب وابستگی‌ها
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -1
+
+      - name: بررسی کلید Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::GEMINI_API_KEY در GitHub Actions Secrets تنظیم نشده است."
+            exit 1
+          fi
+
+      - name: آماده‌سازی متن ورودی
+        env:
+          SCRIPT_JSON: ${{ inputs.script_json }}
+        run: |
+          mkdir -p build
+          python - <<'PY'
+          import json, os, pathlib, sys
+          raw = os.environ.get("SCRIPT_JSON", "")
+          try:
+              data = json.loads(raw)
+          except json.JSONDecodeError as exc:
+              print(f"JSON نامعتبر است: {exc}", file=sys.stderr)
+              raise SystemExit(1)
+          if not isinstance(data, dict) or not isinstance(data.get("segments"), list) or not data["segments"]:
+              raise SystemExit("ورودی باید یک شیء JSON با آرایه غیرخالی segments باشد.")
+          for i, segment in enumerate(data["segments"], 1):
+              if not isinstance(segment, dict) or not isinstance(segment.get("text"), str) or not segment["text"].strip():
+                  raise SystemExit(f"متن segment شماره {i} خالی یا نامعتبر است.")
+          pathlib.Path("build/script.json").write_text(
+              json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          print(f"ورودی معتبر است: {len(data['segments'])} بخش گفتاری.")
+          PY
+
+      - name: تولید صدا با Gemini TTS
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TTS_MODEL: ${{ inputs.tts_model }}
+          FARACHI_SKIP_VOICE_OUTLIER_REGEN: ${{ inputs.skip_voice_outlier_regen && '1' || '0' }}
+        run: |
+          python build_audio.py build/script.json --out build
+
+      - name: بررسی خروجی صوتی
+        run: |
+          test -s build/voice.wav
+          test -s build/timings.json
+          ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels,bits_per_sample -of default=nw=1 build/voice.wav
+          python - <<'PY'
+          import json, wave
+          with wave.open("build/voice.wav", "rb") as wav:
+              assert wav.getnchannels() == 1, "خروجی باید مونو باشد"
+              assert wav.getframerate() == 24000, "نرخ نمونه‌برداری باید 24000 باشد"
+              assert wav.getsampwidth() == 2, "عمق نمونه باید 16 بیت باشد"
+          with open("build/timings.json", encoding="utf-8") as f:
+              timing = json.load(f)
+          assert timing.get("sentences"), "زمان‌بندی جمله‌ها خالی است"
+          print(f"کنترل اولیه موفق: {len(timing['sentences'])} جمله، مدت {timing['duration']} ثانیه.")
+          PY
+
+      - name: بارگذاری فایل‌های خروجی
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-tts-audio
+          path: |
+            build/voice.wav
+            build/timings.json
+            build/script.json
+          if-no-files-found: error
+          retention-days: 7
