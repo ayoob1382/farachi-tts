@@ -1,0 +1,16 @@
+{
+  "id": "gemini-tts-voice-production",
+  "name": "Gemini TTS Voice Production",
+  "version": "1.0.0",
+  "description": "Generates consistent Persian narration with the repository's tested Gemini TTS pipeline, audio normalization, caching, and real segment timings.",
+  "entrypoint": "SKILL.md",
+  "status": "active",
+  "tags": [
+    "gemini-tts",
+    "text-to-speech",
+    "persian",
+    "voice-production",
+    "audio-timing",
+    "audio-qa"
+  ]
+}
