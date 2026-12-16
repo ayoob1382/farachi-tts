@@ -1,0 +1,90 @@
+name: FARACHI Gemini TTS + motion integration test
+
+on:
+  push:
+    branches:
+      - test/gemini-tts-motion-2026-12-16
+    paths:
+      - "tests/gemini-tts-motion-test/**"
+      - ".github/workflows/gemini-tts-motion-test.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: farachi-gemini-motion-test
+  cancel-in-progress: false
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy
+          npm install
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-vazirmatn || sudo apt-get install -y ffmpeg
+          ffmpeg -version | head -1
+
+      - name: Verify Gemini secret
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::GEMINI_API_KEY is missing from Actions secrets."
+            exit 1
+          fi
+
+      - name: Generate real Persian narration with Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+          FARACHI_SKIP_VOICE_OUTLIER_REGEN: "1"
+        run: |
+          mkdir -p build
+          python build_audio.py tests/gemini-tts-motion-test/script.json --out build
+          test -s build/voice.wav
+          test -s build/timings.json
+
+      - name: Run existing motion-project browser and QA tests
+        run: |
+          npm run test:all
+
+      - name: Render the matching one-minute motion project
+        run: |
+          python make_music.py build/music.wav
+          node render.js tests/farachi-director-60s/scene.html build/silent.mp4 --dir build --workers 2
+          python mix.py build/timings.json build/voice.wav build/music.wav build/silent.mp4 build/final.mp4
+          node scripts/farachi-qa.mjs --scene tests/farachi-director-60s/scene.html --root tests/farachi-director-60s --output build/final.mp4 --require-audio --contact-sheet build/contact-sheet.jpg --samples 12 --cols 4 > build/qa-report.json
+          cat build/qa-report.json
+
+      - name: Upload integration-test outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: farachi-gemini-tts-motion-test
+          path: |
+            build/voice.wav
+            build/timings.json
+            build/script.json
+            build/final.mp4
+            build/contact-sheet.jpg
+            build/qa-report.json
+          if-no-files-found: error
+          retention-days: 14
