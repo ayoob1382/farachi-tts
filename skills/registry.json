@@ -106,6 +106,13 @@
       "path": "skills/semantic-visual-translator/SKILL.md",
       "manifest": "skills/semantic-visual-translator/manifest.json",
       "status": "active"
+    },
+    {
+      "id": "gemini-tts-voice-production",
+      "name": "Gemini TTS Voice Production",
+      "path": "skills/gemini-tts-voice-production/SKILL.md",
+      "manifest": "skills/gemini-tts-voice-production/manifest.json",
+      "status": "active"
     }
   ]
 }
