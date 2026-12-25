@@ -6,7 +6,7 @@
     "width": 1080,
     "height": 1920
   },
-  "timeline": "each of nine narration segments owns one scene; animation is deterministic from absolute setTime(seconds)",
+  "timeline": "Nine visual scenes; each scene contains phrase-sized TTS clips. Phrase caption boundaries are measured from actual trimmed PCM sample counts. Scene motion is deterministic from absolute setTime(seconds), mapped to the nine scene intervals.",
   "scenes": [
     {
       "id": "s1",
@@ -53,6 +53,9 @@
     "phone_canvas": "1080x1920",
     "audio": "synthetic in CI only",
     "contact_sheet": true,
-    "pixel_visual_difference": true
+    "pixel_visual_difference": true,
+    "phrase_captions": "exact clip PCM boundaries",
+    "scene_count": 9,
+    "caption_count": 26
   }
 }

@@ -10,7 +10,7 @@ There must be one source of truth for time. Narration segments, caption cues, sc
 
 ## Workflow
 1. Use the final narration audio as the timing master. Confirm sample rate, channel count, duration, and leading/trailing silence.
-2. Obtain word-level timestamps from the TTS alignment output when available. Otherwise use forced alignment or audio analysis; do not divide sentence duration evenly among words.
+2. Obtain word-level timestamps from the TTS alignment output when available. Otherwise use a forced aligner/audio analysis, or synthesize complete, natural phrase-sized clips and use each clip's actual PCM boundaries as phrase caption timestamps. Never divide sentence duration evenly among words. Do not split into tiny fragments that damage natural prosody.
 3. Validate timestamps against the waveform and listen around sentence boundaries, pauses, names, numbers, and emphasized phrases.
 4. Group words into readable caption phrases using syntax and meaning. Preserve exact spoken wording; avoid arbitrary fixed word counts.
 5. Create a shared timeline with absolute seconds and/or integer frames. Convert seconds to frames once using the renderer fps and a documented rounding policy.

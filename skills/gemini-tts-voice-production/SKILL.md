@@ -26,7 +26,7 @@ Optional:
 The GitHub workflow installs dependencies, injects secrets.GEMINI_API_KEY, invokes build_audio.py, and later passes its outputs to mix.py. A GitHub repository connection alone does not grant access to Actions secrets or Google credentials.
 
 ## Input format
-Input is UTF-8 JSON with a segments array. Each segment contains text; optional fields:
+Input is UTF-8 JSON with a segments array. Each scene segment contains text and may contain a `phrases` array. When `phrases` is present, each complete, speakable phrase is synthesized as its own clip and receives an exact PCM-derived caption interval; the parent scene retains one scene-level timing interval. Without `phrases`, the segment `text` is synthesized as one clip. Optional fields:
 - voice: Gemini prebuilt voice name. Defaults to Kore.
 - tone: calm, curious, serious, excited, or warm.
 - style: explicit natural-language delivery instruction; takes precedence over tone.
@@ -64,8 +64,8 @@ The current build_audio.py implementation:
 - Trims excess leading/trailing silence while preserving a short natural boundary.
 - Normalizes active RMS toward -21 dBFS, with a gain ceiling and clipping protection.
 - Checks pitch consistency within each voice group when there are at least three usable segments. Outliers may be regenerated up to three times. This can spend additional quota; set FARACHI_SKIP_VOICE_OUTLIER_REGEN=1 when quota conservation is more important than automatic correction.
-- Builds a continuous voice.wav with 0.6 s lead-in, 0.45 s gaps between segments, and 1.8 s tail by default.
-- Writes segment start/end times based on actual trimmed audio duration, not estimated character counts.
+- Builds a continuous voice.wav with a 0.6 s lead-in, 0.12 s gaps between phrases within a scene, 0.45 s gaps between scenes, and a 1.8 s tail by default.
+- Writes scene start/end times and phrase-level caption start/end times from actual trimmed PCM sample counts, not estimated character or word counts.
 
 Do not change these defaults casually. Any change to sample rate, silence trimming, loudness, request interval, or retry policy must be validated with a real Gemini run and listening review.
 
@@ -75,7 +75,7 @@ python build_audio.py path/to/script.json --out build
 
 Expected outputs:
 - voice.wav: continuous narration, mono 24 kHz PCM 16-bit.
-- timings.json: total duration, title, and one start/end/text record per segment.
+- timings.json: total duration, title, scene-level `sentences`, and exact phrase-level `captions` with `scene_index` and `phrase_index`.
 
 The timing file is the authoritative audio timing source for downstream subtitle and animation synchronization. Never estimate final timing from text length when actual audio timings are available.
 

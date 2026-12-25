@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-ساخت صدا: هر segment یک درخواست جدا به Gemini.
-خروجی: <out>/voice.wav و <out>/timings.json (زمان دقیق شروع/پایان هر segment از طول واقعی صدا)
+ساخت صدا: هر عبارت گفتاری کامل یک درخواست جدا به Gemini؛ هر scene می‌تواند چند phrase داشته باشد.
+خروجی: voice.wav، زمان‌بندی sceneها و caption cueها بر اساس مرز واقعی PCM هر عبارت.
 
 استفاده:
   python build_audio.py scripts/spotlight.json --out build            # با Gemini
