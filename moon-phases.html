@@ -28,7 +28,7 @@ svg{display:block;width:1920px;height:1080px}
  <g id="beam" stroke="#f4c65e" stroke-width="5" stroke-dasharray="14 20" opacity=".9"><path d="M470 390L760 310M475 440H770M470 490L760 570"/></g>
  <g id="heroMoon" transform="translate(1040 440)">
   <circle r="112" fill="#f4c65e"/>
-  <circle id="heroShadow" cx="-224" r="112" fill="#17283b"/>
+  <circle id="heroShadow" cx="224" r="112" fill="#17283b"/>
   <g fill="#c69d48" opacity=".6"><circle cx="-42" cy="-35" r="18"/><circle cx="35" cy="38" r="25"/><circle cx="48" cy="-50" r="12"/></g>
  </g>
  <text x="340" y="590" text-anchor="middle" fill="#f4d98d" font-size="32" font-weight="800">خورشید</text>
@@ -113,10 +113,10 @@ window.setTime=t=>{
  const S=T.sentences;let active=null;S.forEach(s=>{if(t>=s.start&&t<s.end+.16)active=s;});
  $('caption').textContent=active?active.text:'';$('caption').style.opacity=active?smooth((t-active.start)/.2):0;
  const a0=progress(0,t),a1=progress(1,t),a2=progress(2,t),a3=progress(3,t),a4=progress(4,t),a5=progress(5,t);
- $('heroShadow').setAttribute('cx',String(mix(0,-224,a0)));
+ $('heroShadow').setAttribute('cx',String(mix(0,224,a0)));
  const angle=mix(-Math.PI/2,Math.PI*1.5,a1);
  $('orbitMoon').setAttribute('transform',`translate(${990+440*Math.cos(angle)} ${455+260*Math.sin(angle)})`);
- $('orbitShadow').setAttribute('cx',String(-108*a1));
+ const lit=(1+Math.cos(angle))/2;const waxing=Math.sin(angle)<0;$('orbitShadow').setAttribute('cx',String((waxing?-1:1)*108*lit));
  $('phaseProgress').setAttribute('d',`M310 600H${310+1300*a2}`);
  const phaseIndex=Math.min(7,Math.floor(a2*8));
  $('phaseIcons').querySelectorAll('g').forEach((g,i)=>{g.setAttribute('opacity',i===phaseIndex?1:.48);g.setAttribute('transform',i===phaseIndex?'translate(0 -20) scale(1.12)':'');});
