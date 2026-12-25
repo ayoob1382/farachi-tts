@@ -122,8 +122,8 @@ jobs:
           python - <<'PY'
           import json
           duration=json.load(open('build/timings.json',encoding='utf-8'))['duration']
-          assert 85 <= duration <= 95, f'Expected a 90-second video (85–95s), got {duration:.2f}s'
-          print(f'Narration duration accepted: {duration:.2f}s')
+          assert 65 <= duration <= 85, f'Expected a 75-second short-form test (65–85s), got {duration:.2f}s'
+          print(f'Narration duration accepted for the short-form render: {duration:.2f}s')
           PY
           python projects/doorway-effect/prepare.py build/timings.json build/doorway-project.json
           python -m farachi_core.skill_manager validate-project build/doorway-project.json
