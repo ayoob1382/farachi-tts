@@ -18,19 +18,19 @@
     },
     {
       "id": "s3",
-      "action": "paired trays align; intake indicators grow; study context remains visible"
+      "action": "paired trays align; intake indicators grow; study context remains visible; trays settle, intake bars grow, sourced ~500 kcal/day annotation appears, and bars are explicitly marked schematic"
     },
     {
       "id": "s4",
-      "action": "supported food-to-intake-to-energy chain draws; separate candidate path stops at question"
+      "action": "supported food-to-intake-to-energy chain draws; separate candidate path stops at question; a visible marker travels across the food-to-intake-to-energy chain while the unresolved pathway remains distinct"
     },
     {
       "id": "s5",
-      "action": "two weight trajectories descend; minimally processed line continues modestly farther"
+      "action": "two weight trajectories descend; minimally processed line continues modestly farther; unscaled trajectories are explicitly labelled schematic"
     },
     {
       "id": "s6",
-      "action": "matched calorie bars lock; neutral metabolic indicator cards reveal sequentially"
+      "action": "matched calorie bars lock; neutral metabolic indicator cards reveal sequentially; three indicator traces draw sequentially and the short-term 43-men context is disclosed"
     },
     {
       "id": "s7",
@@ -56,6 +56,8 @@
     "pixel_visual_difference": true,
     "phrase_captions": "exact clip PCM boundaries",
     "scene_count": 9,
-    "caption_count": 26
+    "caption_count": 26,
+    "freeze_ratio_max": 0.3,
+    "semantic_motion": "phrase-relevant secondary reveals; no generic loop"
   }
 }

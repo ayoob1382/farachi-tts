@@ -68,7 +68,7 @@ jobs:
       - name: Final media QA and contact sheet
         run: |
           DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
-          node scripts/farachi-qa.mjs --scene tests/full-upf-project/scene.html --root tests/full-upf-project --output build/final.mp4 --duration "$DURATION" --fps 30 --width 1080 --height 1920 --require-audio --contact-sheet build/contact-sheet.jpg --samples 27 --cols 3 --visual-scan --max-freeze-ratio 0.45 > build/qa.json
+          node scripts/farachi-qa.mjs --scene tests/full-upf-project/scene.html --root tests/full-upf-project --output build/final.mp4 --duration "$DURATION" --fps 30 --width 1080 --height 1920 --require-audio --contact-sheet build/contact-sheet.jpg --samples 27 --cols 3 --visual-scan --max-freeze-ratio 0.30 > build/qa.json
           cat build/qa.json
       - uses: actions/upload-artifact@v4
         if: always()
