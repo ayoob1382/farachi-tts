@@ -299,7 +299,7 @@ def main():
 
     for scene_index, scene in enumerate(scenes):
         scene_start = cur_samples / SR
-        phrase_count = len(scene.get("phrases") or [scene["text"]])
+        phrase_count = 1 if args.scene_tts else len(scene.get("phrases") or [scene["text"]])
         for phrase_index in range(phrase_count):
             clip = clips[clip_cursor]
             x = xs[clip_cursor]

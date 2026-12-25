@@ -3,7 +3,9 @@ import json
 import os
 import tempfile
 import unittest
+import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from align_captions import align_captions
 
 
