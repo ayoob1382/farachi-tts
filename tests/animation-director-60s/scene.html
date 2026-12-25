@@ -13,7 +13,7 @@
 <g id="switch"><path id="switch-path" d="M600 460 C750 400 850 410 930 465" stroke="#63d5bd" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M900 440 L940 470 L895 485" fill="none" stroke="#63d5bd" stroke-width="12" stroke-linecap="round"/></g>
 <g id="tunnel"><g stroke="#e7a65c" stroke-width="8" fill="none" opacity=".65"><ellipse cx="960" cy="510" rx="380" ry="280"/><ellipse cx="960" cy="510" rx="300" ry="220"/><ellipse cx="960" cy="510" rx="220" ry="160"/></g><g id="particles" fill="#f0be73"><circle cx="580" cy="480" r="12"/><circle cx="1320" cy="540" r="9"/><circle cx="800" cy="280" r="8"/><circle cx="1120" cy="760" r="14"/><circle cx="690" cy="730" r="7"/></g></g>
 <g id="tips"><g fill="#a9e3d6" stroke="#4aa48e" stroke-width="4"><rect x="230" y="300" width="390" height="150" rx="26"/><rect x="1320" y="310" width="390" height="150" rx="26"/></g><g fill="#152d33" font-size="36" font-weight="800" text-anchor="middle"><text x="425" y="390">نیت را واضح بگو</text><text x="1515" y="390">مستقیم برو سراغ اپ</text></g></g>
-<g id="final"><circle cx="960" cy="510" r="290" fill="none" stroke="#70d4bb" stroke-width="8" stroke-dasharray="14 22"/><path d="M760 520 Q960 680 1160 520" stroke="#70d4bb" stroke-width="12" fill="none" stroke-linecap="round"/></g>
+<g id="final"><circle cx="960" cy="510" r="290" fill="none" stroke="#70d4bb" stroke-width="8" stroke-dasharray="14 22"/><path id="final-check" d="M850 300 L925 370 L1085 210" stroke="#70d4bb" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="360" stroke-dashoffset="360"/></g>
 </svg><div id="caption"></div></div>
 <script>
 const clamp=x=>Math.max(0,Math.min(1,x)),sm=x=>{x=clamp(x);return x*x*(3-2*x)},mix=(a,b,x)=>a+(b-a)*x;let T;
@@ -59,7 +59,7 @@ window.setTime=(t)=>{
  const tunnelQ=index===4?q:index===5?1-q:0;set('tunnel','opacity',tunnelQ);const tunnelRot=25*tunnelQ+3*Math.sin(t*2.4)*tunnelQ;attr('tunnel','transform',`scale(${mix(.65,1.25,tunnelQ).toFixed(3)}) rotate(${tunnelRot.toFixed(2)} 960 510)`);attr('particles','transform',`translate(${(Math.sin(t*1.7)*8).toFixed(2)} ${(Math.cos(t*1.3)*8).toFixed(2)}) rotate(${(Math.sin(t*1.2)*7).toFixed(2)} 960 510)`);
  const notifQ=index===4?q:index===5?1-q:0;set('notif','opacity',notifQ);attr('notif','transform',`translate(0 ${(index===4?mix(110,0,q):mix(0,-60,q)).toFixed(2)}) scale(${mix(.8,1,notifQ).toFixed(3)})`);
  const tipsQ=index===6?q:index===7?1-q:0;set('tips','opacity',tipsQ);attr('tips','transform',`translate(0 ${(index===6?mix(100,0,q):mix(0,-70,q)).toFixed(2)}) scale(${mix(.85,1,tipsQ).toFixed(3)})`);
- set('final','opacity',index===7?q:0);attr('final','transform',`rotate(${(360*q+Math.sin(t*2)*3).toFixed(2)} 960 510) scale(${mix(.72,1,q).toFixed(3)})`);
+ set('final','opacity',index===7?q:0);attr('final','transform',`scale(${mix(.72,1,q).toFixed(3)})`);attr('final-check','stroke-dashoffset',String(360*(1-q)));
  attr('room-glow','transform',`translate(340 210) scale(${(1+.04*Math.sin(t*1.8)).toFixed(3)}) translate(-340 -210)`);set('room-glow','opacity',String(.7+.15*Math.sin(t*1.6)));
 };
 </script></body></html>
