@@ -239,60 +239,114 @@ def main():
     args = ap.parse_args()
 
     spec = json.load(open(args.script, encoding="utf-8"))
-    segs = spec["segments"]
-    plan = [resolve(sg, spec) for sg in segs]   # (صدا، لحن) هر جمله
+    scenes = spec["segments"]
+    # Phrase-sized TTS clips make caption timing measurable from the actual PCM.
+    # No sentence duration is divided proportionally among words.
+    clips = []
+    for scene_index, scene in enumerate(scenes):
+        phrases = scene.get("phrases") or [scene["text"]]
+        for phrase in phrases:
+            clips.append({
+                "text": phrase.strip(),
+                "scene_index": scene_index,
+                "voice": scene.get("voice", spec.get("voice")),
+                "style": scene.get("style"),
+                "tone": scene.get("tone", spec.get("tone")),
+            })
+    if not clips or any(not c["text"] for c in clips):
+        sys.exit("اسکریپت باید حداقل یک عبارت گفتاری غیرخالی داشته باشد.")
+
+    plan = [resolve(c, spec) for c in clips]
     model = os.environ.get("GEMINI_TTS_MODEL") or "gemini-3.8-flash-tts"
     os.makedirs(args.out, exist_ok=True)
     cache_dir = os.path.join(args.out, "seg_cache")
     os.makedirs(cache_dir, exist_ok=True)
-
     if not args.fake and not os.environ.get("GEMINI_API_KEY"):
         sys.exit("GEMINI_API_KEY تنظیم نشده. یا secret رو بذار یا با --fake تست کن.")
 
     xs, cache_files = [], []
-    for i, s in enumerate(segs):
-        text = s["text"].strip()
+    for i, clip in enumerate(clips):
+        text = clip["text"]
         voice, style = plan[i]
         key = hashlib.sha1(f"{model}|{voice}|{style}|{text}|{args.fake}".encode()).hexdigest()[:16]
         cf = os.path.join(cache_dir, f"{i:03d}_{key}.npy")
         if os.path.exists(cf):
             x = np.load(cf)
-            print(f"[{i+1}/{len(segs)}] از کش")
+            print(f"[{i+1}/{len(clips)}] از کش")
         else:
-            print(f"[{i+1}/{len(segs)}] {voice}{' | ' + style[:30] if style else ''} | {text[:30]}")
+            print(f"[{i+1}/{len(clips)}] {voice}{' | ' + style[:30] if style else ''} | {text[:36]}")
             raw = fake_speech(text, i) if args.fake else gemini_speech(text, voice, model, style)
             x = normalize_rms(trim_silence(raw))
             np.save(cf, x)
-            if not args.fake:
-                pass  # درخواست بعدی با limiter سراسری زمان‌بندی می‌شود
         xs.append(x)
         cache_files.append(cf)
 
     if not args.fake and os.environ.get("FARACHI_SKIP_VOICE_OUTLIER_REGEN") != "1":
-        fix_voice_outliers(xs, segs, plan, model, cache_files)
+        fix_voice_outliers(xs, clips, plan, model, cache_files)
     elif not args.fake:
-        print("زیر و بمی گزارش می‌شود اما برای حفظ سهمیه، جمله‌ها خودکار دوباره تولید نمی‌شوند.")
+        print("زیر و بمی گزارش می‌شود اما برای حفظ سهمیه، عبارت‌ها خودکار دوباره تولید نمی‌شوند.")
 
-    chunks, timings, cur = [], [], LEAD
+    phrase_gap = 0.12
+    scene_gap = GAP
+    chunks, captions, sentences = [], [], []
     chunks.append(np.zeros(int(LEAD * SR), dtype=np.int16))
-    for i, (s, x) in enumerate(zip(segs, xs)):
-        text = s["text"].strip()
-        dur = len(x) / SR
-        timings.append({"start": round(cur, 3), "end": round(cur + dur, 3), "text": text})
-        chunks.append(x)
-        gap = GAP if i < len(segs) - 1 else TAIL
-        chunks.append(np.zeros(int(gap * SR), dtype=np.int16))
-        cur += dur + gap
+    cur_samples = int(LEAD * SR)
+    clip_cursor = 0
 
-    total = cur
+    for scene_index, scene in enumerate(scenes):
+        scene_start = cur_samples / SR
+        phrase_count = len(scene.get("phrases") or [scene["text"]])
+        for phrase_index in range(phrase_count):
+            clip = clips[clip_cursor]
+            x = xs[clip_cursor]
+            start_sample = cur_samples
+            end_sample = start_sample + len(x)
+            captions.append({
+                "start": round(start_sample / SR, 6),
+                "end": round(end_sample / SR, 6),
+                "text": clip["text"],
+                "scene_index": scene_index,
+                "phrase_index": phrase_index,
+            })
+            chunks.append(x)
+            cur_samples = end_sample
+            clip_cursor += 1
+            if phrase_index < phrase_count - 1:
+                gap_samples = int(phrase_gap * SR)
+                chunks.append(np.zeros(gap_samples, dtype=np.int16))
+                cur_samples += gap_samples
+
+        sentences.append({
+            "start": round(scene_start, 6),
+            "end": round(cur_samples / SR, 6),
+            "text": scene["text"],
+            "scene_index": scene_index,
+        })
+        if scene_index < len(scenes) - 1:
+            gap_samples = int(scene_gap * SR)
+            chunks.append(np.zeros(gap_samples, dtype=np.int16))
+            cur_samples += gap_samples
+
+    tail_samples = int(TAIL * SR)
+    chunks.append(np.zeros(tail_samples, dtype=np.int16))
+    cur_samples += tail_samples
+    total = cur_samples / SR
     audio = np.concatenate(chunks)
     with wave.open(os.path.join(args.out, "voice.wav"), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes(audio.tobytes())
-    json.dump({"duration": round(total, 3), "title": spec.get("title", ""), "sentences": timings},
-              open(os.path.join(args.out, "timings.json"), "w", encoding="utf-8"),
-              ensure_ascii=False, indent=1)
-    print(f"voice.wav و timings.json ساخته شد. مدت کل: {total:.1f} ثانیه، {len(segs)} segment")
+
+    payload = {
+        "duration": round(total, 6),
+        "sample_rate": SR,
+        "title": spec.get("title", ""),
+        "sentences": sentences,
+        "captions": captions,
+        "caption_timing": "exact phrase clip boundaries from generated PCM; no proportional word-time estimation",
+    }
+    with open(os.path.join(args.out, "timings.json"), "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=1)
+    print(f"voice.wav و timings.json ساخته شد. مدت کل: {total:.1f} ثانیه، {len(sentences)} صحنه، {len(captions)} عبارت دقیق")
 
 
 if __name__ == "__main__":
