@@ -1,0 +1,78 @@
+name: FARACHI First Video Pipeline
+on:
+  push:
+    branches: [feat/first-video-pipeline]
+    paths:
+      - "moon-phases.json"
+      - "moon-phases.html"
+      - ".github/workflows/first-video-pipeline.yml"
+      - "render.js"
+      - "build_audio.py"
+      - "mix.py"
+      - "scripts/farachi-qa.mjs"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: farachi-first-video-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  render-first-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install renderer and audio dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy
+          npm install
+          npx playwright install --with-deps chromium
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-vazirmatn
+          ffmpeg -version | head -1
+      - name: Generate deterministic test narration and timings
+        run: |
+          mkdir -p build
+          python build_audio.py moon-phases.json --out build --fake
+          python - <<'PY'
+          import json, wave
+          with wave.open("build/voice.wav", "rb") as w:
+              assert (w.getnchannels(), w.getframerate(), w.getsampwidth()) == (1, 24000, 2)
+          t=json.load(open("build/timings.json", encoding="utf-8"))
+          assert len(t["sentences"]) == 6
+          assert all(t["sentences"][i]["start"] < t["sentences"][i]["end"] <= t["sentences"][i+1]["start"] for i in range(5))
+          print("Timing/audio contract PASS:", len(t["sentences"]), "segments,", round(t["duration"],2), "seconds")
+          PY
+      - name: Render animated scenes
+        run: |
+          DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
+          node render.js moon-phases.html build/silent.mp4 --dir build --fps 30 --workers 4 --duration "$DURATION" --width 1280 --height 720
+      - name: Mux narration and temporary music
+        run: |
+          python make_music.py build/music.wav
+          python mix.py build/timings.json build/voice.wav build/music.wav build/silent.mp4 build/final.mp4
+      - name: Static, media, motion and contact-sheet QA
+        run: |
+          DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
+          node scripts/farachi-qa.mjs --scene moon-phases.html --root . --output build/final.mp4 --duration "$DURATION" --fps 30 --width 1280 --height 720 --require-audio --contact-sheet build/contact-sheet.jpg --samples 12 --cols 4 --visual-scan --max-freeze-ratio 0.75 > build/qa.json
+          cat build/qa.json
+      - name: Upload preview, timings and QA evidence
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: farachi-first-video-moon-phases
+          path: |
+            build/final.mp4
+            build/voice.wav
+            build/timings.json
+            build/contact-sheet.jpg
+            build/qa.json
+          if-no-files-found: warn
+          retention-days: 7
