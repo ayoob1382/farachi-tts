@@ -112,10 +112,10 @@ jobs:
           PY
       - name: Render main Animation Director scene with fake narration and visual QA
         run: |
-          mkdir -p build/main-directoror
-          python build_audio.py tests/animation-director-60s/script.json --out build/main-directoror --fake
-          DURATION=$(python -c "import json;print(json.load(open('build/main-directoror/timings.json'))['duration'])")
-          node render.js tests/animation-director-60s/scene.html build/main-directoror/silent.mp4 --dir build/main-directoror --fps 30 --workers 4 --duration "$DURATION"
+          mkdir -p build/main-director
+          python build_audio.py tests/animation-director-60s/script.json --out build/main-director --fake
+          DURATION=$(python -c "import json;print(json.load(open('build/main-director/timings.json'))['duration'])")
+          node render.js tests/animation-director-60s/scene.html build/main-director/silent.mp4 --dir build/main-director --fps 30 --workers 4 --duration "$DURATION"
           python make_music.py build/main-director/music.wav
           python mix.py build/main-director/timings.json build/main-director/voice.wav build/main-director/music.wav build/main-director/silent.mp4 build/main-director/final.mp4
           node scripts/farachi-qa.mjs --scene tests/animation-director-60s/scene.html --root tests/animation-director-60s --output build/main-director/final.mp4 --duration "$DURATION" --fps 30 --width 1920 --height 1080 --require-audio --contact-sheet build/main-director/qa-sheet.jpg --samples 12 --cols 4 --visual-scan > build/main-director/video-qa.json
@@ -139,5 +139,5 @@ jobs:
             build/timings.json
             build/final-probe.json
             tests/farachi-director-60s/scene.html
-            build/main-directoror/**
+            build/main-director/**
           retention-days: 7
