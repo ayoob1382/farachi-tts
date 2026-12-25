@@ -26,7 +26,7 @@ Optional:
 The GitHub workflow installs dependencies, injects secrets.GEMINI_API_KEY, invokes build_audio.py, and later passes its outputs to mix.py. A GitHub repository connection alone does not grant access to Actions secrets or Google credentials.
 
 ## Input format
-Input is UTF-8 JSON with a segments array. Each scene segment contains text and may contain a `phrases` array. When `phrases` is present, each complete, speakable phrase is synthesized as its own clip and receives an exact PCM-derived caption interval; the parent scene retains one scene-level timing interval. Without `phrases`, the segment `text` is synthesized as one clip. Optional fields:
+Input is UTF-8 JSON with a segments array. Each scene segment contains text and may contain a `phrases` array. For fake CI, each phrase is synthesized separately so its exact PCM boundaries can validate the caption contract. For real Gemini production, use `--scene-tts`: one complete scene narration per request (nine requests for the current project), then run `align_captions.py` with stable-ts to align the approved phrase list locally. This avoids exceeding the Free Tier's 10-request daily cap and avoids proportional timing guesses. Without `phrases`, the segment `text` is synthesized as one clip. Optional fields:
 - voice: Gemini prebuilt voice name. Defaults to Kore.
 - tone: calm, curious, serious, excited, or warm.
 - style: explicit natural-language delivery instruction; takes precedence over tone.
@@ -55,7 +55,7 @@ Use explicit style only when a segment needs a more precise direction than these
 ## Generation behavior
 The current build_audio.py implementation:
 - Uses 24 kHz, 16-bit, mono PCM as the internal audio format.
-- Sends one Gemini request per uncached segment.
+- Sends one Gemini request per uncached clip; in the full-UPF production path, one clip is a whole scene, not each caption phrase.
 - Caches segment audio under the output directory's seg_cache folder, keyed by model, voice, style, text, and fake/real mode.
 - Enforces a default 21-second request interval.
 - Stops immediately on HTTP 429 rather than repeatedly consuming quota; unchanged 400/401/403/404 errors are not retried.
@@ -65,7 +65,7 @@ The current build_audio.py implementation:
 - Normalizes active RMS toward -21 dBFS, with a gain ceiling and clipping protection.
 - Checks pitch consistency within each voice group when there are at least three usable segments. Outliers may be regenerated up to three times. This can spend additional quota; set FARACHI_SKIP_VOICE_OUTLIER_REGEN=1 when quota conservation is more important than automatic correction.
 - Builds a continuous voice.wav with a 0.6 s lead-in, 0.12 s gaps between phrases within a scene, 0.45 s gaps between scenes, and a 1.8 s tail by default.
-- Writes scene start/end times and phrase-level caption start/end times from actual trimmed PCM sample counts, not estimated character or word counts.
+- Writes scene start/end times from actual trimmed PCM sample counts. Real Gemini phrase captions are then aligned locally with stable-ts word timestamps; fake CI phrase captions use exact per-phrase PCM boundaries. Neither path divides scene duration proportionally by word count.
 
 Do not change these defaults casually. Any change to sample rate, silence trimming, loudness, request interval, or retry policy must be validated with a real Gemini run and listening review.
 
@@ -75,7 +75,7 @@ python build_audio.py path/to/script.json --out build
 
 Expected outputs:
 - voice.wav: continuous narration, mono 24 kHz PCM 16-bit.
-- timings.json: total duration, title, scene-level `sentences`, and exact phrase-level `captions` with `scene_index` and `phrase_index`.
+- timings.json: total duration, title, scene-level `sentences`, and phrase-level `captions` with `scene_index` and `phrase_index`; real Gemini output includes stable-ts alignment metadata.
 
 The timing file is the authoritative audio timing source for downstream subtitle and animation synchronization. Never estimate final timing from text length when actual audio timings are available.
 

@@ -236,15 +236,19 @@ def main():
     ap.add_argument("script")
     ap.add_argument("--out", default="build")
     ap.add_argument("--fake", action="store_true")
+    ap.add_argument("--scene-tts", action="store_true", help="one real Gemini request per scene; align phrase captions separately")
     args = ap.parse_args()
 
     spec = json.load(open(args.script, encoding="utf-8"))
     scenes = spec["segments"]
-    # Phrase-sized TTS clips make caption timing measurable from the actual PCM.
-    # No sentence duration is divided proportionally among words.
+    if not args.fake and any(scene.get("phrases") for scene in scenes) and not args.scene_tts:
+        sys.exit("این پروژه زیرنویس عبارتی دارد؛ برای جلوگیری از عبور از سهمیه Gemini، از --scene-tts استفاده کن و سپس align_captions.py را اجرا کن.")
+    # Fake CI can synthesize each phrase separately for exact known boundaries.
+    # Real production synthesizes one complete narration clip per scene, then
+    # aligns the approved phrase list locally with stable-ts.
     clips = []
     for scene_index, scene in enumerate(scenes):
-        phrases = scene.get("phrases") or [scene["text"]]
+        phrases = [scene["text"]] if args.scene_tts else (scene.get("phrases") or [scene["text"]])
         for phrase in phrases:
             clips.append({
                 "text": phrase.strip(),
@@ -301,13 +305,15 @@ def main():
             x = xs[clip_cursor]
             start_sample = cur_samples
             end_sample = start_sample + len(x)
-            captions.append({
-                "start": round(start_sample / SR, 6),
-                "end": round(end_sample / SR, 6),
-                "text": clip["text"],
-                "scene_index": scene_index,
-                "phrase_index": phrase_index,
-            })
+            if not args.scene_tts:
+                captions.append({
+                    "start": round(start_sample / SR, 6),
+                    "end": round(end_sample / SR, 6),
+                    "text": clip["text"],
+                    "scene_index": scene_index,
+                    "phrase_index": phrase_index,
+                    "alignment": "exact-phrase-pcm",
+                })
             chunks.append(x)
             cur_samples = end_sample
             clip_cursor += 1
@@ -342,7 +348,7 @@ def main():
         "title": spec.get("title", ""),
         "sentences": sentences,
         "captions": captions,
-        "caption_timing": "exact phrase clip boundaries from generated PCM; no proportional word-time estimation",
+        "caption_timing": ("pending stable-ts forced alignment of scene audio" if args.scene_tts else "exact phrase clip boundaries from generated PCM; no proportional word-time estimation"),
     }
     with open(os.path.join(args.out, "timings.json"), "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=1)
