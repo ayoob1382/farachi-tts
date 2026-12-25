@@ -53,7 +53,7 @@ jobs:
       - name: Render animated scenes
         run: |
           DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
-          node render.js moon-phases.html build/silent.mp4 --dir build --fps 30 --workers 4 --duration "$DURATION" --width 1280 --height 720
+          node render.js moon-phases.html build/silent.mp4 --dir build --fps 30 --workers 4 --duration "$DURATION" --width 1920 --height 1080
       - name: Mux narration and temporary music
         run: |
           python make_music.py build/music.wav
@@ -61,7 +61,7 @@ jobs:
       - name: Static, media, motion and contact-sheet QA
         run: |
           DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
-          node scripts/farachi-qa.mjs --scene moon-phases.html --root . --output build/final.mp4 --duration "$DURATION" --fps 30 --width 1280 --height 720 --require-audio --contact-sheet build/contact-sheet.jpg --samples 12 --cols 4 --visual-scan --max-freeze-ratio 0.75 > build/qa.json
+          node scripts/farachi-qa.mjs --scene moon-phases.html --root . --output build/final.mp4 --duration "$DURATION" --fps 30 --width 1920 --height 1080 --require-audio --contact-sheet build/contact-sheet.jpg --samples 12 --cols 4 --visual-scan --max-freeze-ratio 0.75 > build/qa.json
           cat build/qa.json
       - name: Upload preview, timings and QA evidence
         uses: actions/upload-artifact@v4
