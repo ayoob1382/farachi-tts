@@ -97,7 +97,7 @@ jobs:
       - name: Build natural Persian narration
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          FAKE_VOICE: ${{ github.event_name == 'push' && 'true' || inputs.fake_voice }}
+          FAKE_VOICE: ${{ github.event_name == 'push' && 'false' || inputs.fake_voice }}
           FARACHI_SKIP_VOICE_OUTLIER_REGEN: "1"
         run: |
           mkdir -p build build/narration-cache

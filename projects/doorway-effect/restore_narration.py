@@ -30,8 +30,8 @@ def main():
         return 1
 
     duration = float(data.get("duration", 0))
-    if not 85 <= duration <= 95:
-        print(f"Cached narration duration is outside the 90-second target: {duration:.3f}s")
+    if not 65 <= duration <= 85:
+        print(f"Cached narration duration is outside the 75-second short-form target: {duration:.3f}s")
         return 1
 
     with wave.open(str(voice), "rb") as audio:
