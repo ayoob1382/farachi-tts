@@ -14,7 +14,7 @@
     },
     {
       "id": "s2",
-      "action": "association curve draws; attempted causal connector is interrupted by a not-equal mark"
+      "action": "association curve draws; attempted causal connector is interrupted by a not-equal mark; a visible evidence marker traverses the association curve before the non-causation symbol"
     },
     {
       "id": "s3",
@@ -26,7 +26,7 @@
     },
     {
       "id": "s5",
-      "action": "two weight trajectories descend; minimally processed line continues modestly farther; unscaled trajectories are explicitly labelled schematic"
+      "action": "two weight trajectories descend; minimally processed line continues modestly farther; unscaled trajectories are explicitly labelled schematic; moving markers track both trajectories to keep the comparison legible"
     },
     {
       "id": "s6",
@@ -38,11 +38,11 @@
     },
     {
       "id": "s8",
-      "action": "one UPF category label unfolds into three independent explanatory tracks"
+      "action": "one UPF category label unfolds into three independent explanatory tracks; the three category factors enter sequentially with earlier progression"
     },
     {
       "id": "s9",
-      "action": "three tracks align but remain separate; summary rule and open question resolve"
+      "action": "three tracks align but remain separate; summary rule and open question resolve; summary factors enter in order before the synthesis line and open question"
     }
   ],
   "qa": {
@@ -58,6 +58,7 @@
     "scene_count": 9,
     "caption_count": 26,
     "freeze_ratio_max": 0.3,
-    "semantic_motion": "phrase-relevant secondary reveals; no generic loop"
+    "semantic_motion": "phrase-relevant secondary reveals; no generic loop",
+    "motion_density": "more than one semantic motion stage per long scene; purposeful holds retained"
   }
 }
