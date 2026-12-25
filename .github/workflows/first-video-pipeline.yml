@@ -61,8 +61,11 @@ jobs:
       - name: Static, media, motion and contact-sheet QA
         run: |
           DURATION=$(python -c "import json;print(json.load(open('build/timings.json'))['duration'])")
+          set +e
           node scripts/farachi-qa.mjs --scene moon-phases.html --root . --output build/final.mp4 --duration "$DURATION" --fps 30 --width 1920 --height 1080 --require-audio --contact-sheet build/contact-sheet.jpg --samples 12 --cols 4 --visual-scan --max-freeze-ratio 0.75 > build/qa.json
+          QA_STATUS=$?
           cat build/qa.json
+          exit "$QA_STATUS"
       - name: Upload preview, timings and QA evidence
         uses: actions/upload-artifact@v4
         if: always()
