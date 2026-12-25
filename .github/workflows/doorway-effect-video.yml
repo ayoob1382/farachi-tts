@@ -1,14 +1,5 @@
 name: FARACHI — Doorway Effect natural-voice render
 on:
-  push:
-    branches: [feat/farachi-motion-skills]
-    paths:
-      - "scripts/doorway-effect.json"
-      - "doorway-effect.html"
-      - "projects/doorway-effect/prepare.py"
-      - "projects/doorway-effect/**"
-      - "scripts/doorway-visual-qa.mjs"
-      - ".github/workflows/doorway-effect-video.yml"
   workflow_dispatch:
     inputs:
       fake_voice:
@@ -103,7 +94,7 @@ jobs:
       - name: Build natural Persian narration
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          FAKE_VOICE: ${{ github.event_name == 'push' && 'true' || inputs.fake_voice }}
+          FAKE_VOICE: ${{ inputs.fake_voice }}
         run: |
           mkdir -p build
           if [ "$FAKE_VOICE" = "true" ]; then
