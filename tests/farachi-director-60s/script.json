@@ -20,5 +20,6 @@
     {
       "text": "پس اگر وسط اتاق یادت رفت، خودت رو سرزنش نکن. مغزت خراب نشده؛ تغییر موقعیت گاهی رشته فکر رو قطع می‌کنه. این برای تو هم پیش اومده؟"
     }
-  ]
+  ],
+  "ci_note": "Re-run after correcting Animation Director renderer output paths."
 }
