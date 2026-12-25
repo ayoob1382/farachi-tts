@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#101b2a;font-family:Vazirmatn,Vazir,"Noto Naskh Arabic",sans-serif}
+#stage{position:relative;width:1920px;height:1080px;background:linear-gradient(145deg,#132238,#0b1422 72%)}
+svg{display:block;width:1920px;height:1080px}
+#caption{position:absolute;left:150px;right:150px;bottom:38px;min-height:112px;padding:22px 38px;display:flex;align-items:center;justify-content:center;text-align:center;direction:rtl;font-size:43px;line-height:1.45;font-weight:800;color:#f6f2e8;background:#17283bdc;border:2px solid #536a7d;border-radius:26px;opacity:0}
+#eyebrow{position:absolute;top:40px;right:72px;color:#8da7bd;font-size:23px;font-weight:700;letter-spacing:1px}
+</style></head>
+<body><div id="stage"><div id="eyebrow">فراچی | نجوم به زبان ساده</div>
+<svg viewBox="0 0 1920 1080" role="img" aria-label="توضیح تصویری چرخه فازهای ماه">
+<defs>
+ <radialGradient id="sunGlow"><stop stop-color="#ffe7a0" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></radialGradient>
+ <linearGradient id="earthFill" x2="1" y2="1"><stop stop-color="#63c6c2"/><stop offset="1" stop-color="#26729a"/></linearGradient>
+ <clipPath id="moonClip"><circle cx="0" cy="0" r="72"/></clipPath>
+</defs>
+<g id="stars" fill="#dbe8f3" opacity=".55">
+ <circle cx="150" cy="150" r="3"/><circle cx="520" cy="120" r="2"/><circle cx="800" cy="190" r="3"/><circle cx="1210" cy="130" r="2"/><circle cx="1680" cy="180" r="3"/><circle cx="1780" cy="480" r="2"/><circle cx="260" cy="690" r="2"/><circle cx="1460" cy="700" r="3"/>
+</g>
+<g id="intro">
+ <circle cx="340" cy="440" r="190" fill="url(#sunGlow)"/>
+ <g id="sunrays" stroke="#f4c65e" stroke-width="12" stroke-linecap="round">
+  <path d="M340 205V165M340 715V675M105 440H65M615 440H575M174 274L145 245M535 635L506 606M506 274L535 245M145 635L174 606"/>
+ </g>
+ <circle cx="340" cy="440" r="105" fill="#f4c65e"/>
+ <g id="beam" stroke="#f4c65e" stroke-width="5" stroke-dasharray="14 20" opacity=".9"><path d="M470 390L760 310M475 440H770M470 490L760 570"/></g>
+ <g id="heroMoon" transform="translate(1040 440)">
+  <circle r="112" fill="#f4c65e"/>
+  <circle id="heroShadow" cx="-224" r="112" fill="#17283b"/>
+  <g fill="#c69d48" opacity=".6"><circle cx="-42" cy="-35" r="18"/><circle cx="35" cy="38" r="25"/><circle cx="48" cy="-50" r="12"/></g>
+ </g>
+ <text x="340" y="590" text-anchor="middle" fill="#f4d98d" font-size="32" font-weight="800">خورشید</text>
+ <text x="1040" y="625" text-anchor="middle" fill="#e9edf0" font-size="32" font-weight="800">ماه</text>
+</g>
+<g id="orbitScene" opacity="0">
+ <ellipse cx="990" cy="455" rx="440" ry="260" fill="none" stroke="#71879b" stroke-width="5" stroke-dasharray="12 16"/>
+ <circle cx="990" cy="455" r="115" fill="url(#earthFill)" stroke="#b3e1df" stroke-width="7"/>
+ <path d="M925 405l45-28 25 18-12 25 35 20-20 38-42-10-15 35-40-18 10-42zM1030 500l45-18 28 24-20 35-48-4z" fill="#8bc58c" opacity=".9"/>
+ <circle cx="990" cy="455" r="140" fill="none" stroke="#9bb6c7" stroke-width="2" opacity=".3"/>
+ <path id="orbitMoon" transform="translate(1430 455)"><circle r="54" fill="#f4c65e"/><circle id="orbitShadow" cx="-108" r="54" fill="#17283b"/></path>
+ <path d="M1290 255l35 18-32 19" fill="none" stroke="#91b9c9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+ <g stroke="#f4c65e" stroke-width="4" stroke-dasharray="10 14" opacity=".75"><path d="M470 390L760 390M470 455H760M470 520L760 520"/></g>
+ <text x="990" y="635" text-anchor="middle" fill="#b9e2e0" font-size="30" font-weight="800">زمین</text>
+ <text x="1430" y="565" text-anchor="middle" fill="#f4d98d" font-size="26">ماه در مدار</text>
+ <text x="360" y="355" text-anchor="middle" fill="#f4d98d" font-size="30">نور خورشید</text>
+</g>
+<g id="phaseScene" opacity="0">
+ <text x="960" y="245" text-anchor="middle" fill="#f3f0e7" font-size="48" font-weight="800">هشت مرحلهٔ یک چرخه</text>
+ <g id="phaseIcons"></g>
+ <path d="M310 600H1610" stroke="#71879b" stroke-width="5" stroke-linecap="round"/>
+ <path id="phaseProgress" d="M310 600H310" stroke="#f4c65e" stroke-width="9" stroke-linecap="round"/>
+ <text x="960" y="690" text-anchor="middle" fill="#9fb4c5" font-size="29">ظاهر ماه تغییر می‌کند؛ خود ماه ناپدید نمی‌شود.</text>
+</g>
+<g id="newMoonScene" opacity="0">
+ <circle cx="330" cy="440" r="145" fill="url(#sunGlow)"/><circle cx="330" cy="440" r="82" fill="#f4c65e"/>
+ <path d="M430 440H760" stroke="#f4c65e" stroke-width="5" stroke-dasharray="12 16"/>
+ <circle cx="1000" cy="440" r="112" fill="url(#earthFill)" stroke="#b3e1df" stroke-width="7"/>
+ <path d="M940 410l48-25 34 22-18 34-48-4z" fill="#8bc58c"/>
+ <g transform="translate(690 440)"><circle r="75" fill="#f4c65e"/><circle r="75" fill="#17283b"/></g>
+ <path d="M690 325V260" stroke="#8da7bd" stroke-width="3"/><text x="690" y="235" text-anchor="middle" fill="#f3f0e7" font-size="34" font-weight="800">ماه نو</text>
+ <text x="330" y="590" text-anchor="middle" fill="#f4d98d" font-size="30">خورشید</text>
+ <text x="1000" y="610" text-anchor="middle" fill="#b9e2e0" font-size="30">زمین</text>
+ <text x="690" y="700" text-anchor="middle" fill="#9fb4c5" font-size="28">سمت روشن رو به خورشید است، نه رو به ما</text>
+</g>
+<g id="waxingScene" opacity="0">
+ <text x="960" y="245" text-anchor="middle" fill="#f3f0e7" font-size="48" font-weight="800">ماه رو به کامل شدن می‌رود</text>
+ <g id="waxingIcons"></g>
+ <path d="M350 590H1570" stroke="#71879b" stroke-width="5" stroke-linecap="round"/>
+ <path d="M350 590H1570" stroke="#f4c65e" stroke-width="5" stroke-linecap="round" stroke-dasharray="12 16"/>
+ <text x="960" y="710" text-anchor="middle" fill="#9fb4c5" font-size="30">هلال ← تربیع اول ← ماهِ تقریباً کامل ← بدر</text>
+</g>
+<g id="waningScene" opacity="0">
+ <text x="960" y="245" text-anchor="middle" fill="#f3f0e7" font-size="48" font-weight="800">پس از بدر، روشناییِ قابل دیدن کم می‌شود</text>
+ <g id="waningIcons"></g>
+ <path d="M350 590H1570" stroke="#71879b" stroke-width="5" stroke-linecap="round"/>
+ <path d="M350 590H1570" stroke="#8aa7bb" stroke-width="5" stroke-linecap="round" stroke-dasharray="12 16"/>
+ <text x="960" y="710" text-anchor="middle" fill="#9fb4c5" font-size="30">بدر ← تربیع آخر ← هلالِ پایانی ← ماه نو</text>
+</g>
+</svg>
+<div id="caption"></div></div>
+<script>
+const $=id=>document.getElementById(id),clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)},mix=(a,b,p)=>a+(b-a)*p;
+let T=null;
+const phases=[
+ {label:'ماه نو',p:0,w:0},{label:'هلال افزاینده',p:.14,w:0},{label:'تربیع اول',p:.5,w:0},{label:'کوژ افزاینده',p:.82,w:0},
+ {label:'ماه کامل',p:1,w:0},{label:'کوژ کاهنده',p:.82,w:1},{label:'تربیع آخر',p:.5,w:1},{label:'هلال کاهنده',p:.14,w:1}
+];
+function addMoon(parent,x,y,r,p,w,label){
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform',`translate(${x} ${y})`);
+ const disk=document.createElementNS('http://www.w3.org/2000/svg','circle');disk.setAttribute('r',r);disk.setAttribute('fill','#f4c65e');disk.setAttribute('stroke','#fff0bc');disk.setAttribute('stroke-width','4');g.appendChild(disk);
+ const shadow=document.createElementNS('http://www.w3.org/2000/svg','circle');shadow.setAttribute('r',r);shadow.setAttribute('fill','#17283b');shadow.setAttribute('class','shadow');
+ shadow.setAttribute('cx',w?2*r*(1-p):-2*r*p);g.appendChild(shadow);
+ if(label){const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x','0');t.setAttribute('y',r+54);t.setAttribute('text-anchor','middle');t.setAttribute('fill','#dce5eb');t.setAttribute('font-size','27');t.textContent=label;g.appendChild(t);}
+ parent.appendChild(g);return {group:g,shadow};
+}
+const phaseNodes=[];
+function build(){
+ const defs=[['phaseIcons',phases],['waxingIcons',phases.slice(0,5)],['waningIcons',phases.slice(4)]];
+ for(const [id,list] of defs){const parent=$(id);list.forEach((p,i)=>{const x=list.length===8?310+i*185:list.length===5?430+i*265:430+i*265;const n=addMoon(parent,x,440,55,p.p,p.w,p.label);phaseNodes.push({id,index:i,node:n});});}
+}
+fetch('timings.json').then(r=>r.json()).then(j=>{T=j;build();(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{window.ready=true;});});
+function span(i){const s=T.sentences[i],e=T.sentences[i+1];return {start:s.start,end:s.end,next:e?e.start:s.end};}
+function progress(i,t){const a=span(i);return smooth((t-a.start)/Math.max(.15,a.end-a.start));}
+function visible(i,t){const a=span(i),fade=.42;return smooth((t-a.start)/fade)*(1-smooth((t-a.next+.05)/fade));}
+function setOpacity(id,v){$(id).setAttribute('opacity',String(clamp(v)));}
+function setPhase(node,p,w){node.shadow.setAttribute('cx',String(w?2*55*(1-p):-2*55*p));}
+window.setTime=t=>{
+ if(!T||!Number.isFinite(t)||t<0)return;
+ const ids=['intro','orbitScene','phaseScene','newMoonScene','waxingScene','waningScene'];
+ const alphas=ids.map((_,i)=>visible(i,t));ids.forEach((id,i)=>setOpacity(id,alphas[i]));
+ const S=T.sentences;let active=null;S.forEach(s=>{if(t>=s.start&&t<s.end+.16)active=s;});
+ $('caption').textContent=active?active.text:'';$('caption').style.opacity=active?smooth((t-active.start)/.2):0;
+ const a0=progress(0,t),a1=progress(1,t),a2=progress(2,t),a3=progress(3,t),a4=progress(4,t),a5=progress(5,t);
+ $('heroShadow').setAttribute('cx',String(mix(0,-224,a0)));
+ const angle=mix(-Math.PI/2,Math.PI*1.5,a1);
+ $('orbitMoon').setAttribute('transform',`translate(${990+440*Math.cos(angle)} ${455+260*Math.sin(angle)})`);
+ $('orbitShadow').setAttribute('cx',String(-108*a1));
+ $('phaseProgress').setAttribute('d',`M310 600H${310+1300*a2}`);
+ const phaseIndex=Math.min(7,Math.floor(a2*8));
+ $('phaseIcons').querySelectorAll('g').forEach((g,i)=>{g.setAttribute('opacity',i===phaseIndex?1:.48);g.setAttribute('transform',i===phaseIndex?'translate(0 -20) scale(1.12)':'');});
+ const newMoon=$('newMoonScene').querySelector('g');if(newMoon)newMoon.setAttribute('transform',`translate(${-18*a3} 0)`);
+ $('waxingIcons').querySelectorAll('g').forEach((g,i)=>{g.setAttribute('opacity',i<=Math.floor(a4*4)?1:.38);});
+ $('waningIcons').querySelectorAll('g').forEach((g,i)=>{g.setAttribute('opacity',i<=Math.floor(a5*3)?1:.38);});
+ $('sunrays').setAttribute('opacity',String(.72+.28*Math.sin(t*2.1)));
+};
+</script></body></html>
