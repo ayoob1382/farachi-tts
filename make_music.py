@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """موزیک موقت (فقط برای تست). آهنگ واقعی رو توی video/music/ بذار تا جایگزین بشه."""
 import sys, wave, numpy as np
+from pathlib import Path
 out = sys.argv[1] if len(sys.argv) > 1 else "music.wav"
+Path(out).parent.mkdir(parents=True, exist_ok=True)
 SR, dur = 44100, 32
 t = np.arange(int(SR * dur)) / SR
 chords = [(220.0, 277.18, 329.63), (196.0, 246.94, 293.66), (174.61, 220.0, 261.63), (196.0, 246.94, 329.63)]
