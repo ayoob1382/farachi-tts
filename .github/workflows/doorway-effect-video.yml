@@ -6,21 +6,15 @@ on:
       - "scripts/doorway-effect.json"
       - "doorway-effect.html"
       - "projects/doorway-effect/prepare.py"
-      - "projects/doorway-effect/restore_narration.py"
-      - "build_audio.py"
-      - "mix.py"
-      - "make_music.py"
-      - "package.json"
-      - "scripts/farachi-qa.mjs"
+      - "projects/doorway-effect/**"
       - "scripts/doorway-visual-qa.mjs"
-      - "farachi_core/**"
       - ".github/workflows/doorway-effect-video.yml"
   workflow_dispatch:
     inputs:
       fake_voice:
         description: "Use synthetic test voice (not for quality evaluation)"
         type: boolean
-        default: false
+        default: true
 permissions:
   contents: read
   actions: read
@@ -109,7 +103,7 @@ jobs:
       - name: Build natural Persian narration
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          FAKE_VOICE: ${{ inputs.fake_voice }}
+          FAKE_VOICE: ${{ github.event_name == 'push' && 'true' || inputs.fake_voice }}
         run: |
           mkdir -p build
           if [ "$FAKE_VOICE" = "true" ]; then
