@@ -279,13 +279,13 @@ def main():
             print(f"[{i+1}/{len(clips)}] از کش")
         else:
             print(f"[{i+1}/{len(clips)}] {voice}{' | ' + style[:30] if style else ''} | {text[:36]}")
-            raw = fake_speech(text, i) if args.fake else gemini_speech(text, voice, model, style)
+            raw = fake_speech(text, i) if args.fake else gemini_speech(text, voice, model, style, retries=1 if args.scene_tts else 5)
             x = normalize_rms(trim_silence(raw))
             np.save(cf, x)
         xs.append(x)
         cache_files.append(cf)
 
-    if not args.fake and os.environ.get("FARACHI_SKIP_VOICE_OUTLIER_REGEN") != "1":
+    if not args.fake and not args.scene_tts and os.environ.get("FARACHI_SKIP_VOICE_OUTLIER_REGEN") != "1":
         fix_voice_outliers(xs, clips, plan, model, cache_files)
     elif not args.fake:
         print("زیر و بمی گزارش می‌شود اما برای حفظ سهمیه، عبارت‌ها خودکار دوباره تولید نمی‌شوند.")
